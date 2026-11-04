@@ -16,7 +16,7 @@ const envSchema = z.object({
   DB_USER: z.string().min(1),
   DB_PASSWORD: z.string().min(1),
 
-  JWT_SECRET: z.string().optional(),
+  JWT_SECRET: z.string().min(32),
 
   UPLOAD_DIR: z.string().default('./uploads'),
 

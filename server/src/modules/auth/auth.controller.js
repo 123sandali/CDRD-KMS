@@ -1,0 +1,56 @@
+import { z } from 'zod';
+import * as auth from './auth.service.js';
+import { env } from '../../config/env.js';
+
+const cookieOptions = {
+  httpOnly: true,
+  secure: env.NODE_ENV === 'production',
+  sameSite: 'strict',
+  path: '/api'
+};
+
+export async function login(req, res) {
+  const { username, password } = z.object({
+    username: z.string().min(1),
+    password: z.string().min(1)
+  }).parse(req.body);
+
+  const result = await auth.login(username, password);
+
+  res.cookie('token', result.token, {
+    ...cookieOptions,
+    maxAge: 30 * 60 * 1000
+  });
+
+  res.json({
+    message: 'Login successful',
+    mustChangePassword: result.mustChangePassword
+  });
+}
+
+export function logout(req, res) {
+  res.clearCookie('token', cookieOptions);
+  res.json({ message: 'Logged out' });
+}
+
+export function me(req, res) {
+  const { id, name, username, designation, wing, roles, mustChangePassword } = req.user;
+
+  res.json({
+    id, name, username, designation, wing,
+    roles: roles.map(item => item.role.name),
+    mustChangePassword
+  });
+}
+
+export async function changePassword(req, res) {
+  const { currentPassword, newPassword } = z.object({
+    currentPassword: z.string().min(1),
+    newPassword: z.string().min(12).max(128)
+  }).parse(req.body);
+
+  await auth.changePassword(req.user, currentPassword, newPassword);
+
+  res.clearCookie('token', cookieOptions);
+  res.json({ message: 'Password changed. Please log in again.' });
+}
