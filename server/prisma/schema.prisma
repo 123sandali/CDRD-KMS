@@ -5,14 +5,202 @@ generator client {
 datasource db {
   provider = "mysql"
   url      = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
 
-// Initial model for testing Prisma.
-// Complete CDRD models will be added in Step 5.4.
+enum PublicationStatus {
+  DRAFT
+  PENDING_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+  PUBLISHED
+}
+
+enum Decision {
+  APPROVE
+  REQUEST_CHANGES
+  REJECT
+}
+
+model User {
+  id                 Int           @id @default(autoincrement())
+  name               String
+  username           String        @unique
+  passwordHash       String
+  designationId      Int
+  wingId             Int?
+  isActive           Boolean       @default(true)
+  mustChangePassword Boolean       @default(true)
+  createdAt          DateTime      @default(now())
+  designation        Designation   @relation(fields: [designationId], references: [id])
+  wing               Wing?         @relation(fields: [wingId], references: [id])
+  roles              UserRole[]
+  publications       Publication[]
+  assessments        Assessment[]
+  auditEvents        AuditEvent[]
+}
+
+model Designation {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  users User[]
+}
+
+model Role {
+  id          Int              @id @default(autoincrement())
+  name        String           @unique
+  users       UserRole[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id    Int              @id @default(autoincrement())
+  key   String           @unique
+  roles RolePermission[]
+}
+
+model UserRole {
+  userId Int
+  roleId Int
+  user   User @relation(fields: [userId], references: [id])
+  role   Role @relation(fields: [roleId], references: [id])
+
+  @@id([userId, roleId])
+}
+
+model RolePermission {
+  roleId       Int
+  permissionId Int
+  role         Role       @relation(fields: [roleId], references: [id])
+  permission   Permission @relation(fields: [permissionId], references: [id])
+
+  @@id([roleId, permissionId])
+}
 
 model Wing {
+  id           Int           @id @default(autoincrement())
+  name         String        @unique
+  isActive     Boolean       @default(true)
+  users        User[]
+  publications Publication[]
+}
+
+model Category {
+  id           Int           @id @default(autoincrement())
+  name         String        @unique
+  isActive     Boolean       @default(true)
+  publications Publication[]
+}
+
+model PublicationType {
+  id           Int           @id @default(autoincrement())
+  name         String        @unique
+  isActive     Boolean       @default(true)
+  publications Publication[]
+}
+
+model Publication {
+  id          Int               @id @default(autoincrement())
+  title       String
+  abstract    String            @db.Text
+  year        Int
+  status      PublicationStatus @default(DRAFT)
+  ownerId     Int
+  wingId      Int
+  categoryId  Int
+  typeId      Int
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  submittedAt DateTime?
+  publishedAt DateTime?
+
+  owner       User                @relation(fields: [ownerId], references: [id])
+  wing        Wing                @relation(fields: [wingId], references: [id])
+  category    Category            @relation(fields: [categoryId], references: [id])
+  type        PublicationType     @relation(fields: [typeId], references: [id])
+  authors     PublicationAuthor[]
+  attachments Attachment[]
+  assessments Assessment[]
+  history     StatusEvent[]
+  accessRule  AccessRule?
+
+  @@index([status, wingId])
+  @@index([categoryId, typeId, year])
+  @@index([ownerId])
+  @@index([title])
+}
+
+model PublicationAuthor {
+  id            Int         @id @default(autoincrement())
+  publicationId Int
+  name          String
+  userId        Int?
+  publication   Publication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+
+  @@index([publicationId])
+}
+
+model Attachment {
+  id            Int         @id @default(autoincrement())
+  publicationId Int
+  fileName      String
+  storageKey    String      @unique
+  mimeType      String
+  size          Int
+  sha256        String
+  uploadedAt    DateTime    @default(now())
+  isSuperseded  Boolean     @default(false)
+  publication   Publication @relation(fields: [publicationId], references: [id])
+}
+
+model Assessment {
+  id            Int         @id @default(autoincrement())
+  publicationId Int
+  assessorId    Int
+  decision      Decision
+  comment       String?     @db.Text
+  createdAt     DateTime    @default(now())
+  publication   Publication @relation(fields: [publicationId], references: [id])
+  assessor      User        @relation(fields: [assessorId], references: [id])
+
+  @@index([publicationId, createdAt])
+}
+
+model StatusEvent {
+  id            Int                @id @default(autoincrement())
+  publicationId Int
+  fromStatus    PublicationStatus?
+  toStatus      PublicationStatus
+  changedById   Int
+  createdAt     DateTime           @default(now())
+  publication   Publication        @relation(fields: [publicationId], references: [id])
+
+  @@index([publicationId, createdAt])
+}
+
+model AccessRule {
+  id            Int         @id @default(autoincrement())
+  publicationId Int         @unique
+  visibility    String      @default("ALL_STAFF")
+  allowDownload Boolean     @default(true)
+  publication   Publication @relation(fields: [publicationId], references: [id])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditEvent {
   id        Int      @id @default(autoincrement())
-  name      String   @unique
-  isActive  Boolean  @default(true)
+  userId    Int?
+  action    String
+  details   Json?
   createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+
+  @@index([createdAt])
+  @@index([userId])
 }
