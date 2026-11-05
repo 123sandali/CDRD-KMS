@@ -1,0 +1,134 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import api from '../../api/axios';
+
+const schema = z.object({
+  title: z.string().trim().min(3, 'Minimum 3 characters'),
+  abstract: z.string().trim().min(10, 'Minimum 10 characters'),
+  year: z.coerce.number().int().min(1900).max(2100),
+  wingId: z.coerce.number().int().positive(),
+  categoryId: z.coerce.number().int().positive(),
+  typeId: z.coerce.number().int().positive(),
+  authors: z.string().trim().min(1, 'Enter at least one author')
+});
+
+export default function PublicationForm() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [options, setOptions] = useState({});
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(!!id);
+
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } =
+    useForm({ resolver: zodResolver(schema), defaultValues: { year: new Date().getFullYear() } });
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const [wings, categories, types] = await Promise.all([
+          api.get('/wings'),
+          api.get('/categories'),
+          api.get('/publication-types')
+        ]);
+
+        setOptions({
+          wings: wings.data,
+          categories: categories.data,
+          types: types.data
+        });
+
+        if (id) {
+          const { data } = await api.get(`/publications/${id}`);
+          if (!['DRAFT', 'CHANGES_REQUESTED'].includes(data.status))
+            throw new Error('This publication cannot be edited');
+
+          reset({
+            ...data,
+            authors: data.authors.map(a => a.name).join(', ')
+          });
+        }
+      } catch (err) {
+        setError(err.response?.data?.message || err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, [id, reset]);
+
+  const save = async values => {
+    setError('');
+
+    const data = {
+      ...values,
+      authors: values.authors.split(',').map(name => name.trim()).filter(Boolean)
+    };
+
+    try {
+      if (id) await api.patch(`/publications/${id}`, data);
+      else await api.post('/publications', data);
+
+      navigate('/my-publications');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to save publication');
+    }
+  };
+
+  if (loading) return <p>Loading publication...</p>;
+
+  const inputClass = 'w-full rounded-lg border border-slate-300 bg-white p-3';
+
+  return (
+    <div className="mx-auto max-w-4xl">
+      <h1 className="mb-2 text-3xl font-bold text-cdrd-navy">
+        {id ? 'Edit Publication' : 'Create Publication'}
+      </h1>
+      <p className="mb-8 text-cdrd-muted">Enter the details of your completed research publication.</p>
+
+      <form onSubmit={handleSubmit(save)} className="space-y-5 rounded-xl bg-white p-8 shadow-sm">
+
+        {[
+          ['title', 'Publication Title'],
+          ['year', 'Publication Year'],
+          ['authors', 'Authors (separate names with commas)']
+        ].map(([name, label]) => (
+          <div key={name}>
+            <label htmlFor={name} className="mb-2 block font-medium">{label}</label>
+            <input id={name} {...register(name)} className={inputClass} />
+            <p className="text-sm text-red-600">{errors[name]?.message}</p>
+          </div>
+        ))}
+
+        {[
+          ['wingId', 'Wing', options.wings],
+          ['categoryId', 'Category', options.categories],
+          ['typeId', 'Publication Type', options.types]
+        ].map(([name, label, items]) => (
+          <div key={name}>
+            <label htmlFor={name} className="mb-2 block font-medium">{label}</label>
+            <select id={name} {...register(name)} className={inputClass}>
+              <option value="">Select {label}</option>
+              {items?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+            <p className="text-sm text-red-600">{errors[name]?.message}</p>
+          </div>
+        ))}
+
+        <div>
+          <label htmlFor="abstract" className="mb-2 block font-medium">Abstract / Summary</label>
+          <textarea id="abstract" {...register('abstract')} rows={5} className={inputClass} />
+          <p className="text-sm text-red-600">{errors.abstract?.message}</p>
+        </div>
+
+        {error && <p role="alert" className="text-red-600">{error}</p>}
+
+        <button disabled={isSubmitting} className="rounded-lg bg-cdrd-orange px-6 py-3 font-semibold text-white disabled:opacity-50">
+          {isSubmitting ? 'Saving...' : 'Save Draft'}
+        </button>
+      </form>
+    </div>
+  );
+}
