@@ -19,16 +19,10 @@ export default function MyPublications() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get('/publications/mine?limit=100')
-      .then(({ data }) => {
-        const totals = {};
-        data.publications.forEach(p => {
-          totals[p.status] = (totals[p.status] || 0) + 1;
-        });
-        setCounts(totals);
-      })
-      .catch(() => setError('Unable to load publication counts.'));
-  }, []);
+  api.get('/publications/counts')
+    .then(({ data }) => setCounts(data))
+    .catch(() => setError('Unable to load publication counts.'));
+}, []);
 
   useEffect(() => {
     let active = true;
