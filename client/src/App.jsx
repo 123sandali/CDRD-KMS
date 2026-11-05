@@ -1,61 +1,55 @@
-function App() {
-  return (
-    <>
-    <div className="min-h-screen bg-cdrd-background">
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext.jsx';
+import { useAuth } from './context/useAuth.js';
+import ProtectedRoute from './components/ProtectedRoute';
+import AppLayout from './components/layout/AppLayout';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import ChangePassword from './pages/ChangePassword';
+import Unauthorized from './pages/Unauthorized';
 
-      {/* Top Bar */}
-      <div className="bg-cdrd-navy px-8 py-3 text-sm text-white">
-        CENTRE FOR DEFENCE RESEARCH AND DEVELOPMENT
-      </div>
+function PasswordRoute() {
+  const { user, loading } = useAuth();
 
-      {/* Orange Accent */}
-      <div className="h-1 bg-cdrd-orange"></div>
+  if (loading) return <p className="p-8">Loading...</p>;
+  if (!user) return <Navigate to="/login" replace />;
+  if (!user.mustChangePassword) return <Navigate to="/dashboard" replace />;
 
-      {/* Header */}
-      <header className="border-b border-gray-200 bg-white px-8 py-6">
-        <h1 className="text-2xl font-bold text-cdrd-navy">
-          CDRD Knowledge Hub
-        </h1>
-
-        <p className="text-sm text-cdrd-muted">
-          Internal Publication Management & Knowledge Sharing
-        </p>
-      </header>
-
-      {/* Main Content */}
-      <main className="mx-auto max-w-6xl p-8">
-
-        <h2 className="mb-4 text-3xl font-bold text-cdrd-navy">
-          Welcome to CDRD Knowledge Hub
-        </h2>
-
-        <p className="mb-8 text-cdrd-muted">
-          A centralized platform for research publications
-          and institutional knowledge sharing.
-        </p>
-
-        <div className="rounded-xl bg-cdrd-navy p-10 text-white">
-
-          <h3 className="mb-3 text-2xl font-semibold">
-            Preserve Research. Share Knowledge.
-          </h3>
-
-          <p className="mb-6">
-            Explore approved research publications and
-            contribute to institutional knowledge.
-          </p>
-
-          <button className="rounded-lg bg-cdrd-orange px-6 py-3 font-semibold text-white hover:opacity-90">
-            Explore Knowledge Library
-          </button>
-
-        </div>
-
-      </main>
-
-    </div>
-    </>
-  );
+  return <ChangePassword />;
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/change-password" element={<PasswordRoute />} />
+          <Route path="/unauthorized" element={<Unauthorized />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route element={<AppLayout />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/library" element={<h2>Knowledge Library — Coming Soon</h2>} />
+              <Route path="/my-publications" element={<h2>My Publications — Coming Soon</h2>} />
+            </Route>
+          </Route>
+
+          <Route element={<ProtectedRoute permission="publication:assess" />}>
+            <Route element={<AppLayout />}>
+              <Route path="/assessments" element={<h2>Assessment Queue — Coming Soon</h2>} />
+            </Route>
+          </Route>
+
+          <Route element={<ProtectedRoute permission="admin:users" />}>
+            <Route element={<AppLayout />}>
+              <Route path="/admin" element={<h2>Administration — Coming Soon</h2>} />
+            </Route>
+          </Route>
+
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}

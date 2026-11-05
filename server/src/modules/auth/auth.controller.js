@@ -34,11 +34,15 @@ export function logout(req, res) {
 }
 
 export function me(req, res) {
-  const { id, name, username, designation, wing, roles, mustChangePassword } = req.user;
+  const {
+    id, name, username, designation,
+    wing, roles, permissions, mustChangePassword
+  } = req.user;
 
   res.json({
     id, name, username, designation, wing,
-    roles: roles.map(item => item.role.name),
+    roles: roles.map(({ role }) => role.name),
+    permissions,
     mustChangePassword
   });
 }

@@ -16,16 +16,37 @@ export async function requireAuth(req, res, next) {
       include: {
         designation: true,
         wing: true,
-        roles: { include: { role: true } }
+        roles: {
+          include: {
+            role: {
+              include: {
+                permissions: { include: { permission: true } }
+              }
+            }
+          }
+        }
       }
     });
 
     if (!user?.isActive || passwordVersion(user.passwordHash) !== version)
       return res.sendStatus(401);
 
+    user.permissions = [
+      ...new Set(user.roles.flatMap(({ role }) =>
+        role.permissions.map(({ permission }) => permission.key)
+      ))
+    ];
+
     req.user = user;
     next();
   } catch {
     res.sendStatus(401);
   }
+}
+
+export function requirePasswordChange(req, res, next) {
+  if (req.user.mustChangePassword)
+    return res.status(403).json({ message: 'Change your password first' });
+
+  next();
 }
