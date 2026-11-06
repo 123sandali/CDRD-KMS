@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import api from '../../api/axios';
+import DocumentUpload from './DocumentUpload';
 
 const schema = z.object({
   title: z.string().trim().min(3, 'Minimum 3 characters'),
@@ -21,8 +22,10 @@ export default function PublicationForm() {
   const [options, setOptions] = useState({});
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(!!id);
+  const [loadedDraftId, setLoadedDraftId] = useState(null);
+  const [attachmentBusy, setAttachmentBusy] = useState(false);
 
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } =
+  const { register, handleSubmit, reset, formState: { errors, isDirty, isSubmitting } } =
     useForm({ resolver: zodResolver(schema), defaultValues: { year: new Date().getFullYear() } });
 
   useEffect(() => {
@@ -49,6 +52,7 @@ export default function PublicationForm() {
             ...data,
             authors: data.authors.map(a => a.name).join(', ')
           });
+          setLoadedDraftId(id);
         }
       } catch (err) {
         setError(err.response?.data?.message || err.message);
@@ -68,16 +72,25 @@ export default function PublicationForm() {
     };
 
     try {
-      if (id) await api.patch(`/publications/${id}`, data);
-      else await api.post('/publications', data);
-
-      navigate('/my-publications');
+      if (id) {
+        await api.patch(`/publications/${id}`, data);
+        navigate('/my-publications', { replace: true });
+      } else {
+        const { data: draft } = await api.post('/publications', data);
+        navigate(`/publications/${draft.id}/edit`, { replace: true });
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to save publication');
     }
   };
 
   if (loading) return <p>Loading publication...</p>;
+  if (id && loadedDraftId !== id) return (
+    <div>
+      {error && <p role="alert">{error}</p>}
+      <Link to="/my-publications">Back to My Publications</Link>
+    </div>
+  );
 
   const inputClass = 'w-full rounded-lg border border-slate-300 bg-white p-3';
 
@@ -87,6 +100,7 @@ export default function PublicationForm() {
         {id ? 'Edit Publication' : 'Create Publication'}
       </h1>
       <p className="mb-8 text-cdrd-muted">Enter the details of your completed research publication.</p>
+      {!id && <p className="mb-4 text-cdrd-muted">Save the draft first to upload documents and submit it for review.</p>}
 
       <form onSubmit={handleSubmit(save)} className="space-y-5 rounded-xl bg-white p-8 shadow-sm">
 
@@ -125,10 +139,16 @@ export default function PublicationForm() {
 
         {error && <p role="alert" className="text-red-600">{error}</p>}
 
-        <button disabled={isSubmitting} className="rounded-lg bg-cdrd-orange px-6 py-3 font-semibold text-white disabled:opacity-50">
-          {isSubmitting ? 'Saving...' : 'Save Draft'}
-        </button>
+        <div className="flex flex-wrap items-center gap-4">
+          <button disabled={isSubmitting || attachmentBusy} className="rounded-lg bg-cdrd-orange px-6 py-3 font-semibold text-white disabled:opacity-50">
+            {isSubmitting ? 'Saving...' : 'Save Draft'}
+          </button>
+          <Link to="/my-publications" className="font-semibold text-cdrd-navy">
+            Back to My Publications
+          </Link>
+        </div>
       </form>
+      {id && <DocumentUpload key={id} publicationId={id} saving={isSubmitting} hasUnsavedChanges={isDirty} onBusyChange={setAttachmentBusy} />}
     </div>
   );
 }

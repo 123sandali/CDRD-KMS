@@ -47,3 +47,13 @@ export async function getMine(req, res) {
 export async function getCounts(req, res) {
   res.json(await service.getStatusCounts(req.user.id));
 }
+export async function submit(req, res) {
+  const publication = await service.submit(getId(req), req.user.id);
+  res.json({
+    message: 'Publication submitted for review',
+    publication
+  });
+}
+export async function getHistory(req, res) {
+  res.json(await service.getHistory(getId(req), req.user.id));
+}

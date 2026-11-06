@@ -104,3 +104,58 @@ export async function getStatusCounts(userId) {
     counts.map(item => [item.status, item._count.id])
   );
 }
+export async function submit(id, userId) {
+  return prisma.$transaction(async tx => {
+    const publication = await tx.publication.findFirst({
+      where: { id, ownerId: userId },
+      include: { attachments: { where: { isSuperseded: false } } }
+    });
+
+    if (!publication) fail('Publication not found', 404);
+
+    if (!['DRAFT', 'CHANGES_REQUESTED'].includes(publication.status))
+      fail('Publication cannot be submitted in its current status', 403);
+
+    if (!publication.attachments.length)
+      fail('Upload at least one document before submitting');
+
+    const result = await tx.publication.updateMany({
+    where: {
+        id,
+        ownerId: userId,
+        status: { in: ['DRAFT', 'CHANGES_REQUESTED'] }
+    },
+    data: {
+        status: 'PENDING_REVIEW',
+        submittedAt: new Date()
+    }
+    });
+
+if (result.count !== 1)
+  fail('Publication has already been submitted', 409);
+
+    await tx.statusEvent.create({
+      data: {
+        publicationId: id,
+        fromStatus: publication.status,
+        toStatus: 'PENDING_REVIEW',
+        changedById: userId
+      }
+    });
+
+    return tx.publication.findUnique({ where: { id } });
+  });
+}
+
+export async function getHistory(id, userId) {
+  const publication = await prisma.publication.findFirst({
+    where: { id, ownerId: userId }
+  });
+
+  if (!publication) fail('Publication not found', 404);
+
+  return prisma.statusEvent.findMany({
+    where: { publicationId: id },
+    orderBy: { createdAt: 'desc' }
+  });
+}

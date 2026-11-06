@@ -103,3 +103,16 @@ export async function getAttachment(id, user, download = false) {
     content: await readStoredFile(file.storageKey)
   };
 }
+export async function list(publicationId, userId) {
+  const publication = await prisma.publication.findFirst({
+    where: { id: publicationId, ownerId: userId }
+  });
+
+  if (!publication) fail('Publication not found', 404);
+
+  return prisma.attachment.findMany({
+    where: { publicationId, isSuperseded: false },
+    select: { id: true, fileName: true, mimeType: true, size: true },
+    orderBy: { uploadedAt: 'desc' }
+  });
+}

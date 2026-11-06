@@ -31,3 +31,11 @@ export async function getContent(req, res) {
 
   res.send(content);
 }
+export async function list(req, res) {
+  const id = Number(req.params.id);
+
+  if (!Number.isSafeInteger(id) || id <= 0)
+    return res.status(400).json({ message: 'Invalid publication ID' });
+
+  res.json(await service.list(id, req.user.id));
+}

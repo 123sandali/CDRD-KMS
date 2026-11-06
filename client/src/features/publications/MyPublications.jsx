@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
+import { useLocation } from 'react-router-dom';
 
 const statuses = [
   ['DRAFT', 'Drafts'],
@@ -15,14 +16,24 @@ export default function MyPublications() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [counts, setCounts] = useState({});
+  const [countsError, setCountsError] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const location = useLocation();
 
   useEffect(() => {
-  api.get('/publications/counts')
-    .then(({ data }) => setCounts(data))
-    .catch(() => setError('Unable to load publication counts.'));
-}, []);
+    let active = true;
+
+    api.get('/publications/counts')
+      .then(({ data }) => {
+        if (active) setCounts(data);
+      })
+      .catch(err => {
+        if (active) setCountsError(err.response?.data?.message || 'Unable to load publication counts.');
+      });
+
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -35,8 +46,13 @@ export default function MyPublications() {
         setPublications(data.publications);
         setTotalPages(data.totalPages);
       })
-      .catch(() => {
-        if (active) setError('Unable to load publications.');
+      .catch(err => {
+        if (active) {
+          const status = err.response?.status;
+          setError(status === 401 ? 'Your session has expired. Sign in again to view your publications.' :
+            err.response?.data?.message || (status ? `Unable to load publications (HTTP ${status}).` :
+              'Unable to reach the publication API. Check that the backend is running.'));
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -69,8 +85,13 @@ export default function MyPublications() {
           + New Publication
         </Link>
       </div>
-
+        {location.state?.message && (
+        <div role="status" className="mb-6 rounded-lg bg-green-50 p-4 text-green-700">
+            ✓ {location.state.message}
+        </div>
+        )}
       {/* Status cards */}
+      {countsError && <p role="alert" className="mb-4 text-red-600">{countsError}</p>}
       <div className="mb-8 grid gap-4 md:grid-cols-4">
         {statuses.map(([status, label]) => (
           <button
@@ -82,7 +103,7 @@ export default function MyPublications() {
           >
             <p className="text-sm text-cdrd-muted">{label}</p>
             <p className="mt-3 text-3xl font-bold text-cdrd-navy">
-              {counts[status] || 0}
+              {countsError ? '—' : counts[status] ?? 0}
             </p>
           </button>
         ))}
@@ -125,14 +146,23 @@ export default function MyPublications() {
               </span>
             </div>
 
+            <div className="flex items-center gap-4">
             {['DRAFT', 'CHANGES_REQUESTED'].includes(p.status) && (
-              <Link
+                <Link
                 to={`/publications/${p.id}/edit`}
                 className="rounded-lg border border-cdrd-navy px-4 py-2 text-sm text-cdrd-navy"
-              >
+                >
                 Edit Draft
-              </Link>
+                </Link>
             )}
+
+            <Link
+                to={`/publications/${p.id}/history`}
+                className="text-sm font-semibold text-cdrd-orange"
+            >
+                View History
+            </Link>
+            </div>
           </div>
         ))}
 

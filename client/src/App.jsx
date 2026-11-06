@@ -7,8 +7,9 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import ChangePassword from './pages/ChangePassword';
 import Unauthorized from './pages/Unauthorized';
-import PublicationForm from './features/publications/publicationForm.jsx';
+import PublicationForm from './features/publications/PublicationForm.jsx';
 import MyPublications from './features/publications/MyPublications';
+import SubmissionHistory from './features/publications/SubmissionHistory';
 
 function PasswordRoute() {
   const { user, loading } = useAuth();
@@ -36,6 +37,7 @@ export default function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/library" element={<h2>Knowledge Library — Coming Soon</h2>} />
               <Route path="/my-publications" element={<MyPublications />} />
+              <Route path="/publications/:id/history" element={<SubmissionHistory />}/>
             </Route>
           </Route>
 

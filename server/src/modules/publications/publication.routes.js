@@ -14,6 +14,16 @@ router.get(
   controller.getMine
 );
 router.get('/counts', requirePermission('publication:create'), controller.getCounts);
+router.post(
+  '/:id/submit',
+  requirePermission('publication:submit'),
+  controller.submit
+);
+router.get(
+  '/:id/history',
+  requirePermission('publication:create'),
+  controller.getHistory
+);
 router.get('/:id', controller.getById);
 router.patch('/:id', requirePermission('publication:update'), controller.update);
 

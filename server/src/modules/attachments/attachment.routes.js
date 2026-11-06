@@ -27,5 +27,11 @@ router.get(
   requirePasswordChange,
   controller.getContent
 );
+router.get(
+  '/:id/attachments',
+  requireAuth,
+  requirePasswordChange,
+  controller.list
+);
 
 export default router;
