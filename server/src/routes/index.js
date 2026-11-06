@@ -30,5 +30,6 @@ router.get('/admin/test',
 router.use('/', organizationRoutes);
 router.use('/publications', publicationRoutes);
 router.use('/publications', attachmentRoutes);
+router.use('/attachments', attachmentRoutes);
 
 export default router;

@@ -21,4 +21,11 @@ router.post(
   controller.upload
 );
 
+router.get(
+  '/:id/content',
+  requireAuth,
+  requirePasswordChange,
+  controller.getContent
+);
+
 export default router;

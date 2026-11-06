@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { extname } from 'node:path';
 import AdmZip from 'adm-zip';
 import { prisma } from '../../config/database.js';
-import { saveFile, removeStoredFile } from './storage.service.js';
+import { saveFile, readStoredFile, removeStoredFile } from './storage.service.js';
 
 const fail = (message, status = 400) => {
   throw Object.assign(new Error(message), { status });
@@ -64,4 +64,42 @@ export async function upload(publicationId, userId, file) {
     await removeStoredFile(storageKey).catch(console.error);
     throw error;
   }
+}
+
+export async function getAttachment(id, user, download = false) {
+  const file = await prisma.attachment.findUnique({
+    where: { id },
+    include: {
+      publication: { include: { accessRule: true } }
+    }
+  });
+
+  if (!file || file.isSuperseded)
+    fail('Document not found', 404);
+
+  const publication = file.publication;
+  const isOwner = publication.ownerId === user.id;
+  const canRead = user.permissions.includes('publication:read');
+
+  // Currently, only owners can access unpublished documents.
+  if (!isOwner && publication.status !== 'PUBLISHED')
+    fail('Document not found', 404);
+
+  const rule = publication.accessRule;
+
+  if (!isOwner) {
+    if (!canRead || rule?.visibility !== undefined &&
+        rule.visibility !== 'ALL_STAFF')
+      fail('Document not found', 404);
+
+    if (download &&
+        (!user.permissions.includes('publication:download') ||
+         rule?.allowDownload === false))
+      fail('Download not permitted', 403);
+  }
+
+  return {
+    file,
+    content: await readStoredFile(file.storageKey)
+  };
 }
