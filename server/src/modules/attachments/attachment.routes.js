@@ -1,0 +1,24 @@
+import { Router } from 'express';
+import multer from 'multer';
+import { env } from '../../config/env.js';
+import { requireAuth, requirePasswordChange } from '../../middleware/auth.js';
+import { requirePermission } from '../../middleware/permission.js';
+import * as controller from './attachment.controller.js';
+
+const router = Router();
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: env.MAX_FILE_MB * 1024 * 1024, files: 1 }
+});
+
+router.post(
+  '/:id/attachments',
+  requireAuth,
+  requirePasswordChange,
+  requirePermission('publication:update'),
+  upload.single('file'),
+  controller.upload
+);
+
+export default router;

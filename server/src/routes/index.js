@@ -4,6 +4,7 @@ import { requireAuth, requirePasswordChange } from '../middleware/auth.js';
 import { requirePermission } from '../middleware/permission.js';
 import organizationRoutes from '../modules/organization/organization.routes.js';
 import publicationRoutes from '../modules/publications/publication.routes.js';
+import attachmentRoutes from '../modules/attachments/attachment.routes.js';
 
 const router = Router();
 
@@ -28,5 +29,6 @@ router.get('/admin/test',
 
 router.use('/', organizationRoutes);
 router.use('/publications', publicationRoutes);
+router.use('/publications', attachmentRoutes);
 
 export default router;
