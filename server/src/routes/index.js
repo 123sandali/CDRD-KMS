@@ -2,6 +2,8 @@ import { Router } from 'express';
 import authRoutes from '../modules/auth/auth.routes.js';
 import { requireAuth, requirePasswordChange } from '../middleware/auth.js';
 import { requirePermission } from '../middleware/permission.js';
+import organizationRoutes from '../modules/organization/organization.routes.js';
+import publicationRoutes from '../modules/publications/publication.routes.js';
 
 const router = Router();
 
@@ -23,5 +25,8 @@ router.get('/admin/test',
   requirePermission('admin:users'),
   (req, res) => res.json({ message: 'Admin access granted' })
 );
+
+router.use('/', organizationRoutes);
+router.use('/publications', publicationRoutes);
 
 export default router;
