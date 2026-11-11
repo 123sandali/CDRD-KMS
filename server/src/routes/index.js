@@ -5,6 +5,13 @@ import { requirePermission } from '../middleware/permission.js';
 import organizationRoutes from '../modules/organization/organization.routes.js';
 import publicationRoutes from '../modules/publications/publication.routes.js';
 import attachmentRoutes from '../modules/attachments/attachment.routes.js';
+import assessmentRoutes from '../modules/assessments/assessment.routes.js';
+import userRoutes from '../modules/admin/user.routes.js';
+import adminOrganizationRoutes from '../modules/admin/organization.routes.js';
+import auditRoutes from '../modules/admin/audit.routes.js';
+import publicationAccessRoutes from '../modules/admin/publicationAccess.routes.js';
+import settingsRoutes from '../modules/admin/settings.routes.js';
+import rolePermissionsRoutes from '../modules/admin/rolePermissions.routes.js';
 
 const router = Router();
 
@@ -31,5 +38,12 @@ router.use('/', organizationRoutes);
 router.use('/publications', publicationRoutes);
 router.use('/publications', attachmentRoutes);
 router.use('/attachments', attachmentRoutes);
+router.use('/assessments', assessmentRoutes);
+router.use('/admin/users', userRoutes);
+router.use('/admin/organization', adminOrganizationRoutes);
+router.use('/admin/activity', auditRoutes);
+router.use('/admin/publication-access', publicationAccessRoutes);
+router.use('/admin/settings', settingsRoutes);
+router.use('/admin/role-permissions', rolePermissionsRoutes);
 
 export default router;

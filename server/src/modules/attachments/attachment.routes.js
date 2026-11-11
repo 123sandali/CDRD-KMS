@@ -28,6 +28,12 @@ router.get(
   controller.getContent
 );
 router.get(
+  '/:id/preview',
+  requireAuth,
+  requirePasswordChange,
+  controller.getPreview
+);
+router.get(
   '/:id/attachments',
   requireAuth,
   requirePasswordChange,

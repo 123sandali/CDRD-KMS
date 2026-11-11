@@ -19,6 +19,7 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(32),
 
   UPLOAD_DIR: z.string().default('./uploads'),
+  PDF_PREVIEW_BIN: z.string().min(1).default('pdftoppm'),
 
   MAX_FILE_MB: z.coerce.number().positive().default(25),
 });

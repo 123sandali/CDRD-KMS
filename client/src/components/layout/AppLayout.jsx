@@ -10,6 +10,7 @@ export default function AppLayout() {
     ['My Publications', '/my-publications', 'publication:create'],
     ['Assess Submissions', '/assessments', 'publication:assess'],
     ['Administration', '/admin', 'admin:users'],
+    ['Release Publications', '/releases', 'publication:publish'],
   ];
 
   return (

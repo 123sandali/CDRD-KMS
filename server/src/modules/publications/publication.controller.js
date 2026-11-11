@@ -57,3 +57,56 @@ export async function submit(req, res) {
 export async function getHistory(req, res) {
   res.json(await service.getHistory(getId(req), req.user.id));
 }
+export async function getFeedback(req, res) {
+  const id = z.coerce.number()
+    .int()
+    .positive()
+    .max(2147483647)
+    .parse(req.params.id);
+
+  res.json(await service.getFeedback(id, req.user.id));
+}
+
+export async function getApproved(req, res) {
+  res.json(await service.getApproved());
+}
+
+export async function publish(req, res) {
+  const id = z.coerce.number()
+    .int()
+    .positive()
+    .max(2147483647)
+    .parse(req.params.id);
+
+  res.json(await service.publish(id, req.user.id));
+}
+
+export async function getLibrary(req, res) {
+  const positiveId = z.coerce.number()
+    .int()
+    .positive()
+    .max(2147483647);
+
+  const query = z.object({
+    search: z.string().trim().min(1).max(200).optional(),
+    author: z.string().trim().min(1).max(200).optional(),
+    wingId: positiveId.optional(),
+    categoryId: positiveId.optional(),
+    typeId: positiveId.optional(),
+    year: z.coerce.number().int().min(1900).max(2100).optional(),
+    page: z.coerce.number().int().min(1).max(100000).default(1),
+    limit: z.coerce.number().int().min(1).max(50).default(20)
+  }).strict().parse(req.query);
+
+  res.json(await service.getLibrary(query, req.user));
+}
+
+export async function getLibraryDetails(req, res) {
+  const id = z.coerce.number()
+    .int()
+    .positive()
+    .max(2147483647)
+    .parse(req.params.id);
+
+  res.json(await service.getLibraryDetails(id, req.user));
+}

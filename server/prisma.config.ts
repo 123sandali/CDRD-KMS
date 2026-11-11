@@ -11,6 +11,7 @@ export default defineConfig({
   },
   engine: "classic",
   datasource: {
-    url: env("DATABASE_URL"),
+    url: env("MIGRATION_DATABASE_URL"),
+    shadowDatabaseUrl: process.env.SHADOW_DATABASE_URL,
   },
 });

@@ -156,12 +156,12 @@ export default function MyPublications() {
                 </Link>
             )}
 
-            <Link
+            {p.status !== 'DRAFT' && <Link
                 to={`/publications/${p.id}/history`}
                 className="text-sm font-semibold text-cdrd-orange"
             >
                 View History
-            </Link>
+            </Link>}
             </div>
           </div>
         ))}

@@ -24,6 +24,32 @@ router.get(
   requirePermission('publication:create'),
   controller.getHistory
 );
+router.get(
+  '/:id/feedback',
+  requirePermission('publication:create'),
+  controller.getFeedback
+);
+router.get(
+  '/approved',
+  requirePermission('publication:publish'),
+  controller.getApproved
+);
+
+router.post(
+  '/:id/publish',
+  requirePermission('publication:publish'),
+  controller.publish
+);
+router.get(
+  '/',
+  requirePermission('publication:read'),
+  controller.getLibrary
+);
+router.get(
+  '/library/:id',
+  requirePermission('publication:read'),
+  controller.getLibraryDetails
+);
 router.get('/:id', controller.getById);
 router.patch('/:id', requirePermission('publication:update'), controller.update);
 

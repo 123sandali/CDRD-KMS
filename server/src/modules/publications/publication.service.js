@@ -1,4 +1,5 @@
 import { prisma } from '../../config/database.js';
+import { getLibraryAccessWhere } from './publication.policy.js';
 
 const fail = (message, status = 400) => {
   const error = new Error(message);
@@ -158,4 +159,218 @@ export async function getHistory(id, userId) {
     where: { publicationId: id },
     orderBy: { createdAt: 'desc' }
   });
+}
+
+export async function getFeedback(id, userId) {
+  const publication = await prisma.publication.findFirst({
+    where: {
+      id,
+      ownerId: userId
+    },
+    select: {
+      id: true,
+      title: true,
+      status: true,
+      assessments: {
+        select: {
+          id: true,
+          decision: true,
+          comment: true,
+          createdAt: true,
+          assessor: {
+            select: {
+              name: true
+            }
+          }
+        },
+        orderBy: [
+          { createdAt: 'desc' },
+          { id: 'desc' }
+        ]
+      }
+    }
+  });
+
+  if (!publication) {
+    fail('Publication not found', 404);
+  }
+
+  return publication;
+}
+export async function getApproved() {
+  return prisma.publication.findMany({
+    where: { status: 'APPROVED' },
+    select: {
+      id: true,
+      title: true,
+      year: true,
+      owner: { select: { name: true } },
+      wing: { select: { name: true } }
+    },
+    orderBy: [
+      { updatedAt: 'asc' },
+      { id: 'asc' }
+    ],
+    take: 50
+  });
+}
+
+export async function publish(id, userId) {
+  return prisma.$transaction(async tx => {
+    const result = await tx.publication.updateMany({
+      where: {
+        id,
+        status: 'APPROVED'
+      },
+      data: {
+        status: 'PUBLISHED',
+        publishedAt: new Date()
+      }
+    });
+
+    if (result.count !== 1) {
+      fail('Publication is unavailable or no longer awaiting release', 409);
+    }
+
+    await tx.statusEvent.create({
+      data: {
+        publicationId: id,
+        fromStatus: 'APPROVED',
+        toStatus: 'PUBLISHED',
+        changedById: userId
+      }
+    });
+
+    await tx.auditEvent.create({
+      data: {
+        userId,
+        action: 'PUBLICATION_PUBLISHED',
+        details: { publicationId: id }
+      }
+    });
+
+    return { status: 'PUBLISHED' };
+  });
+}
+export async function getLibrary({
+  search,
+  author,
+  wingId,
+  categoryId,
+  typeId,
+  year,
+  page,
+  limit
+},user) {
+  const where = {
+  AND: [
+    getLibraryAccessWhere(user),
+
+    {
+      ...(wingId && { wingId }),
+      ...(categoryId && { categoryId }),
+      ...(typeId && { typeId }),
+      ...(year && { year }),
+
+      ...(author && {
+        authors: {
+          some: { name: { contains: author } }
+        }
+      }),
+
+      ...(search && {
+        OR: [
+          { title: { contains: search } },
+          { abstract: { contains: search } }
+        ]
+      })
+    }
+  ]
+};
+
+  const [publications, total] = await prisma.$transaction([
+    prisma.publication.findMany({
+      where,
+      select: {
+        id: true,
+        title: true,
+        abstract: true,
+        year: true,
+        publishedAt: true,
+        wing: { select: { name: true } },
+        category: { select: { name: true } },
+        type: { select: { name: true } },
+        authors: {
+          select: { name: true },
+          orderBy: { id: 'asc' }
+        }
+      },
+      orderBy: [
+        { publishedAt: 'desc' },
+        { id: 'desc' }
+      ],
+      skip: (page - 1) * limit,
+      take: limit
+    }),
+
+    prisma.publication.count({ where })
+  ]);
+
+  return {
+    publications,
+    total,
+    page,
+    totalPages: Math.ceil(total / limit)
+  };
+}
+
+export async function getLibraryDetails(id, user) {
+  const publication = await prisma.publication.findFirst({
+    where: {
+      AND: [
+        { id },
+        getLibraryAccessWhere(user)
+      ]
+    },
+    select: {
+      id: true,
+      title: true,
+      abstract: true,
+      year: true,
+      publishedAt: true,
+      wing: { select: { name: true } },
+      category: { select: { name: true } },
+      type: { select: { name: true } },
+      authors: {
+        select: { name: true },
+        orderBy: { id: 'asc' }
+      },
+      accessRule: {
+        select: { allowDownload: true }
+      },
+      attachments: {
+        where: { isSuperseded: false },
+        select: {
+          id: true,
+          fileName: true,
+          mimeType: true,
+          size: true
+        },
+        orderBy: { id: 'asc' }
+      }
+    }
+  });
+
+  if (!publication) {
+    fail('Publication not found', 404);
+  }
+
+  const { accessRule, ...details } = publication;
+
+  return {
+    ...details,
+    canDownload:
+      user.permissions.includes('publication:download') &&
+      accessRule?.allowDownload !== false
+  };
 }

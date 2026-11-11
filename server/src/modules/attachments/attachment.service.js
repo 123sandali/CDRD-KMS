@@ -3,6 +3,13 @@ import { extname } from 'node:path';
 import AdmZip from 'adm-zip';
 import { prisma } from '../../config/database.js';
 import { saveFile, readStoredFile, removeStoredFile } from './storage.service.js';
+import {
+  canAssessPublication
+} from '../assessments/assessment.policy.js';
+import {
+  canReadPublished,
+  canDownloadPublished
+} from '../publications/publication.policy.js';
 
 const fail = (message, status = 400) => {
   throw Object.assign(new Error(message), { status });
@@ -66,36 +73,53 @@ export async function upload(publicationId, userId, file) {
   }
 }
 
-export async function getAttachment(id, user, download = false) {
+export async function getAttachment(id, user, { download = false, preview = false } = {}) {
   const file = await prisma.attachment.findUnique({
     where: { id },
     include: {
-      publication: { include: { accessRule: true } }
+      publication: {
+        include: { accessRule: true }
+      }
     }
   });
 
-  if (!file || file.isSuperseded)
+  if (!file || file.isSuperseded) {
     fail('Document not found', 404);
+  }
 
   const publication = file.publication;
   const isOwner = publication.ownerId === user.id;
-  const canRead = user.permissions.includes('publication:read');
 
-  // Currently, only owners can access unpublished documents.
-  if (!isOwner && publication.status !== 'PUBLISHED')
-    fail('Document not found', 404);
+  if (preview) {
+    if (file.mimeType !== 'application/pdf' || !canReadPublished(user, publication)) {
+      fail('Preview not found', 404);
+    }
+    return { file, readContent: () => readStoredFile(file.storageKey) };
+  } else if (!isOwner) {
+    if (publication.status === 'PUBLISHED') {
+      if (!canReadPublished(user, publication)) {
+        fail('Document not found', 404);
+      }
 
-  const rule = publication.accessRule;
+      if (!canDownloadPublished(user, publication)) {
+        fail('Original file access is restricted. Use the publication preview.', 403);
+      }
+    } else {
+      const canReview =
+        publication.status === 'PENDING_REVIEW' &&
+        canAssessPublication(user, publication);
 
-  if (!isOwner) {
-    if (!canRead || rule?.visibility !== undefined &&
-        rule.visibility !== 'ALL_STAFF')
-      fail('Document not found', 404);
+      if (!canReview) {
+        fail('Document not found', 404);
+      }
 
-    if (download &&
-        (!user.permissions.includes('publication:download') ||
-         rule?.allowDownload === false))
-      fail('Download not permitted', 403);
+      if (
+        (download || file.mimeType !== 'application/pdf') &&
+        !user.permissions.includes('publication:download')
+      ) {
+        fail('Download not permitted', 403);
+      }
+    }
   }
 
   return {

@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CDRD Knowledge Hub</title>
+<style>
+:root{--navy:#042A59;--orange:#FF6601;--blue:#6794FA;--pale:#f4f7fb;--ink:#14263f;--muted:#50647e;--line:#dce5f0;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--pale);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:3px}a{color:var(--navy)}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.9rem,4vw,3rem);line-height:1.12;color:var(--navy);letter-spacing:-.035em}h2{font-size:1.25rem;color:var(--navy)}h3{font-size:1rem;color:var(--navy)}p+p{margin-top:.7rem}.top,footer{background:var(--navy);color:#e5efff;padding:10px max(20px,calc((100vw - 1240px)/2));display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:.75rem}.top{border-bottom:4px solid var(--orange);letter-spacing:.07em}header{background:white;border-bottom:1px solid var(--line)}.shell{max-width:1280px;margin:auto;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px;font-weight:800;color:var(--navy);letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-size:.68rem;font-weight:600}.mark{display:grid;place-items:center;width:42px;height:42px;background:var(--navy);color:white;border-bottom:4px solid var(--orange);border-radius:7px;font-size:1.25rem}.nav,.actions,.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.nav button,.tabs button{background:transparent;border:0;color:var(--navy);padding:8px 11px;border-radius:7px;font-weight:650}.nav button[aria-current],.tabs button[aria-current]{background:#e8effe}.btn{border:1px solid transparent;background:var(--navy);color:white;font-weight:650;border-radius:8px;padding:9px 13px}.btn.alt{background:white;border-color:var(--line);color:var(--navy)}.btn.accent{background:var(--orange);color:#16243b}.btn:hover,.nav button:hover,.tabs button:hover{filter:brightness(.94)}main{width:min(1280px,100%);margin:auto;padding:34px 20px 64px;flex:1}.intro{margin:12px 0 25px}.intro p,.muted{color:var(--muted)}.intro p{margin-top:8px}.eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#a4470d;margin-bottom:8px}.hero{padding:clamp(25px,5vw,56px);background:linear-gradient(120deg,var(--navy),#143f7c);color:#e4efff;border-radius:16px;border-left:5px solid var(--orange)}.hero h1{color:white;max-width:750px}.hero p{max-width:640px;margin:14px 0 22px}.stack>*+*{margin-top:16px}.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}.split{display:grid;grid-template-columns:minmax(225px,1fr) minmax(0,3fr);gap:20px;align-items:start}.card{padding:20px;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 12px #042a5908}.row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.row div{min-width:0;overflow-wrap:anywhere}.pill{display:inline-block;border-radius:99px;padding:3px 9px;font-size:.75rem;font-weight:700;background:#e8effe;color:var(--navy)}.pill.good{background:#e0f4ea;color:#145f46}.pill.wait{background:#fff0df;color:#814000}.pill.bad{background:#fce8e8;color:#8b2727}.metric{font-size:2rem;color:var(--navy);font-weight:800}.fields{display:grid;gap:13px}.field{display:grid;gap:4px;font-weight:650;color:var(--navy)}input,select,textarea{width:100%;background:white;border:1px solid #bdcce0;border-radius:7px;padding:9px 10px;color:var(--ink)}input[type=checkbox]{width:auto}textarea{min-height:96px;resize:vertical}.notice{padding:12px 14px;border-left:4px solid var(--orange);background:#fff3e6;border-radius:6px}.error{color:#902525}.table{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#edf3ff;color:var(--navy)}details pre{white-space:pre-wrap;overflow-wrap:anywhere}iframe{width:100%;height:68vh;border:1px solid var(--line);border-radius:8px}.paper{max-width:760px;margin:auto;padding:clamp(22px,5vw,60px);min-height:360px}.hidden:empty{display:none}#message{margin-bottom:16px}.footer-note{color:#c4d8ff}.role-card{text-align:left;cursor:pointer}.role-card:hover{border-color:var(--blue)}.sr-only{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}.skip{position:absolute;left:10px;top:-80px;background:white;padding:8px;z-index:2}.skip:focus{top:10px}@media(max-width:760px){.split{grid-template-columns:1fr}.shell{gap:10px}.top{font-size:.66rem}.card{padding:15px}}
+.shell #identity{margin-inline-start:auto}.account-menu{position:relative}.account-menu summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;text-align:left}.account-menu summary::-webkit-details-marker{display:none}.account-menu small{display:block;font-size:.72rem;font-weight:500;color:var(--muted)}.account-menu summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.account-options{position:absolute;right:0;top:calc(100% + 8px);z-index:5;width:min(300px,calc(100vw - 40px));max-height:min(64vh,450px);overflow:auto;padding:8px;background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 32px #042a5926}.account-options p{padding:5px 8px;font-size:.75rem;font-weight:700;color:var(--muted)}.account-options button{display:block;width:100%;text-align:left;border:0;border-radius:6px;background:white;color:var(--navy);padding:8px}.account-options button:hover,.account-options button[aria-current]{background:#e8effe}.account-options .sign-out{border-top:1px solid var(--line);margin-top:6px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="top"><span>CENTRE FOR DEFENCE RESEARCH AND DEVELOPMENT</span><span>INTERNAL RESEARCH PORTAL</span></div>
+<header><div class="shell"><div class="brand"><span class="mark" aria-hidden="true">C</span><div>CDRD KNOWLEDGE HUB<small>INTERNAL RESEARCH PUBLICATIONS</small></div></div><nav class="nav" id="navigation" aria-label="Main navigation"></nav><div id="identity"></div></div></header>
+<main id="main"><div id="message" class="hidden" role="status" aria-live="polite"></div><div id="screen"></div></main>
+<footer><span>CDRD · Publication Management &amp; Knowledge Sharing</span><span class="footer-note">Internal use</span></footer>
+<script>
+'use strict';
+const roles=['Super Admin','Director General','Deputy Director','Chief Controller','Staff Officer I (SO I)','Wing Head','Wing Officer','Research Officer','Intern'];
+const wings=['Aeronautical','Ammo & Explosive','Armament & Ballistics','Cyber Security','Electrical & Mechanical','IT & GIS','Marine','Nano and Modern Technology','Radio & Electronic','Satellite & Surveillance'];
+const categories=['Artificial Intelligence','Cybersecurity','Geospatial Technology','Electronics','Mechanical Engineering','Materials Science','Communication Systems','Other'];
+const types=['Research Paper','Technical Report','Article','Guide'];
+const statuses=['Draft','Pending Review','Changes Requested','Approved','Rejected','Published'];
+const permissions=['Read','Submit','Assess','Publish','Download','Administer'];
+const sampleDate='2026-11-09T08:30:00+05:30';
+const byId=(list,id)=>list.find(item=>item.id===Number(id));
+const refs=names=>names.map((name,index)=>({id:index+1,name,active:true}));
+const emptyFilters={search:'',author:'',wing:'',category:'',type:'',year:''};
+const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const date=value=>value?new Date(value).toLocaleString('en-LK',{timeZone:'Asia/Colombo',dateStyle:'medium',timeStyle:'short'}):'—';
+const now=()=>new Date().toISOString();
+function seed(){
+  const names=['System Administrator',...roles.slice(1,7),'A. Fernando','S. Wijesinghe'];
+  const usernames=['administrator','director_general','deputy_director','chief_controller','staff_officer_i','wing_head','wing_officer','a.fernando','s.wijesinghe'];
+  const users=roles.map((role,index)=>({id:index+1,name:names[index],username:usernames[index],designation:index===0?roles[4]:role,role,wingId:index===0?null:index===7?7:6,active:true,mustChange:false}));
+  const samples=[
+    ['Mapping Coastal Change with Open Data','Published',6,3,1,8,'A guide to comparing coastal imagery across survey periods.'],
+    ['Marine Sensor Calibration Notes','Published',7,5,2,8,'A sample technical report documenting a repeatable sensor calibration process.'],
+    ['Electronics Reference Index','Draft',6,4,4,9,'A draft index of electronics reference materials for the knowledge library.'],
+    ['Geospatial Metadata Checklist','Pending Review',6,3,4,9,'A checklist for recording survey dates, coordinate systems and source material.'],
+    ['Field Survey Data Quality','Approved',6,3,2,9,'A technical report on quality checks for field survey data.'],
+    ['Cataloguing Coastal Observations','Changes Requested',6,3,3,9,'An example submission returned for clarification of its data sources.'],
+    ['Document Indexing Trial','Rejected',6,8,3,9,'An example of a declined submission with preserved assessment feedback.']
+  ];
+  const publications=samples.map(([title,status,wingId,categoryId,typeId,ownerId,abstract],index)=>({
+    id:index+1,title,status,wingId,categoryId,typeId,ownerId,abstract,year:2026,
+    authors:index===1?'A. Fernando, N. Perera':'A. Fernando',
+    files:[{id:1,name:'Sample publication.pdf',type:'application/pdf',sample:true}],
+    assessorId:null,visibility:index===1?'WING_ONLY':'ALL_STAFF',allowDownload:true,
+    publishedAt:status==='Published'?sampleDate:null,submittedAt:status==='Draft'?null:sampleDate,
+    history:[{status,at:sampleDate,actorId:ownerId}],reviews:[]
+  }));
+  publications[5].reviews.push({decision:'Request changes',comment:'Please identify the source and date range for the observations.',actorId:7,at:sampleDate});
+  publications[6].reviews.push({decision:'Reject',comment:'The submission does not yet contain a completed report.',actorId:7,at:sampleDate});
+  return {users,publications,wings:refs(wings),categories:refs(categories),types:refs(types),
+    grants:Object.fromEntries(roles.map((role,index)=>[role,permissions.filter(permission=>{
+      if(permission==='Administer'||permission==='Publish')return index===0;
+      if(permission==='Assess')return index<=6;
+      return true;
+    })])),
+    settings:{releaseRequired:true},events:[{action:'PUBLICATION_APPROVED',actorId:7,at:sampleDate,details:{publicationId:5}}]};
+}
+const startingAccountId=9;
+let db=seed(), userId=startingAccountId, view='home', selected=null, libraryFilters={...emptyFilters}, libraryPage=1, queueWing='', ownStatus='', orgKind='wings', auditFilter='', auditPage=1, userSearch='';
+const uploaded=new Map();
+const user=()=>byId(db.users,userId);
+const can=permission=>Boolean(user()?.active&&db.grants[user().role]?.includes(permission));
+const admin=()=>user()?.role===roles[0]&&can('Administer');
+const owner=publication=>publication.ownerId===userId;
+const canRead=publication=>can('Read')&&publication.status==='Published'&&(publication.visibility==='ALL_STAFF'||(publication.visibility==='WING_ONLY'&&publication.wingId===user().wingId));
+const canAssess=publication=>can('Assess')&&!owner(publication)&&(roles.indexOf(user().role)<=4||publication.wingId===user().wingId);
+const canReview=publication=>publication.status==='Pending Review'&&canAssess(publication);
+const canEdit=publication=>can('Submit')&&owner(publication)&&['Draft','Changes Requested'].includes(publication.status);
+const canOpen=publication=>owner(publication)||canRead(publication)||canReview(publication);
+const canDownload=publication=>owner(publication)||(can('Download')&&(canReview(publication)||(canRead(publication)&&publication.allowDownload)));
+const ref=(kind,id)=>byId(db[kind],id)?.name||'Unassigned';
+const person=id=>byId(db.users,id)?.name||'System';
+const accountLabel=account=>escape(account.name)+(account.name===account.role?'':'<small>'+escape(account.role)+'</small>');
+const audit=(action,details={})=>db.events.unshift({action,details,actorId:userId,at:now()});
+function transition(publication,status){
+  publication.status=status;
+  publication.history.unshift({status,at:now(),actorId:userId});
+  if(status==='Pending Review') publication.submittedAt=now();
+  if(status==='Published') publication.publishedAt=now();
+}
+function notify(text,error=false){
+  const element=document.getElementById('message');
+  element.className='notice'+(error?' error':'');
+  element.textContent=text;
+}
+function navigate(next,id=null){
+  view=next; selected=id;
+  const message=document.getElementById('message');
+  message.textContent=''; message.className='hidden';
+  render();
+  document.querySelector('#screen h1')?.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+const button=(label,action,style='alt',id='')=>'<button type="button" class="btn '+style+'" data-action="'+action+'" data-id="'+escape(id)+'">'+escape(label)+'</button>';
+const heading=(title,description='',section='')=>'<div class="intro">'+(section?'<p class="eyebrow">'+escape(section)+'</p>':'')+'<h1 tabindex="-1">'+escape(title)+'</h1>'+(description?'<p>'+escape(description)+'</p>':'')+'</div>';
+const card=content=>'<section class="card stack">'+content+'</section>';
+const actions=(...items)=>'<div class="actions">'+items.join('')+'</div>';
+const empty=text=>'<p class="muted">'+escape(text)+'</p>';
+const pill=status=>'<span class="pill '+(['Published','Approved','Active'].includes(status)?'good':['Pending Review','Changes Requested'].includes(status)?'wait':['Rejected','Inactive'].includes(status)?'bad':'')+'">'+escape(status)+'</span>';
+const field=(label,control)=>'<label class="field"><span>'+escape(label)+'</span>'+control+'</label>';
+const input=(name,value='',props='')=>'<input name="'+name+'" value="'+escape(value)+'" '+props+'>';
+const select=(name,items,value='',placeholder='')=>'<select name="'+name+'">'+(placeholder?'<option value="">'+escape(placeholder)+'</option>':'')+items.map(([key,label])=>'<option value="'+escape(key)+'"'+(String(key)===String(value)?' selected':'')+'>'+escape(label)+'</option>').join('')+'</select>';
+const options=(kind,current)=>db[kind].filter(item=>item.active||item.id===Number(current)).map(item=>[item.id,item.name+(!item.active?' (inactive)':'')]);
+const form=(action,content,label='Save',id='')=>'<form class="fields" data-form="'+action+'" data-id="'+escape(id)+'">'+content+'<div><button class="btn accent" type="submit">'+escape(label)+'</button></div></form>';
+const row=(title,info,controls='')=>'<div class="row"><div><h3>'+title+'</h3><p class="muted">'+info+'</p></div>'+controls+'</div>';
+const pubMeta=p=>[ref('wings',p.wingId),ref('categories',p.categoryId),ref('types',p.typeId),p.year].map(escape).join(' · ');
+function pubRow(p,...buttons){return row(escape(p.title),pubMeta(p)+' · '+escape(p.authors),actions(pill(p.status),...buttons));}
+const mainTabs=[['home','Home'],['library','Knowledge Library','Read'],['contrib','My Publications','Submit'],['queue','Assess Submissions','Assess'],['release','Release Publications','Publish'],['users','Administration','Administer'],['help','Help']];
+const adminTabs=[['users','Users'],['permissions','Roles & Permissions'],['organization','Wings & Categories'],['access','Publication Access'],['activity','Activity History'],['settings','Settings']];
+function navButtons(items,current){return items.map(([key,label])=>'<button type="button" data-action="go" data-id="'+key+'"'+(key===current?' aria-current="page"':'')+'>'+escape(label)+'</button>').join('');}
+const adminNav=()=>'<nav class="tabs" aria-label="Administration">'+navButtons(adminTabs,view)+'</nav>';
+function render(){
+  const signedIn=user()?.active&&!user().mustChange;
+  document.getElementById('navigation').innerHTML=signedIn?navButtons(mainTabs.filter(([, , permission])=>!permission||(permission==='Administer'?admin():can(permission))),adminTabs.some(([key])=>key===view)?'users':view):'';
+  document.getElementById('identity').innerHTML=user()
+    ? '<details class="account-menu"><summary class="btn alt"><span>'+accountLabel(user())+'</span><span aria-hidden="true">▾</span></summary><div class="account-options"><p>Switch account</p>'+
+      db.users.filter(account=>account.active).map(account=>'<button type="button" data-action="login" data-id="'+account.id+'"'+(account.id===userId?' aria-current="true"':'')+'>'+accountLabel(account)+'</button>').join('')+
+      '<button type="button" class="sign-out" data-action="logout">Sign out</button></div></details>'
+    : button('Sign in','go','alt','login');
+  document.getElementById('screen').innerHTML=screen();
+}
+function screen(){
+  const p=byId(db.publications,selected);
+  if(view==='login') return heading('Sign in','Choose an account to continue to the Knowledge Hub.')+'<div class="grid">'+db.users.map(account=>'<button class="card role-card" data-action="login" data-id="'+account.id+'" '+(!account.active?'disabled':'')+'><strong>'+escape(account.name)+'</strong><br><span class="muted">'+escape(account.role)+' · '+escape(ref('wings',account.wingId))+'</span>'+(!account.active?' · Disabled':account.mustChange?' · Password change required':'')+'</button>').join('')+'</div>';
+  if(view==='password'&&user()?.active) return heading('Change temporary password','Update your password to continue.')+card(form('password',field('New password','<input name="password" type="password" required minlength="12" autocomplete="new-password">')+field('Confirm password','<input name="confirm" type="password" required minlength="12" autocomplete="new-password">'),'Update password'));
+  if(!user()?.active||user().mustChange)return heading('Sign-in required')+button('Sign in','go','accent','login');
+  if(adminTabs.some(([key])=>key===view)) return admin()?adminNav()+adminScreen():denied();
+  if(view==='help')return heading('Help','Find guidance for common publication tasks.')+card('<h2>Publication workflow</h2><ol><li>In My Publications, create a draft, attach your documents and submit it for assessment.</li><li>Assessors can claim pending submissions and record a decision.</li><li>If changes are requested, read the feedback, revise and resubmit.</li><li>Once released, publications appear in the Knowledge Library for permitted readers.</li></ol>');
+  if(view==='home'){
+    const recent=db.publications.filter(canRead).sort((a,b)=>String(b.publishedAt).localeCompare(a.publishedAt)).slice(0,5);
+    return '<section class="hero"><p class="eyebrow" style="color:#ffd1af">CDRD workspace</p><h1 tabindex="-1">Welcome, '+escape(user().name)+'</h1><p>Explore released research or continue your publication work.</p>'+actions(can('Read')?button('Browse library','go','accent','library'):'',can('Submit')?button('New publication','new','alt'):'')+'</section><div class="grid" style="margin:18px 0">'+[['Visible publications',db.publications.filter(canRead).length],['My submissions',db.publications.filter(owner).length],...(can('Assess')?[['Pending assessments',db.publications.filter(canReview).length]]:[])].map(([label,count])=>card('<p class="muted">'+label+'</p><p class="metric">'+count+'</p>')).join('')+'</div>'+card('<h2>Recent publications</h2>'+(recent.map(item=>pubRow(item,button('View details','details','alt',item.id))).join('')||empty('No publications available.')));
+  }
+  if(view==='library'&&can('Read'))return library();
+  if(view==='details'&&p&&canRead(p))return details(p);
+  if(view==='contrib'&&can('Submit')){
+    const mine=db.publications.filter(owner).filter(item=>!ownStatus||item.status===ownStatus);
+    return heading('My Publications','Create a draft, track submissions and read reviewer feedback.','Contributor')+actions(button('New publication','new','accent'))+'<div class="card stack" style="margin-top:16px">'+form('own-filter',field('Status',select('status',statuses.map(status=>[status,status]),ownStatus,'All statuses')),'Filter')+(mine.map(item=>pubRow(item,canEdit(item)?button(item.status==='Draft'?'Edit draft':'Revise','edit','alt',item.id):'',button('History & feedback','history','alt',item.id))).join('')||empty('No publications match this status.'))+'</div>';
+  }
+  if(view==='edit'&&can('Submit')&&(!selected||(p&&canEdit(p))))return publicationForm(p);
+  if(view==='history'&&p&&owner(p))return history(p);
+  if(view==='queue'&&can('Assess')){
+    const pending=db.publications.filter(canReview).filter(item=>!queueWing||item.wingId===Number(queueWing));
+    return heading('Assessment Queue','Review pending submissions within your assessment scope.','Assessment')+card(form('queue-filter',field('Wing',select('wing',options('wings',queueWing),queueWing,'All permitted wings')),'Filter')+actions(button('Assessment history','go','alt','assessed'))+(pending.map(item=>pubRow(item,pill(item.assessorId?item.assessorId===userId?'Assigned to you':'Assigned':'Unassigned'),button('Review','review','primary',item.id))).join('')||empty('No pending submissions in this view.')));
+  }
+  if(view==='review'&&p&&canReview(p))return review(p);
+  if(view==='assessed'&&can('Assess'))return heading('Assessment History','Decisions you recorded.')+card(db.publications.flatMap(item=>item.reviews.filter(r=>r.actorId===userId).map(r=>row(escape(item.title),escape(r.decision)+' · '+escape(date(r.at)),escape(r.comment)))).join('')||empty('No decisions recorded.'));
+  if(view==='release'&&can('Publish'))return heading('Release Publications','Approved submissions awaiting release.','Publishing')+card(db.publications.filter(item=>item.status==='Approved').map(item=>pubRow(item,button('Release','publish','accent',item.id))).join('')||empty('No publications awaiting release.'));
+  if(view==='reader'&&p&&canOpen(p))return reader(p);
+  return denied();
+}
+function denied(){return heading('Access unavailable','Your account does not have access to this screen.')+button('Return home','go','alt','home');}
+function library(){
+  const f=libraryFilters;
+  const query=f.search.toLowerCase();
+  const results=db.publications.filter(canRead).filter(p=>
+    (!query||(p.title+' '+p.abstract).toLowerCase().includes(query))&&
+    (!f.author||p.authors.toLowerCase().includes(f.author.toLowerCase()))&&
+    (!f.wing||p.wingId===Number(f.wing))&&(!f.category||p.categoryId===Number(f.category))&&
+    (!f.type||p.typeId===Number(f.type))&&(!f.year||p.year===Number(f.year))
+  ).sort((a,b)=>String(b.publishedAt).localeCompare(a.publishedAt)||b.id-a.id);
+  const pages=Math.max(1,Math.ceil(results.length/6));
+  libraryPage=Math.min(libraryPage,pages);
+  return heading('Knowledge Library','Search and browse published research available to your account.','Publications')+
+    '<div class="split">'+card('<h2>Search & filters</h2>'+form('library',[
+      field('Title or abstract',input('search',f.search,'maxlength="200"')),
+      field('Author',input('author',f.author,'maxlength="200"')),
+      field('Wing',select('wing',options('wings',f.wing),f.wing,'All wings')),
+      field('Category',select('category',options('categories',f.category),f.category,'All categories')),
+      field('Publication type',select('type',options('types',f.type),f.type,'All types')),
+      field('Year',input('year',f.year,'type="number" min="1900" max="2100"'))
+    ].join(''),'Search')+button('Clear filters','clear-library'))+card('<h2>'+results.length+' publication'+(results.length===1?'':'s')+'</h2>'+
+      (results.slice((libraryPage-1)*6,libraryPage*6).map(p=>pubRow(p,button('View details','details','alt',p.id))).join('')||empty('No publications match your filters.'))+
+      (pages>1?actions(libraryPage>1?button('Previous','library-page','alt',libraryPage-1):'', '<span>Page '+libraryPage+' of '+pages+'</span>',libraryPage<pages?button('Next','library-page','alt',libraryPage+1):''):''))+'</div>';
+}
+function documentList(p){
+  return card('<h2>Attachments</h2>'+(!p.files.length?empty('No attachments.'):p.files.map(file=>row(escape(file.name),file.type==='application/pdf'?'PDF document':'Word document',actions(
+    file.type==='application/pdf'?button('Open PDF','reader','alt',p.id+':'+file.id):'',
+    canDownload(p)?button('Download','download','alt',p.id+':'+file.id):'',
+    canEdit(p)?button('Remove','remove-file','alt',p.id+':'+file.id):''
+  ))).join('')));
+}
+function details(p){
+  return '<div class="stack">'+button('← Knowledge Library','go','alt','library')+heading(p.title,pubMeta(p),'Publication details')+
+    card('<p><strong>Authors</strong> '+escape(p.authors)+'</p><p><strong>Published</strong> '+escape(date(p.publishedAt))+'</p><h2>Abstract</h2><p>'+escape(p.abstract)+'</p>')+
+    documentList(p)+(p.allowDownload?'':'<p class="notice">Downloads through the portal are disabled for readers. Browser PDF controls may still allow saving a viewable file.</p>')+'</div>';
+}
+function publicationForm(p){
+  return '<div class="stack">'+button('← My Publications','go','alt','contrib')+heading(p?'Edit Publication':'New Publication','Save a draft and attach a document before submitting.','Contributor')+
+    card(form('publication',[
+      field('Title',input('title',p?.title,'required minlength="3" maxlength="255"')),
+      field('Authors (comma separated)',input('authors',p?.authors,'required maxlength="250"')),
+      field('Abstract','<textarea name="abstract" required minlength="10" maxlength="2500">'+escape(p?.abstract)+'</textarea>'),
+      '<div class="grid">'+field('Wing',select('wing',options('wings',p?.wingId),p?.wingId??user().wingId))+
+        field('Category',select('category',options('categories',p?.categoryId),p?.categoryId))+
+        field('Type',select('type',options('types',p?.typeId),p?.typeId))+
+        field('Year',input('year',p?.year??2026,'type="number" required min="1900" max="2100"'))+'</div>',
+      field('Attach PDF or Word documents','<input name="files" type="file" multiple accept=".pdf,.doc,.docx">'),
+      '<p class="muted">Save the draft before submitting it for assessment.</p>'
+    ].join(''),p?'Save changes':'Save draft',p?.id))+
+    (p?documentList(p)+actions(button('Add sample PDF','sample','alt',p.id),button('Submit saved draft for review','submit','accent',p.id)):'')+'</div>';
+}
+function history(p){
+  return '<div class="stack">'+button('← My Publications','go','alt','contrib')+heading(p.title,'Submission history and assessor feedback.','Contributor')+
+    actions(pill(p.status),canEdit(p)?button('Revise publication','edit','accent',p.id):'')+
+    card('<h2>Reviewer feedback</h2>'+(p.reviews.map(r=>row(escape(r.decision),escape(person(r.actorId)+' · '+date(r.at)),escape(r.comment||'No comment recorded.'))).join('')||empty('No assessment decisions yet.')))+
+    card('<h2>Status history</h2>'+p.history.map(item=>row(escape(item.status),escape(person(item.actorId)+' · '+date(item.at)))).join(''))+'</div>';
+}
+function review(p){
+  const assigned=p.assessorId===userId;
+  return '<div class="stack">'+button('← Assessment Queue','go','alt','queue')+heading(p.title,pubMeta(p),'Publication assessment')+
+    card('<p><strong>Submitted by</strong> '+escape(person(p.ownerId))+' · '+escape(date(p.submittedAt))+'</p><p><strong>Authors</strong> '+escape(p.authors)+'</p><p>'+escape(p.abstract)+'</p>'+
+    (p.assessorId?pill(assigned?'Assigned to you':'Assigned to '+person(p.assessorId)):button('Claim submission','claim','accent',p.id)))+
+    documentList(p)+(assigned?card('<h2>Record decision</h2>'+form('decision',
+      field('Decision',select('decision',[['','Select a decision'],['Approve','Approve'],['Request changes','Request changes'],['Reject','Reject']]))+
+      field('Comment (required for changes or rejection)','<textarea name="comment" maxlength="5000"></textarea>'),'Save decision',p.id)):'')+
+    (p.reviews.length?card('<h2>Previous feedback</h2>'+p.reviews.map(r=>row(escape(r.decision),escape(date(r.at)),escape(r.comment))).join('')):'')+'</div>';
+}
+let readerFile=null;
+function reader(p){
+  const file=byId(p.files,readerFile);
+  if(!file||file.type!=='application/pdf')return denied();
+  const fileUrl=uploaded.get(p.id+':'+file.id);
+  return '<div class="stack">'+button('← Back to publication','reader-back','alt',p.id)+heading(file.name,p.title,'Document reader')+
+    (fileUrl?'<iframe title="PDF preview" src="'+escape(fileUrl)+'"></iframe>':card('<article class="paper stack"><p class="eyebrow">Sample publication</p><h2>'+escape(p.title)+'</h2><p class="muted">'+escape(p.authors)+' · '+p.year+'</p><h3>Abstract</h3><p>'+escape(p.abstract)+'</p></article>'))+
+    (canDownload(p)?button('Download','download','alt',p.id+':'+file.id):'')+'</div>';
+}
+let editAccount=null, editReference=null, accessPublication=null, editRole=roles[1];
+function adminScreen(){
+  if(view==='users'){
+    const results=db.users.filter(account=>(account.name+' '+account.username).toLowerCase().includes(userSearch.toLowerCase()));
+    const account=byId(db.users,editAccount);
+    return heading('User Management','Manage accounts, designations, wings and roles.')+
+      '<div class="split">'+card('<h2>'+(account?'Edit account':'Create account')+'</h2>'+form('account',
+        field('Full name',input('name',account?.name,'required minlength="2" maxlength="100"'))+
+        field('Username',input('username',account?.username,'required minlength="3" maxlength="50"'))+
+        field('Designation',select('designation',roles.slice(1).map(role=>[role,role]),account?.designation))+
+        field('Wing',select('wing',options('wings',account?.wingId),account?.wingId,'Unassigned'))+
+        field('System role',select('role',roles.map(role=>[role,role]),account?.role??'Intern'))+
+        (!account?'<p class="muted">New users must change their temporary password at first sign-in.</p>':''),
+        account?'Save account':'Create account',account?.id)+(account?button('Cancel edit','cancel-account'):'')
+      )+card(form('user-search',field('Find an account',input('search',userSearch,'maxlength="100"')),'Search')+
+        (results.map(item=>row(escape(item.name),escape('@'+item.username+' · '+item.designation+' · '+item.role+' · '+ref('wings',item.wingId)),actions(
+          pill(item.active?'Active':'Inactive'),item.mustChange?pill('Password change required'):'',
+          button('Edit','edit-account','alt',item.id),item.id!==userId?button(item.active?'Disable':'Enable','status-account','alt',item.id):'',
+          item.id!==userId?button('Reset password','reset-password','alt',item.id):''
+        ))).join('')||empty('No accounts match your search.')))+'</div>';
+  }
+  if(view==='permissions')return heading('Roles & Permissions','Review and update the permissions assigned to each role.')+card(
+    '<div class="table"><table><thead><tr><th scope="col">Role</th>'+permissions.map(key=>'<th scope="col">'+key+'</th>').join('')+'</tr></thead><tbody>'+
+    roles.map(role=>'<tr><th scope="row">'+escape(role)+'</th>'+permissions.map(key=>'<td>'+ (db.grants[role].includes(key)?'Allowed':'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
+    form('choose-role',field('Role to edit',select('role',roles.slice(1).map(role=>[role,role]),editRole)),'Load permissions')+
+    form('grants','<h2>'+escape(editRole)+'</h2>'+permissions.filter(key=>!['Administer','Publish'].includes(key)).map(key=>'<label><input type="checkbox" name="'+key+'" '+(db.grants[editRole].includes(key)?'checked':'')+'> '+key+'</label>').join(''),'Save permissions'));
+  if(view==='organization'){
+    const item=byId(db[orgKind],editReference);
+    const label={wings:'Wing',categories:'Category',types:'Publication type'}[orgKind];
+    return heading('Wings & Categories','Maintain the reference lists used by publication forms.')+
+      actions(...['wings','categories','types'].map(kind=>button({wings:'Wings',categories:'Categories',types:'Publication types'}[kind],'org-kind',kind===orgKind?'primary':'alt',kind)))+
+      '<div class="split" style="margin-top:16px">'+card('<h2>'+(item?'Edit ':'Add ')+label.toLowerCase()+'</h2>'+form('reference',
+        field('Name',input('name',item?.name,'required minlength="2" maxlength="100"'))+
+        '<label><input type="checkbox" name="active" '+((item?.active??true)?'checked':'')+'> Active</label>','Save',item?.id)+
+        (item?button('Cancel edit','cancel-reference'):'')+'<p class="muted">Inactive items are removed from new selections. Existing records keep their assigned values.</p>')+
+      card(db[orgKind].map(refItem=>row(escape(refItem.name),'',actions(pill(refItem.active?'Active':'Inactive'),button('Edit','edit-reference','alt',refItem.id)))).join(''))+'</div>';
+  }
+  if(view==='access'){
+    const available=db.publications.filter(item=>['Approved','Published'].includes(item.status));
+    const item=available.find(p=>p.id===accessPublication);
+    return heading('Publication Access','Set the audience and download permission for approved or published work.')+
+      '<div class="split">'+card(item?'<h2>'+escape(item.title)+'</h2>'+form('access',
+        field('Visibility',select('visibility',[['ALL_STAFF','All staff'],['WING_ONLY','Publication wing only']],item.visibility))+
+        '<label><input type="checkbox" name="download" '+(item.allowDownload?'checked':'')+'> Allow downloads</label>','Save access',item.id):
+        empty('Select a publication to edit its access.'))+
+      card(available.map(p=>row(escape(p.title),escape(ref('wings',p.wingId))+' · '+(p.visibility==='WING_ONLY'?'Wing only':'All staff')+' · '+(p.allowDownload?'Download allowed':'Download restricted'),actions(pill(p.status),button('Edit access','edit-access','alt',p.id)))).join('')||empty('No approved or published items.'))+'</div>';
+  }
+  if(view==='activity'){
+    const events=db.events.filter(event=>(event.action+' '+person(event.actorId)).toLowerCase().includes(auditFilter.toLowerCase()));
+    const pages=Math.max(1,Math.ceil(events.length/10));
+    auditPage=Math.min(auditPage,pages);
+    return heading('Activity History','Review account, publication and administration activity.')+card(form('audit-filter',field('Action or account',input('filter',auditFilter,'maxlength="100"')),'Search')+
+      (events.slice((auditPage-1)*10,auditPage*10).map(event=>'<div class="row"><div><h3>'+escape(event.action.replaceAll('_',' '))+'</h3><p class="muted">'+escape(person(event.actorId)+' · '+date(event.at))+'</p><details><summary>Event details</summary><pre>'+escape(JSON.stringify(event.details,null,2))+'</pre></details></div></div>').join('')||empty('No matching events.'))+
+      (pages>1?actions(auditPage>1?button('Previous','audit-page','alt',auditPage-1):'', '<span>Page '+auditPage+' of '+pages+'</span>',auditPage<pages?button('Next','audit-page','alt',auditPage+1):''):''));
+  }
+  return heading('Portal Settings','Configure publication release and manage workspace records.')+
+    card(form('settings','<label><input type="checkbox" name="release" '+(db.settings.releaseRequired?'checked':'')+'> Require a separate release after approval</label>','Save settings')+
+    '<p class="muted">This setting applies to future assessment decisions. Already approved items remain available in Release Publications.</p>')+
+    '<div style="margin-top:16px">'+card('<h2>Restore starting records</h2><p class="muted">Replace current records with the starting accounts and publications.</p>'+button('Restore records','reset','alt'))+'</div>';
+}
+function finish(next,text,id=null){navigate(next,id);notify(text);}
+function rerender(text){render();if(text)notify(text);}
+function sampleFile(p){const id=Math.max(0,...p.files.map(file=>file.id))+1;p.files.push({id,name:'Sample publication.pdf',type:'application/pdf',sample:true});}
+function samplePdf(p){
+  const clean=value=>String(value).replace(/[^\x20-\x7E]/g,'?').replace(/[\\()]/g,'\\$&');
+  const words=p.abstract.split(/\s+/), lines=[];
+  let line='';
+  for(const word of words){if((line+' '+word).length>80&&line){lines.push(line);line=word;}else line+=(line?' ':'')+word;}
+  if(line)lines.push(line);
+  const content='BT /F1 17 Tf 50 780 Td (CDRD Knowledge Hub - Publication) Tj /F1 12 Tf 0 -30 Td ('+clean(p.title.slice(0,85))+') Tj 0 -22 Td ('+clean(p.authors.slice(0,85))+') Tj '+lines.slice(0,25).map(text=>'0 -16 Td ('+clean(text)+') Tj').join(' ')+' ET';
+  const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+content.length+' >>\nstream\n'+content+'\nendstream'];
+  let body='%PDF-1.4\n';const offsets=[0];
+  objects.forEach((object,index)=>{offsets.push(body.length);body+=(index+1)+' 0 obj\n'+object+'\nendobj\n';});
+  const start=body.length;
+  body+='xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(offset=>String(offset).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n';
+  return new Blob([body],{type:'application/pdf'});
+}
+function clickAction(action,id){
+  if(action==='go')return navigate(id);
+  if(action==='logout'){audit('USER_SIGNED_OUT');userId=null;return navigate('login');}
+  if(action==='login'){
+    const account=byId(db.users,id);
+    if(!account?.active)return notify('This account is disabled.',true);
+    userId=account.id; audit('USER_SIGNED_IN'); return navigate(account.mustChange?'password':'home');
+  }
+  if(!user()?.active||user().mustChange)return;
+  if(action==='new')return navigate('edit');
+  if(['edit','details','history','review'].includes(action))return navigate(action,Number(id));
+  if(action==='clear-library'){libraryFilters={...emptyFilters};libraryPage=1;return rerender();}
+  if(action==='library-page'){libraryPage=Number(id);return navigate('library');}
+  const [publicationId,fileId]=String(id).split(':');
+  const p=byId(db.publications,publicationId);
+  if(action==='reader'&&p&&canOpen(p)){readerFile=Number(fileId);return navigate('reader',p.id);}
+  if(action==='reader-back'&&p)return navigate(canReview(p)?'review':canRead(p)?'details':canEdit(p)?'edit':'history',p.id);
+  if(action==='download'&&p&&canDownload(p)){
+    const file=byId(p.files,fileId);
+    if(!file)return;
+    const local=uploaded.get(p.id+':'+file.id);
+    const url=local||URL.createObjectURL(samplePdf(p));
+    const link=document.createElement('a');link.href=url;link.download=file.name;link.click();
+    if(!local)setTimeout(()=>URL.revokeObjectURL(url),1000);
+    audit('DOCUMENT_DOWNLOADED',{publicationId:p.id});return;
+  }
+  if(action==='sample'&&p&&canEdit(p)){sampleFile(p);return rerender('Sample PDF attached.');}
+  if(action==='remove-file'&&p&&canEdit(p)){
+    p.files=p.files.filter(file=>file.id!==Number(fileId));
+    const key=p.id+':'+fileId;
+    if(uploaded.has(key)){URL.revokeObjectURL(uploaded.get(key));uploaded.delete(key);}
+    return rerender('Attachment removed.');
+  }
+  if(action==='submit'&&p&&canEdit(p)){
+    if(!p.files.length)return notify('Add a document before submitting.',true);
+    if(!confirm('Submit the saved publication for assessment?'))return;
+    transition(p,'Pending Review');p.assessorId=null;audit('PUBLICATION_SUBMITTED',{publicationId:p.id});
+    return finish('history','Publication submitted for assessment.',p.id);
+  }
+  if(action==='claim'&&p&&canReview(p)&&!p.assessorId){
+    p.assessorId=userId;audit('PUBLICATION_CLAIMED',{publicationId:p.id});return rerender('Submission assigned to you.');
+  }
+  if(action==='publish'&&p&&can('Publish')&&p.status==='Approved'){
+    if(!confirm('Release this publication to its selected audience?'))return;
+    transition(p,'Published');audit('PUBLICATION_PUBLISHED',{publicationId:p.id});return rerender('Publication released.');
+  }
+  if(!admin())return;
+  if(action==='edit-account'){editAccount=Number(id);return rerender();}
+  if(action==='cancel-account'){editAccount=null;return rerender();}
+  if(['status-account','reset-password'].includes(action)){
+    const account=byId(db.users,id);
+    if(!account||account.id===userId)return;
+    if(action==='status-account'){
+      if(!confirm((account.active?'Disable ':'Enable ')+account.name+'?'))return;
+      account.active=!account.active;audit(account.active?'USER_ENABLED':'USER_DISABLED',{userId:account.id});
+      return rerender('Account '+(account.active?'enabled.':'disabled.'));
+    }
+    if(!confirm('Reset the password for '+account.name+'?'))return;
+    account.mustChange=true;audit('USER_PASSWORD_RESET',{userId:account.id});return rerender('Password reset. The user must change it at next sign-in.');
+  }
+  if(action==='org-kind'){orgKind=id;editReference=null;return rerender();}
+  if(action==='edit-reference'){editReference=Number(id);return rerender();}
+  if(action==='cancel-reference'){editReference=null;return rerender();}
+  if(action==='edit-access'){accessPublication=Number(id);return rerender();}
+  if(action==='audit-page'){auditPage=Number(id);return rerender();}
+  if(action==='reset'&&confirm('Restore the starting records? Changes from this session will be cleared.')){
+    uploaded.forEach(url=>URL.revokeObjectURL(url));uploaded.clear();db=seed();userId=startingAccountId;
+    libraryFilters={...emptyFilters};libraryPage=1;queueWing='';ownStatus='';auditFilter='';auditPage=1;
+    editAccount=null;editReference=null;accessPublication=null;orgKind='wings';userSearch='';editRole=roles[1];
+    return finish('home','Starting records restored.');
+  }
+}
+const nextId=list=>Math.max(0,...list.map(item=>item.id))+1;
+function submitForm(action,id,values){
+  if(action==='password'&&user()?.active&&user().mustChange){
+    const password=values.get('password');
+    if(typeof password!=='string'||password.length<12||password!==values.get('confirm')){
+      return notify('Enter matching passwords with at least 12 characters.',true);
+    }
+    user().mustChange=false;
+    audit('USER_PASSWORD_CHANGED');
+    return finish('home','Password updated.');
+  }
+  if(!user()?.active||user().mustChange)return;
+  const str=key=>String(values.get(key)??'').trim();
+  const p=byId(db.publications,id);
+  if(action==='library'){
+    libraryFilters=Object.fromEntries(Object.keys(emptyFilters).map(key=>[key,str(key)]));libraryPage=1;return rerender();
+  }
+  if(action==='own-filter'){ownStatus=str('status');return rerender();}
+  if(action==='queue-filter'){queueWing=str('wing');return rerender();}
+  if(action==='publication'&&can('Submit')&&(!id||(p&&canEdit(p)))){
+    const files=values.getAll('files').filter(file=>file.name);
+    if(files.some(file=>!/\.(pdf|docx?)$/i.test(file.name)||file.size>25*1024*1024||!file.size))return notify('Choose nonempty PDF, DOC or DOCX files up to 25 MB.',true);
+    const fields={title:str('title'),authors:str('authors'),abstract:str('abstract'),year:Number(str('year')),wingId:Number(str('wing')),categoryId:Number(str('category')),typeId:Number(str('type'))};
+    if(fields.title.length<3||!fields.authors||fields.abstract.length<10||!byId(db.wings,fields.wingId)||!byId(db.categories,fields.categoryId)||!byId(db.types,fields.typeId))return notify('Complete the required publication fields.',true);
+    const item=p||{id:nextId(db.publications),ownerId:userId,status:'Draft',files:[],history:[],reviews:[],assessorId:null,visibility:'ALL_STAFF',allowDownload:true};
+    Object.assign(item,fields);
+    if(!p){transition(item,'Draft');db.publications.unshift(item);}
+    files.forEach(file=>{
+      const id=nextId(item.files);
+      const type=/\.pdf$/i.test(file.name)?'application/pdf':file.type||'application/octet-stream';
+      item.files.push({id,name:file.name,type});
+      uploaded.set(item.id+':'+id,URL.createObjectURL(new Blob([file],{type})));
+    });
+    audit(p?'PUBLICATION_UPDATED':'PUBLICATION_CREATED',{publicationId:item.id});
+    return finish('edit',p?'Changes saved.':'Draft saved.',item.id);
+  }
+  if(action==='decision'&&p&&canReview(p)&&p.assessorId===userId){
+    const decision=str('decision'), comment=str('comment');
+    if(!['Approve','Request changes','Reject'].includes(decision))return notify('Select a decision.',true);
+    if(decision!=='Approve'&&!comment)return notify('Add a comment for this decision.',true);
+    const status=decision==='Approve'?(db.settings.releaseRequired?'Approved':'Published'):decision==='Reject'?'Rejected':'Changes Requested';
+    p.reviews.unshift({decision,comment,actorId:userId,at:now()});
+    transition(p,status);
+    if(status==='Changes Requested')p.assessorId=null;
+    audit('ASSESSMENT_RECORDED',{publicationId:p.id,decision,status});
+    return finish('queue','Assessment saved. Status: '+status+'.');
+  }
+  if(!admin())return;
+  if(action==='user-search'){userSearch=str('search');return rerender();}
+  if(action==='account'){
+    const account=byId(db.users,id), name=str('name'), username=str('username').toLowerCase(), role=str('role');
+    if(name.length<2||!/^[a-z0-9._-]{3,50}$/.test(username)||!roles.includes(role))return notify('Enter a valid name and username.',true);
+    if(db.users.some(item=>item.username===username&&item.id!==account?.id))return notify('That username is already in use.',true);
+    if(account?.id===userId&&role!==roles[0])return notify('You cannot remove your own Super Admin role.',true);
+    const updated=account||{id:nextId(db.users),active:true,mustChange:true};
+    Object.assign(updated,{name,username,role,designation:str('designation'),wingId:Number(str('wing'))||null});
+    if(!account)db.users.push(updated);
+    audit(account?'USER_UPDATED':'USER_CREATED',{userId:updated.id,role});editAccount=null;return rerender('Account saved.');
+  }
+  if(action==='choose-role'){if(roles.slice(1).includes(str('role')))editRole=str('role');return rerender();}
+  if(action==='grants'){
+    db.grants[editRole]=permissions.filter(key=>!['Administer','Publish'].includes(key)&&values.has(key));
+    audit('ROLE_PERMISSIONS_UPDATED',{role:editRole,permissions:db.grants[editRole]});return rerender('Role permissions saved.');
+  }
+  if(action==='reference'){
+    const list=db[orgKind], item=byId(list,id), name=str('name');
+    if(name.length<2)return notify('Enter at least two characters.',true);
+    if(list.some(other=>other.name.toLowerCase()===name.toLowerCase()&&other.id!==item?.id))return notify('That name already exists.',true);
+    const updated=item||{id:nextId(list)};
+    Object.assign(updated,{name,active:values.has('active')});
+    if(!item)list.push(updated);
+    audit(item?'ORGANIZATION_ITEM_UPDATED':'ORGANIZATION_ITEM_CREATED',{kind:orgKind,id:updated.id,name,active:updated.active});
+    editReference=null;return rerender('Reference item saved.');
+  }
+  if(action==='access'&&p&&['Approved','Published'].includes(p.status)){
+    const visibility=str('visibility');
+    if(!['ALL_STAFF','WING_ONLY'].includes(visibility))return notify('Select a valid visibility option.',true);
+    p.visibility=visibility;p.allowDownload=values.has('download');
+    audit('PUBLICATION_ACCESS_UPDATED',{publicationId:p.id,visibility,allowDownload:p.allowDownload});
+    return rerender('Publication access saved.');
+  }
+  if(action==='audit-filter'){auditFilter=str('filter');auditPage=1;return rerender();}
+  if(action==='settings'){
+    db.settings.releaseRequired=values.has('release');audit('SETTINGS_UPDATED',{...db.settings});return rerender('Settings saved.');
+  }
+}
+document.addEventListener('click',event=>{
+  const control=event.target.closest('[data-action]');
+  if(control&&!control.disabled)clickAction(control.dataset.action,control.dataset.id);
+});
+document.addEventListener('submit',event=>{
+  const target=event.target.closest('[data-form]');
+  if(!target)return;
+  event.preventDefault();
+  submitForm(target.dataset.form,target.dataset.id,new FormData(target));
+});
+render();
+</script>
+</body>
+</html>

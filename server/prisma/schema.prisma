@@ -37,6 +37,7 @@ model User {
   wing               Wing?         @relation(fields: [wingId], references: [id])
   roles              UserRole[]
   publications       Publication[]
+  assignedReviews    Publication[]   @relation("AssignedReviews")
   assessments        Assessment[]
   auditEvents        AuditEvent[]
 }
@@ -99,7 +100,6 @@ model PublicationType {
   isActive     Boolean       @default(true)
   publications Publication[]
 }
-
 model Publication {
   id          Int               @id @default(autoincrement())
   title       String
@@ -114,7 +114,10 @@ model Publication {
   updatedAt   DateTime          @updatedAt
   submittedAt DateTime?
   publishedAt DateTime?
-
+  assignedAssessorId Int?
+  assignedAt         DateTime?
+  
+  assignedAssessor User? @relation("AssignedReviews", fields: [assignedAssessorId], references: [id])
   owner       User                @relation(fields: [ownerId], references: [id])
   wing        Wing                @relation(fields: [wingId], references: [id])
   category    Category            @relation(fields: [categoryId], references: [id])
@@ -130,7 +133,6 @@ model Publication {
   @@index([ownerId])
   @@index([title])
 }
-
 model PublicationAuthor {
   id            Int         @id @default(autoincrement())
   publicationId Int
