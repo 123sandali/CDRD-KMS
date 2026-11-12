@@ -2,14 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import api from '../../api/axios';
 
-export default function PublicationReader() {
+export default function PublicationReader({ assessment = false }) {
   const { id, fileId } = useParams();
   const { state } = useLocation();
 
-  return <PdfReader key={fileId} publicationId={id} fileId={fileId} fileName={state?.fileName} />;
+  const back = assessment ? `/assessments/${id}` : `/library/${id}`;
+  return <PdfReader key={fileId} back={back} fileId={fileId} fileName={state?.fileName} />;
 }
 
-function PdfReader({ publicationId, fileId, fileName }) {
+function PdfReader({ back, fileId, fileName }) {
   const [pages, setPages] = useState([]);
   const [error, setError] = useState('');
   const [finished, setFinished] = useState(false);
@@ -101,7 +102,7 @@ function PdfReader({ publicationId, fileId, fileName }) {
     <main className="min-h-dvh bg-slate-200">
       <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b bg-white px-4 py-3 sm:px-6">
         <div className="min-w-0">
-          <Link to={`/library/${publicationId}`} className="text-sm font-semibold text-cdrd-navy hover:underline">
+          <Link to={back} className="text-sm font-semibold text-cdrd-navy hover:underline">
             ← Back to publication
           </Link>
           <h1 className="mt-1 break-words font-bold text-cdrd-navy">{fileName || 'PDF preview'}</h1>

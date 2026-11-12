@@ -39,58 +39,47 @@ export default function Dashboard() {
     ['New Publication', '/publications/new', 'publication:create'],
     ['Assess Submissions', '/assessments', 'publication:assess'],
     ['Release Publications', '/releases', 'publication:publish']
-  ];
+  ].filter(([, , permission]) => user.permissions.includes(permission));
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-cdrd-navy">
-        Welcome, {user.name}
-      </h1>
-
-      <p className="mt-3 text-cdrd-muted">
-        Explore approved research publications and manage your submissions.
-      </p>
-
-      <section className="mt-8 rounded-xl bg-cdrd-navy p-10 text-white">
-        <h2 className="text-2xl font-semibold">
-          Preserve Research. Share Knowledge.
-        </h2>
-        <p className="mt-3">
-          A centralized platform for institutional knowledge sharing.
+      <section className="rounded-2xl border-l-[5px] border-cdrd-orange bg-[linear-gradient(120deg,#042A59,#143F7C)] px-[clamp(1.5rem,5vw,3.5rem)] py-[clamp(1.5rem,5vw,3.5rem)] text-[#e4efff]">
+        <p className="mb-2 text-xs font-extrabold tracking-[0.14em] text-[#ffd1af] uppercase">
+          CDRD workspace
         </p>
+        <h1 className="cdrd-page-title max-w-3xl break-words text-white">
+          Welcome, {user.name}
+        </h1>
+        <p className="mt-4 max-w-xl leading-relaxed">
+          Explore released research or continue your publication work.
+        </p>
+        {shortcuts.length > 0 && (
+          <nav aria-label="Quick actions" className="mt-5 flex flex-wrap gap-2">
+            {shortcuts.map(([label, path]) => (
+              <Link
+                key={path}
+                to={path}
+                className={`cdrd-button ${path === '/library' ? 'cdrd-button--accent' : 'cdrd-button--secondary'} text-sm`}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )}
       </section>
-
-      <nav
-        aria-label="Quick actions"
-        className="mt-6 flex flex-wrap gap-3"
-      >
-        {shortcuts
-          .filter(([, , permission]) =>
-            user.permissions.includes(permission)
-          )
-          .map(([label, path]) => (
-            <Link
-              key={path}
-              to={path}
-              className="rounded-lg border bg-white px-5 py-3 font-semibold text-cdrd-navy hover:bg-blue-50"
-            >
-              {label}
-            </Link>
-          ))}
-      </nav>
 
       {canRead && (
         <section
           aria-busy={loading}
-          className="mt-8 rounded-xl border bg-white p-6"
+          className="cdrd-card mt-5"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cdrd-line pb-3">
             <h2 className="text-xl font-bold text-cdrd-navy">
               Recent Publications
             </h2>
             <Link
               to="/library"
-              className="font-semibold text-cdrd-orange"
+              className="cdrd-button cdrd-button--secondary text-sm"
             >
               View All →
             </Link>
@@ -117,23 +106,23 @@ export default function Dashboard() {
           {!loading && !error && publications.map(publication => (
             <article
               key={publication.id}
-              className="border-b py-5 last:border-0"
+              className="border-b border-cdrd-line py-4 last:border-0 last:pb-0"
             >
               <h3 className="font-bold text-cdrd-navy">
                 <Link
                   to={`/library/${publication.id}`}
-                  className="hover:underline"
+                  className="break-words underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-cdrd-blue"
                 >
                   {publication.title}
                 </Link>
               </h3>
 
-              <p className="mt-2 text-sm text-cdrd-muted">
+              <p className="mt-1 text-sm text-cdrd-secondary-text">
                 {publication.wing.name} · {publication.type.name}
                 {' · '}{publication.year}
               </p>
 
-              <p className="mt-2 line-clamp-2">
+              <p className="mt-2 line-clamp-2 text-sm leading-relaxed">
                 {publication.abstract}
               </p>
             </article>

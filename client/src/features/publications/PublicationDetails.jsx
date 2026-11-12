@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../../api/axios';
+import AttachmentActions from './AttachmentActions';
 
 export default function PublicationDetails() {
   const { id } = useParams();
@@ -29,13 +30,6 @@ export default function PublicationDetails() {
 
   const current = result?.id === id ? result : null;
   const publication = current?.publication;
-
-  function attachmentUrl(fileId, download = false) {
-    return api.getUri({
-      url: `/attachments/${fileId}/content`,
-      params: download ? { download: true } : undefined
-    });
-  }
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -80,11 +74,11 @@ export default function PublicationDetails() {
 
           <section className="rounded-xl border bg-white p-6">
             <h2 className="text-lg font-bold text-cdrd-navy">
-              Documents
+              Attachments
             </h2>
 
             {publication.attachments.length === 0 && (
-              <p className="mt-4 text-cdrd-muted">No documents available.</p>
+              <p className="mt-4 text-cdrd-muted">No attachments available.</p>
             )}
 
             {publication.attachments.map(file => (
@@ -93,53 +87,18 @@ export default function PublicationDetails() {
                 className="border-b py-4 last:border-0"
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <p className="font-medium text-cdrd-navy">{file.fileName}</p>
-                  <p className="mt-1 text-sm text-cdrd-muted">
-                    {(file.size / 1024 / 1024).toFixed(2)} MB
-                  </p>
-                </div>
-
-                <div className="flex gap-4">
-                  {file.mimeType === 'application/pdf' && publication.canDownload && (
-                    <a
-                      href={attachmentUrl(file.id)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-cdrd-navy"
-                    >
-                      Open PDF
-                    </a>
-                  )}
-
-                  {file.mimeType === 'application/pdf' && !publication.canDownload && (
-                    <Link
-                      to={`/reader/${id}/${file.id}`}
-                      state={{ fileName: file.fileName }}
-                      className="font-semibold text-cdrd-navy"
-                    >
-                      Preview PDF
-                    </Link>
-                  )}
-
-                  {publication.canDownload && (
-                    <a
-                      href={attachmentUrl(file.id, true)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-cdrd-orange"
-                    >
-                      Download
-                    </a>
-                  )}
-
-                  {file.mimeType !== 'application/pdf' &&
-                    !publication.canDownload && (
-                      <span className="text-sm text-cdrd-muted">
-                        Download restricted
-                      </span>
-                    )}
-                </div>
+                  <div>
+                    <p className="font-medium text-cdrd-navy">{file.fileName}</p>
+                    <p className="mt-1 text-sm text-cdrd-muted">
+                      {file.youtubeVideoId ? 'YouTube video' : ((file.size / 1024 / 1024).toFixed(2) + ' MB')}
+                    </p>
+                  </div>
+                  <AttachmentActions
+                    file={file}
+                    canDownload={publication.canDownload}
+                    previewPath={`/reader/${id}/${file.id}`}
+                    showDownload
+                  />
                 </div>
               </div>
             ))}

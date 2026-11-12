@@ -1,13 +1,47 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import { useNavigate } from 'react-router-dom';
+import AttachmentActions from './AttachmentActions';
+
+const documentTypes = [
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+];
+
+function UploadPicker({ id, title, label, accept, count, ready, disabled, onChange }) {
+  return (
+    <div className="rounded-lg border border-slate-200 p-4">
+      <p className="text-sm font-medium text-cdrd-navy">{title}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <input id={id} type="file" accept={accept} disabled={disabled}
+          onChange={onChange} aria-describedby={`${id}-status`} className="peer sr-only" />
+        <label htmlFor={id} className="cursor-pointer rounded-lg border px-3 py-2 text-sm font-semibold text-cdrd-navy peer-focus-visible:ring-2 peer-focus-visible:ring-cdrd-blue peer-disabled:cursor-not-allowed peer-disabled:opacity-50">
+          {label}
+        </label>
+        <p id={`${id}-status`} className="text-sm text-cdrd-muted">
+          {ready ? `${count} uploaded` : 'Checking saved files…'}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export default function DocumentUpload({ publicationId, saving, hasUnsavedChanges, onBusyChange }) {
   const [files, setFiles] = useState([]);
   const [progress, setProgress] = useState(0);
+  const [uploadingName, setUploadingName] = useState('');
   const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [loadingFiles, setLoadingFiles] = useState(true);
+  const [retryLoad, setRetryLoad] = useState(0);
   const [action, setAction] = useState(null);
+  const [videoUrl, setVideoUrl] = useState('');
+  const [videoTitle, setVideoTitle] = useState('');
   const busy = action !== null;
+  const documentCount = files.filter(file => documentTypes.includes(file.mimeType)).length;
+  const imageCount = files.filter(file => file.mimeType.startsWith('image/')).length;
+  const hasDocument = documentCount > 0;
 
   useEffect(() => {
     let active = true;
@@ -15,11 +49,14 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
       .then(({ data }) => {
         if (active) setFiles(previous => [...data, ...previous.filter(file => !data.some(item => item.id === file.id))]);
       })
-      .catch(() => {
-        if (active) setError('Unable to load attachments.');
+      .catch(err => {
+        if (active) setLoadError(err.response?.data?.message || 'Unable to load attachments. Check that the server is running.');
+      })
+      .finally(() => {
+        if (active) setLoadingFiles(false);
       });
     return () => { active = false; };
-  }, [publicationId]);
+  }, [publicationId, retryLoad]);
 
   const navigate = useNavigate();
 
@@ -32,7 +69,7 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
 
     try {
         await api.post(`/publications/${publicationId}/submit`);
-        navigate('/my-publications', { replace: true },{
+        navigate('/my-publications', { replace: true,
                 state: { message: 'Publication submitted successfully for review!' }
         });
     } catch (err) {
@@ -49,8 +86,8 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
 
     setError('');
 
-    if (!/\.(pdf|doc|docx)$/i.test(file.name) || file.size > 25 * 1024 * 1024) {
-      setError('Select a PDF, DOC or DOCX file under 25 MB.');
+    if (!/\.(pdf|doc|docx|jpe?g|png|webp)$/i.test(file.name) || file.size > 25 * 1024 * 1024) {
+      setError('Select a PDF, DOC, DOCX, JPG, PNG, or WebP file up to 25 MB.');
       e.target.value = '';
       return;
     }
@@ -59,6 +96,7 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
     form.append('file', file);
 
     setAction('upload');
+    setUploadingName(file.name);
     onBusyChange(true);
     setProgress(0);
 
@@ -84,50 +122,104 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
     }
   }
 
+  async function addVideo(event) {
+    event.preventDefault();
+    if (busy || saving) return;
+    setError('');
+    setAction('video');
+    onBusyChange(true);
+    try {
+      const { data } = await api.post(`/publications/${publicationId}/attachments/youtube`, {
+        url: videoUrl,
+        title: videoTitle
+      });
+      setFiles(previous => [...previous, data]);
+      setVideoUrl('');
+      setVideoTitle('');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to add the YouTube link.');
+    } finally {
+      setAction(null);
+      onBusyChange(false);
+    }
+  }
+
   return (
     <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6">
       <h2 className="mb-4 text-lg font-bold text-cdrd-navy">
-        Document Attachments
+        Attachments
       </h2>
 
-      <input
-        type="file"
-        accept=".pdf,.doc,.docx"
-        onChange={upload}
-        disabled={busy || saving}
-        className="w-full rounded-lg border p-3"
-      />
-
-      {action === 'upload' && <p className="mt-2 text-sm">Uploading: {progress}%</p>}
-      {error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}
-
-      <div className="mt-4 space-y-2">
-        {files.map(file => (
-          <div key={file.id} className="flex items-center justify-between rounded-lg bg-slate-50 p-3">
-            <span className="truncate text-sm">{file.fileName}</span>
-            <a
-              href={api.getUri({
-                url: `/attachments/${file.id}/content`,
-                params: file.mimeType === 'application/pdf' ? undefined : { download: true }
-              })}
-              target="_blank"
-              rel="noopener"
-              className="ml-3 text-sm font-semibold text-cdrd-orange"
-            >
-            {file.mimeType === 'application/pdf' ? 'Open PDF' : 'Download'}
-            </a>
-          </div>
-        ))}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <UploadPicker id="publication-document" title="Document (required)" label="Upload document"
+          accept=".pdf,.doc,.docx" count={documentCount} ready={!loadingFiles && !loadError}
+          disabled={busy || saving} onChange={upload} />
+        <UploadPicker id="publication-image" title="Image (optional)" label="Upload image"
+          accept=".jpg,.jpeg,.png,.webp" count={imageCount} ready={!loadingFiles && !loadError}
+          disabled={busy || saving} onChange={upload} />
       </div>
+
+      <form onSubmit={addVideo} className="mt-4">
+        <fieldset disabled={busy || saving} className="flex flex-wrap items-end gap-3">
+          <label className="grid min-w-0 flex-1 gap-2 text-sm font-medium">
+            YouTube video URL (optional)
+            <input type="url" required maxLength={2048} value={videoUrl}
+              onChange={event => setVideoUrl(event.target.value)}
+              placeholder="https://www.youtube.com/watch?v=…"
+              className="rounded-lg border p-3" />
+          </label>
+          <label className="grid gap-2 text-sm font-medium">
+            Video title (optional)
+            <input value={videoTitle} maxLength={191}
+              onChange={event => setVideoTitle(event.target.value)}
+              className="rounded-lg border p-3" />
+          </label>
+          <button type="submit" className="rounded-lg border px-4 py-3 font-semibold text-cdrd-navy disabled:opacity-50">
+            {action === 'video' ? 'Adding…' : 'Add YouTube link'}
+          </button>
+        </fieldset>
+      </form>
+
+      {action === 'upload' && (
+        <p role="status" className="mt-2 break-words text-sm">Uploading {uploadingName}… {progress}%</p>
+      )}
+      {error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}
+      {loadingFiles && <p role="status" className="mt-2 text-sm text-cdrd-muted">Loading attachments…</p>}
+      {loadError && (
+        <div className="mt-2">
+          <p role="alert" className="text-sm text-red-600">Unable to load attachments. {loadError}</p>
+          <button type="button" className="mt-1 text-sm font-semibold text-cdrd-navy underline" onClick={() => {
+            setLoadError('');
+            setLoadingFiles(true);
+            setRetryLoad(count => count + 1);
+          }}>Try again</button>
+        </div>
+      )}
+
+      {files.length > 0 && (
+        <div className="mt-5">
+          <h3 className="text-sm font-semibold text-cdrd-navy">Saved attachments</h3>
+          <ul className="mt-2 space-y-2">
+            {files.map(file => (
+              <li key={file.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 p-3">
+                <span className="min-w-0 break-all text-sm">{file.fileName}</span>
+                <AttachmentActions file={file} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <button
         type="button"
         onClick={submitPublication}
-        disabled={busy || saving || hasUnsavedChanges || files.length === 0}
+        disabled={busy || saving || loadingFiles || !!loadError || hasUnsavedChanges || !hasDocument}
         className="mt-6 rounded-lg bg-cdrd-orange px-6 py-3 font-semibold text-white disabled:opacity-50"
         >
         {action === 'submit' ? 'Submitting...' : 'Submit for Review'}
       </button>
-      {files.length === 0 && <p className="mt-2 text-sm">Upload a document before submitting for review.</p>}
+      {!loadingFiles && !loadError && !hasDocument && (
+        <p className="mt-2 text-sm">Upload a PDF or Word document before submitting for review.</p>
+      )}
       {hasUnsavedChanges && <p className="mt-2 text-sm">Save your changes and reopen the draft before submitting.</p>}
     </section>
   );

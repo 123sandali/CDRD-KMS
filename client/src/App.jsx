@@ -6,6 +6,8 @@ import AppLayout from './components/layout/AppLayout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import ChangePassword from './pages/ChangePassword';
+import Help from './pages/Help';
+import Profile from './pages/Profile';
 import Unauthorized from './pages/Unauthorized';
 import PublicationForm from './features/publications/PublicationForm.jsx';
 import MyPublications from './features/publications/MyPublications';
@@ -30,7 +32,6 @@ function PasswordRoute() {
 
   if (loading) return <p className="p-8">Loading...</p>;
   if (!user) return <Navigate to="/login" replace />;
-  if (!user.mustChangePassword) return <Navigate to="/dashboard" replace />;
 
   return <ChangePassword />;
 }
@@ -54,6 +55,8 @@ export default function App() {
               <Route path="/publications/new" element={<PublicationForm />} />
               <Route path="/publications/:id/edit" element={<PublicationForm />} />
               <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/help" element={<Help />} />
+              <Route path="/profile" element={<Profile />} />
               <Route element={<ProtectedRoute permission="publication:read" />}>
                 <Route path="/library" element={<KnowledgeLibrary />} />
                 <Route path="/library/:id" element={<PublicationDetails />} />
@@ -64,6 +67,7 @@ export default function App() {
           </Route>
 
           <Route element={<ProtectedRoute permission="publication:assess" />}>
+            <Route path="/assessments/:id/preview/:fileId" element={<PublicationReader assessment />} />
             <Route element={<AppLayout />}>
               <Route path="/assessments" element={<AssessmentQueue />} />
 

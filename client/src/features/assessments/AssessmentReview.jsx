@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../../api/axios';
+import AttachmentActions from '../publications/AttachmentActions';
 import { useAuth } from '../../context/useAuth';
 import { useNavigate } from 'react-router-dom';
 
@@ -167,11 +168,11 @@ export default function AssessmentReview() {
 
           <section className="rounded-xl border border-slate-200 bg-white p-6">
             <h2 className="text-lg font-bold text-cdrd-navy">
-              Attached Documents
+              Attachments
             </h2>
 
             {publication.attachments.length === 0 && (
-              <p className="mt-4 text-cdrd-muted">No documents available.</p>
+              <p className="mt-4 text-cdrd-muted">No attachments available.</p>
             )}
 
             {publication.attachments.map(file => (
@@ -182,23 +183,15 @@ export default function AssessmentReview() {
                 <div>
                   <p className="font-medium text-cdrd-navy">{file.fileName}</p>
                   <p className="mt-1 text-sm text-cdrd-muted">
-                    {(file.size / 1024 / 1024).toFixed(2)} MB
+                    {file.youtubeVideoId ? 'YouTube video' : ((file.size / 1024 / 1024).toFixed(2) + ' MB')}
                   </p>
                 </div>
 
-                <a
-                  href={api.getUri({
-                    url: `/attachments/${file.id}/content`,
-                    params: file.mimeType === 'application/pdf'
-                      ? undefined
-                      : { download: true }
-                  })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-lg border border-cdrd-navy px-4 py-2 text-sm font-semibold text-cdrd-navy"
-                >
-                  {file.mimeType === 'application/pdf' ? 'Open PDF' : 'Download'}
-                </a>
+                <AttachmentActions
+                  file={file}
+                  canDownload={user.permissions.includes('publication:download')}
+                  previewPath={`/assessments/${id}/preview/${file.id}`}
+                />
               </div>
             ))}
           </section>

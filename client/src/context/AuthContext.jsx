@@ -14,6 +14,12 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let active = true;
+    const interceptor = api.interceptors.response.use(undefined, error => {
+      if (error.response?.status === 401 && error.config?.url !== '/auth/login') {
+        setUser(null);
+      }
+      return Promise.reject(error);
+    });
 
     api.get('/auth/me')
       .then(({ data }) => {
@@ -28,6 +34,7 @@ export function AuthProvider({ children }) {
 
     return () => {
       active = false;
+      api.interceptors.response.eject(interceptor);
     };
   }, []);
 
@@ -46,8 +53,13 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const changePassword = async credentials => {
+    await api.post('/auth/change-password', credentials);
+    setUser(null);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, refreshUser }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, changePassword, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );
