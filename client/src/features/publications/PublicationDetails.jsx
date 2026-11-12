@@ -33,7 +33,7 @@ export default function PublicationDetails() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <Link to="/library" className="font-semibold text-cdrd-orange">
+      <Link to="/library" className="cdrd-button cdrd-button--secondary text-sm">
         ← Knowledge Library
       </Link>
 
@@ -48,31 +48,31 @@ export default function PublicationDetails() {
       )}
 
       {publication && (
-        <div className="mt-6 space-y-6">
-          <section className="rounded-xl border bg-white p-6">
-            <h1 className="text-3xl font-bold text-cdrd-navy">
+        <div className="mt-5 space-y-4">
+          <section className="cdrd-card">
+            <h1 className="cdrd-page-title break-words">
               {publication.title}
             </h1>
 
-            <p className="mt-3 text-cdrd-muted">
+            <p className="mt-3 text-sm text-cdrd-secondary-text">
               {publication.wing.name} · {publication.category.name}
               {' · '}{publication.type.name} · {publication.year}
             </p>
 
-            <h2 className="mt-6 font-bold text-cdrd-navy">Authors</h2>
+            <h2 className="mt-5 font-semibold text-cdrd-navy">Authors</h2>
             <p className="mt-2">
               {publication.authors.map(author => author.name).join(', ')}
             </p>
 
-            <h2 className="mt-6 font-bold text-cdrd-navy">
+            <h2 className="mt-5 font-semibold text-cdrd-navy">
               Abstract / Summary
             </h2>
-            <p className="mt-2 whitespace-pre-wrap leading-relaxed">
+            <p className="mt-2 break-words whitespace-pre-wrap leading-relaxed">
               {publication.abstract}
             </p>
           </section>
 
-          <section className="rounded-xl border bg-white p-6">
+          <section className="cdrd-card">
             <h2 className="text-lg font-bold text-cdrd-navy">
               Attachments
             </h2>
@@ -84,12 +84,12 @@ export default function PublicationDetails() {
             {publication.attachments.map(file => (
               <div
                 key={file.id}
-                className="border-b py-4 last:border-0"
+                className="border-b border-cdrd-line py-4 last:border-0 last:pb-0"
               >
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <p className="font-medium text-cdrd-navy">{file.fileName}</p>
-                    <p className="mt-1 text-sm text-cdrd-muted">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="break-words font-semibold text-cdrd-navy">{file.fileName}</p>
+                    <p className="mt-1 text-sm text-cdrd-secondary-text">
                       {file.youtubeVideoId ? 'YouTube video' : ((file.size / 1024 / 1024).toFixed(2) + ' MB')}
                     </p>
                   </div>

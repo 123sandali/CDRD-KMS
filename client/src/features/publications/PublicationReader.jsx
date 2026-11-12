@@ -99,22 +99,24 @@ function PdfReader({ back, fileId, fileName }) {
   }, [fileId, retry]);
 
   return (
-    <main className="min-h-dvh bg-slate-200">
-      <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b bg-white px-4 py-3 sm:px-6">
-        <div className="min-w-0">
-          <Link to={back} className="text-sm font-semibold text-cdrd-navy hover:underline">
-            ← Back to publication
-          </Link>
-          <h1 className="mt-1 break-words font-bold text-cdrd-navy">{fileName || 'PDF preview'}</h1>
+    <main className="min-h-dvh bg-cdrd-background">
+      <header className="sticky top-0 z-10 border-b border-cdrd-line bg-white">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="min-w-0">
+            <Link to={back} className="cdrd-button cdrd-button--secondary text-sm">
+              ← Back to publication
+            </Link>
+            <h1 className="mt-2 break-words text-lg font-bold text-cdrd-navy">{fileName || 'PDF preview'}</h1>
+          </div>
+          {finished && <p className="cdrd-status">{pages.length} {pages.length === 1 ? 'page' : 'pages'}</p>}
         </div>
-        {finished && <p className="text-sm text-cdrd-muted">{pages.length} pages</p>}
       </header>
 
       <section aria-label="Document pages" className="mx-auto max-w-5xl space-y-5 px-3 py-5 sm:px-6">
         {pages.map(({ number, imageUrl }) => (
-          <figure key={number} className="overflow-hidden rounded border bg-white shadow-sm">
+          <figure key={number} className="overflow-hidden rounded-xl border border-cdrd-line bg-white shadow-sm">
             <img src={imageUrl} alt={`PDF page ${number}`} className="block w-full" />
-            <figcaption className="border-t px-3 py-2 text-center text-sm text-cdrd-muted">
+            <figcaption className="border-t border-cdrd-line px-3 py-2 text-center text-sm text-cdrd-secondary-text">
               Page {number}
             </figcaption>
           </figure>
@@ -124,7 +126,7 @@ function PdfReader({ back, fileId, fileName }) {
           {error && (
             <>
               <p role="alert" className="text-red-600">{error}</p>
-              <button type="button" className="mt-2 rounded border bg-white px-3 py-2"
+              <button type="button" className="cdrd-button cdrd-button--secondary mt-2 text-sm"
                 onClick={() => { setError(''); setRetry(value => value + 1); }}>
                 Try again
               </button>

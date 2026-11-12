@@ -110,22 +110,22 @@ export default function KnowledgeLibrary() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-cdrd-navy">
-        Knowledge Library
-      </h1>
-      <p className="mt-2 text-cdrd-muted">
-        Find approved and released research publications.
-      </p>
+      <div className="cdrd-page-intro">
+        <h1 className="cdrd-page-title">
+          Knowledge Library
+        </h1>
+        <p className="cdrd-page-description">Find approved and released research publications.</p>
+      </div>
 
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[260px_1fr]">
+      <div className="grid items-start gap-5 md:grid-cols-[minmax(225px,1fr)_minmax(0,3fr)]">
         <form
           onSubmit={search}
-          className="space-y-4 rounded-xl border bg-white p-5"
+          className="cdrd-card space-y-3"
         >
           <h2 className="font-bold text-cdrd-navy">Search & Filters</h2>
 
           <div>
-            <label htmlFor="library-search" className="block text-sm font-medium">
+            <label htmlFor="library-search" className="block text-sm font-semibold text-cdrd-navy">
               Title or abstract
             </label>
             <input
@@ -134,12 +134,12 @@ export default function KnowledgeLibrary() {
               value={filters.search}
               onChange={changeFilter}
               maxLength={200}
-              className="mt-2 w-full rounded-lg border p-3"
+              className="cdrd-control mt-1 text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="library-author" className="block text-sm font-medium">
+            <label htmlFor="library-author" className="block text-sm font-semibold text-cdrd-navy">
               Author
             </label>
             <input
@@ -148,13 +148,13 @@ export default function KnowledgeLibrary() {
               value={filters.author}
               onChange={changeFilter}
               maxLength={200}
-              className="mt-2 w-full rounded-lg border p-3"
+              className="cdrd-control mt-1 text-sm"
             />
           </div>
 
           {dropdowns.map(([name, label, items]) => (
             <div key={name}>
-              <label htmlFor={name} className="block text-sm font-medium">
+              <label htmlFor={name} className="block text-sm font-semibold text-cdrd-navy">
                 {label}
               </label>
               <select
@@ -163,7 +163,7 @@ export default function KnowledgeLibrary() {
                 value={filters[name]}
                 onChange={changeFilter}
                 disabled={!items}
-                className="mt-2 w-full rounded-lg border bg-white p-3"
+                className="cdrd-control mt-1 text-sm"
               >
                 <option value="">All</option>
                 {items?.map(item => (
@@ -176,7 +176,7 @@ export default function KnowledgeLibrary() {
           ))}
 
           <div>
-            <label htmlFor="library-year" className="block text-sm font-medium">
+            <label htmlFor="library-year" className="block text-sm font-semibold text-cdrd-navy">
               Year
             </label>
             <input
@@ -188,7 +188,7 @@ export default function KnowledgeLibrary() {
               step="1"
               value={filters.year}
               onChange={changeFilter}
-              className="mt-2 w-full rounded-lg border p-3"
+              className="cdrd-control mt-1 text-sm"
             />
           </div>
 
@@ -200,7 +200,7 @@ export default function KnowledgeLibrary() {
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-cdrd-navy px-4 py-3 font-semibold text-white"
+            className="cdrd-button w-full text-sm"
           >
             Search
           </button>
@@ -208,7 +208,7 @@ export default function KnowledgeLibrary() {
           <button
             type="button"
             onClick={clearFilters}
-            className="w-full rounded-lg border px-4 py-3 text-cdrd-navy"
+            className="cdrd-button cdrd-button--secondary w-full text-sm"
           >
             Clear Filters
           </button>
@@ -217,7 +217,7 @@ export default function KnowledgeLibrary() {
         <section
           aria-label="Library results"
           aria-busy={loading}
-          className="rounded-xl border bg-white p-6"
+          className="cdrd-card min-w-0"
         >
           {loading && <p role="status">Loading publications...</p>}
 
@@ -227,7 +227,7 @@ export default function KnowledgeLibrary() {
 
           {!loading && !error && result && (
             <>
-              <p role="status" className="mb-4 text-sm text-cdrd-muted">
+              <p role="status" className="border-b border-cdrd-line pb-3 text-sm font-semibold text-cdrd-secondary-text">
                 {result.total} publication{result.total === 1 ? '' : 's'} found
               </p>
 
@@ -240,27 +240,27 @@ export default function KnowledgeLibrary() {
               {result.publications.map(publication => (
                 <article
                   key={publication.id}
-                  className="border-b py-5 last:border-0"
+                  className="border-b border-cdrd-line py-4 last:border-0"
                 >
-                  <h2 className="text-lg font-bold text-cdrd-navy">
+                  <h2 className="break-words text-base font-bold text-cdrd-navy">
                     <Link
                         to={`/library/${publication.id}`}
-                        className="hover:underline"
+                        className="rounded underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-cdrd-blue"
                     >
                         {publication.title}
                     </Link>
                   </h2>
 
-                  <p className="mt-2 text-sm text-cdrd-muted">
+                  <p className="mt-1 text-sm text-cdrd-secondary-text">
                     {publication.wing.name} · {publication.category.name}
                     {' · '}{publication.type.name} · {publication.year}
                   </p>
 
-                  <p className="mt-2 text-sm text-cdrd-muted">
+                  <p className="mt-1 text-sm text-cdrd-secondary-text">
                     {publication.authors.map(author => author.name).join(', ')}
                   </p>
 
-                  <p className="mt-3 line-clamp-3 leading-relaxed">
+                  <p className="mt-2 line-clamp-3 break-words text-sm leading-relaxed">
                     {publication.abstract}
                   </p>
                 </article>
@@ -269,12 +269,12 @@ export default function KnowledgeLibrary() {
               {result.totalPages > 1 && (
                 <nav
                   aria-label="Library pages"
-                  className="mt-6 flex items-center justify-center gap-4"
+                  className="mt-5 flex flex-wrap items-center justify-center gap-3"
                 >
                   <button
                     disabled={page === 1}
                     onClick={() => changePage(page - 1)}
-                    className="rounded-lg border px-3 py-2 disabled:opacity-40"
+                    className="cdrd-button cdrd-button--secondary text-sm"
                   >
                     Previous
                   </button>
@@ -284,7 +284,7 @@ export default function KnowledgeLibrary() {
                   <button
                     disabled={page >= result.totalPages}
                     onClick={() => changePage(page + 1)}
-                    className="rounded-lg border px-3 py-2 disabled:opacity-40"
+                    className="cdrd-button cdrd-button--secondary text-sm"
                   >
                     Next
                   </button>
