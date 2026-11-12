@@ -1,4 +1,5 @@
 import { prisma } from '../../config/database.js';
+import { attachmentSelect } from '../attachments/attachment.types.js';
 import {
   getAssessmentQueueWhere,
   canAssessPublication
@@ -115,10 +116,7 @@ export async function getReviewDetails(id, user) {
           isSuperseded: false
         },
         select: {
-          id: true,
-          fileName: true,
-          mimeType: true,
-          size: true,
+          ...attachmentSelect,
           uploadedAt: true
         },
         orderBy: [

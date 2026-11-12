@@ -17,8 +17,9 @@ export async function connectDatabase() {
     await prisma.$queryRaw`SELECT 1 AS connection_test`;
 
     console.log('✅ MySQL connected successfully using Prisma');
-  } catch (error) {
+  }catch (error) {
     console.error('❌ MySQL connection failed:', error.message);
     throw error;
   }
 }
+

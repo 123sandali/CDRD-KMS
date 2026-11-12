@@ -27,6 +27,13 @@ router.get(
   requirePasswordChange,
   controller.getContent
 );
+router.post(
+  '/:id/attachments/youtube',
+  requireAuth,
+  requirePasswordChange,
+  requirePermission('publication:update'),
+  controller.addYouTubeLink
+);
 router.get(
   '/:id/preview',
   requireAuth,

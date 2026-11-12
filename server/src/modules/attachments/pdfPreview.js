@@ -3,6 +3,7 @@ import { env } from '../../config/env.js';
 
 const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const pageCache = new Map();
+const pendingPages = new Map();
 const maxCacheBytes = 16 * 1024 * 1024;
 let cacheBytes = 0;
 let activePreviews = 0;
@@ -29,6 +30,20 @@ export async function renderPdfPage(readPdf, page, storageKey) {
     return image;
   }
 
+  if (key && pendingPages.has(key)) return pendingPages.get(key);
+
+  const pending = renderPage(readPdf, page);
+  if (key) pendingPages.set(key, pending);
+  try {
+    const image = await pending;
+    if (key) cachePage(key, image);
+    return image;
+  } finally {
+    if (key) pendingPages.delete(key);
+  }
+}
+
+async function renderPage(readPdf, page) {
   if (activePreviews >= 2) {
     throw Object.assign(new Error('The preview service is busy. Try again shortly.'), { status: 503 });
   }
@@ -36,7 +51,7 @@ export async function renderPdfPage(readPdf, page, storageKey) {
   activePreviews++;
   try {
     const pdf = await readPdf();
-    const image = await new Promise((resolve, reject) => {
+    return await new Promise((resolve, reject) => {
       const child = execFile(
         env.PDF_PREVIEW_BIN,
         ['-f', String(page), '-l', String(page), '-singlefile', '-scale-to', '1600', '-png', '-'],
@@ -44,6 +59,10 @@ export async function renderPdfPage(readPdf, page, storageKey) {
         (error, output, stderr) => {
           if (error?.code === 'ENOENT') {
             return reject(Object.assign(new Error('PDF preview is unavailable on this server.'), { status: 503 }));
+          }
+
+          if (error?.killed) {
+            return reject(Object.assign(new Error('PDF preview timed out. Try again.'), { status: 503 }));
           }
 
           if (String(stderr).includes('Wrong page range')) {
@@ -63,8 +82,6 @@ export async function renderPdfPage(readPdf, page, storageKey) {
       });
       child.stdin.end(pdf);
     });
-    if (key) cachePage(key, image);
-    return image;
   } finally {
     activePreviews--;
   }

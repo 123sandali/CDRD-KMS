@@ -17,7 +17,11 @@ export async function login(username, password) {
     fail('Invalid credentials', 401);
 
   const token = jwt.sign(
-    { id: user.id, passwordVersion: passwordVersion(user.passwordHash) },
+    {
+      id: user.id,
+      passwordVersion: passwordVersion(user.passwordHash),
+      sessionVersion: user.sessionVersion
+    },
     env.JWT_SECRET,
     { expiresIn: '30m' }
   );
@@ -32,11 +36,22 @@ export async function changePassword(user, currentPassword, newPassword) {
   if (await bcrypt.compare(newPassword, user.passwordHash))
     fail('Choose a different password');
 
-  await prisma.user.update({
-    where: { id: user.id },
-    data: {
-      passwordHash: await bcrypt.hash(newPassword, 12),
-      mustChangePassword: false
-    }
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+  await prisma.$transaction(async tx => {
+    const result = await tx.user.updateMany({
+      where: {
+        id: user.id,
+        isActive: true,
+        passwordHash: user.passwordHash,
+        sessionVersion: user.sessionVersion
+      },
+      data: { passwordHash, mustChangePassword: false }
+    });
+
+    if (!result.count) fail('Your account changed. Sign in again.', 401);
+
+    await tx.auditEvent.create({
+      data: { userId: user.id, action: 'USER_PASSWORD_CHANGED' }
+    });
   });
 }

@@ -8,7 +8,7 @@ export const passwordVersion = hash =>
 
 export async function requireAuth(req, res, next) {
   try {
-    const { id, passwordVersion: version } =
+    const { id, passwordVersion: version, sessionVersion } =
       jwt.verify(req.cookies?.token, env.JWT_SECRET);
 
     const user = await prisma.user.findUnique({
@@ -28,7 +28,8 @@ export async function requireAuth(req, res, next) {
       }
     });
 
-    if (!user?.isActive || passwordVersion(user.passwordHash) !== version)
+    if (!user?.isActive || sessionVersion !== user.sessionVersion ||
+        passwordVersion(user.passwordHash) !== version)
       return res.sendStatus(401);
 
     user.permissions = [

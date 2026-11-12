@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { extname } from 'node:path';
 import AdmZip from 'adm-zip';
+import { attachmentSelect } from './attachment.types.js';
 import { prisma } from '../../config/database.js';
 import { saveFile, readStoredFile, removeStoredFile } from './storage.service.js';
 import {
@@ -18,6 +19,14 @@ const fail = (message, status = 400) => {
 function getFileType(file) {
   const ext = extname(file.originalname).toLowerCase();
   const b = file.buffer;
+
+  if (ext === '.png' && b.subarray(0, 8).toString('hex') === '89504e470d0a1a0a' &&
+      b.subarray(12, 16).toString() === 'IHDR') return 'image/png';
+  if (['.jpg', '.jpeg'].includes(ext) && b.subarray(0, 3).toString('hex') === 'ffd8ff')
+    return 'image/jpeg';
+  if (ext === '.webp' && b.subarray(0, 4).toString() === 'RIFF' &&
+      b.subarray(8, 12).toString() === 'WEBP' &&
+      ['VP8 ', 'VP8L', 'VP8X'].includes(b.subarray(12, 16).toString())) return 'image/webp';
 
   if (ext === '.pdf' && b.subarray(0, 5).toString() === '%PDF-')
     return 'application/pdf';
@@ -39,7 +48,7 @@ function getFileType(file) {
   return null;
 }
 
-export async function upload(publicationId, userId, file) {
+async function requireEditablePublication(publicationId, userId) {
   const publication = await prisma.publication.findFirst({
     where: { id: publicationId, ownerId: userId }
   });
@@ -48,32 +57,80 @@ export async function upload(publicationId, userId, file) {
 
   if (!['DRAFT', 'CHANGES_REQUESTED'].includes(publication.status))
     fail('Publication cannot be modified', 403);
+}
+
+async function saveAttachment(publicationId, userId, fields, action) {
+  return prisma.$transaction(async tx => {
+    const [locked] = await tx.$queryRaw`
+      SELECT status FROM Publication
+      WHERE id = ${publicationId} AND ownerId = ${userId}
+      FOR UPDATE
+    `;
+    if (!locked || !['DRAFT', 'CHANGES_REQUESTED'].includes(locked.status)) {
+      fail('The publication changed and can no longer accept attachments.', 409);
+    }
+    const attachment = await tx.attachment.create({
+      data: { publicationId, ...fields },
+      select: attachmentSelect
+    });
+    await tx.auditEvent.create({
+      data: { userId, action, details: { publicationId, attachmentId: attachment.id } }
+    });
+    return attachment;
+  });
+}
+
+export async function upload(publicationId, userId, file) {
+  await requireEditablePublication(publicationId, userId);
 
   if (!file) fail('Please select a file');
 
   const mimeType = getFileType(file);
-  if (!mimeType) fail('Invalid file type. Only PDF, DOC and DOCX are allowed');
+  if (!mimeType) fail('Select a valid PDF, DOC, DOCX, JPG, PNG, or WebP file.');
+  if (file.originalname.length > 191) fail('Rename the file to use 191 characters or fewer.');
 
   const storageKey = await saveFile(file.buffer);
 
   try {
-    return await prisma.attachment.create({
-      data: {
-        publicationId,
-        fileName: file.originalname,
-        storageKey,
-        mimeType,
-        size: file.size,
-        sha256: createHash('sha256').update(file.buffer).digest('hex')
-      }
-    });
+    const sha256 = createHash('sha256').update(file.buffer).digest('hex');
+    return await saveAttachment(publicationId, userId, {
+      fileName: file.originalname, storageKey, mimeType, size: file.size, sha256
+    }, 'ATTACHMENT_UPLOADED');
   } catch (error) {
     await removeStoredFile(storageKey).catch(console.error);
     throw error;
   }
 }
 
-export async function getAttachment(id, user, { download = false, preview = false } = {}) {
+export async function addYouTubeLink(publicationId, userId, { url, title }) {
+  await requireEditablePublication(publicationId, userId);
+  const youtubeVideoId = getYouTubeId(url);
+  if (!youtubeVideoId) fail('Enter a valid HTTPS YouTube video link.');
+
+  return saveAttachment(publicationId, userId, {
+    fileName: title || 'YouTube video',
+    mimeType: 'application/vnd.cdrd.youtube',
+    size: 0,
+    youtubeVideoId
+  }, 'YOUTUBE_LINK_ADDED');
+}
+
+function getYouTubeId(value) {
+  const url = URL.parse(value);
+  if (!url || url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+
+  let id;
+  if (url.hostname === 'youtu.be') {
+    id = url.pathname.split('/')[1];
+  } else if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname)) {
+    const [, kind, video] = url.pathname.split('/');
+    if (url.pathname === '/watch') id = url.searchParams.get('v');
+    else if (['shorts', 'live', 'embed'].includes(kind)) id = video;
+  }
+  return /^[A-Za-z0-9_-]{11}$/.test(id ?? '') ? id : null;
+}
+
+export async function getAttachment(id, user, { preview = false } = {}) {
   const file = await prisma.attachment.findUnique({
     where: { id },
     include: {
@@ -83,18 +140,29 @@ export async function getAttachment(id, user, { download = false, preview = fals
     }
   });
 
-  if (!file || file.isSuperseded) {
+  if (!file || file.isSuperseded || !file.storageKey) {
     fail('Document not found', 404);
   }
 
   const publication = file.publication;
   const isOwner = publication.ownerId === user.id;
+  const readContent = async () => {
+    try {
+      return await readStoredFile(file.storageKey);
+    } catch (error) {
+      if (error.code === 'ENOENT') fail('Document file not found', 404);
+      throw error;
+    }
+  };
+  const canReview = publication.status === 'PENDING_REVIEW' &&
+    canAssessPublication(user, publication);
 
   if (preview) {
-    if (file.mimeType !== 'application/pdf' || !canReadPublished(user, publication)) {
+    if (file.mimeType !== 'application/pdf' ||
+        !(canReadPublished(user, publication) || canReview)) {
       fail('Preview not found', 404);
     }
-    return { file, readContent: () => readStoredFile(file.storageKey) };
+    return { file, readContent };
   } else if (!isOwner) {
     if (publication.status === 'PUBLISHED') {
       if (!canReadPublished(user, publication)) {
@@ -105,26 +173,19 @@ export async function getAttachment(id, user, { download = false, preview = fals
         fail('Original file access is restricted. Use the publication preview.', 403);
       }
     } else {
-      const canReview =
-        publication.status === 'PENDING_REVIEW' &&
-        canAssessPublication(user, publication);
-
       if (!canReview) {
         fail('Document not found', 404);
       }
 
-      if (
-        (download || file.mimeType !== 'application/pdf') &&
-        !user.permissions.includes('publication:download')
-      ) {
-        fail('Download not permitted', 403);
+      if (!user.permissions.includes('publication:download')) {
+        fail('Original file access is restricted.', 403);
       }
     }
   }
 
   return {
     file,
-    content: await readStoredFile(file.storageKey)
+    content: await readContent()
   };
 }
 export async function list(publicationId, userId) {
@@ -136,7 +197,7 @@ export async function list(publicationId, userId) {
 
   return prisma.attachment.findMany({
     where: { publicationId, isSuperseded: false },
-    select: { id: true, fileName: true, mimeType: true, size: true },
+    select: attachmentSelect,
     orderBy: { uploadedAt: 'desc' }
   });
 }

@@ -1,0 +1,4 @@
+ALTER TABLE `Attachment`
+  MODIFY `storageKey` VARCHAR(191) NULL,
+  MODIFY `sha256` VARCHAR(191) NULL,
+  ADD COLUMN `youtubeVideoId` VARCHAR(11) NULL;

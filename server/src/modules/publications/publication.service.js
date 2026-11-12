@@ -1,5 +1,6 @@
 import { prisma } from '../../config/database.js';
 import { getLibraryAccessWhere } from './publication.policy.js';
+import { attachmentSelect, documentTypes } from '../attachments/attachment.types.js';
 
 const fail = (message, status = 400) => {
   const error = new Error(message);
@@ -10,15 +11,19 @@ const fail = (message, status = 400) => {
 export async function create(data, userId) {
   const { authors, ...publication } = data;
 
-  return prisma.publication.create({
-    data: {
-      ...publication,
-      ownerId: userId,
-      authors: {
-        create: authors.map(name => ({ name }))
-      }
-    },
-    include: { authors: true }
+  return prisma.$transaction(async tx => {
+    const draft = await tx.publication.create({
+      data: {
+        ...publication,
+        ownerId: userId,
+        authors: { create: authors.map(name => ({ name })) }
+      },
+      include: { authors: true }
+    });
+    await tx.auditEvent.create({
+      data: { userId, action: 'PUBLICATION_CREATED', details: { publicationId: draft.id } }
+    });
+    return draft;
   });
 }
 
@@ -49,18 +54,33 @@ export async function update(id, data, userId) {
 
   const { authors, ...fields } = data;
 
-  return prisma.publication.update({
-    where: { id },
-    data: {
-      ...fields,
-      ...(authors && {
-        authors: {
-          deleteMany: {},
-          create: authors.map(name => ({ name }))
-        }
-      })
-    },
-    include: { authors: true }
+  return prisma.$transaction(async tx => {
+    const updated = await tx.publication.update({
+      where: {
+        id,
+        ownerId: userId,
+        status: { in: ['DRAFT', 'CHANGES_REQUESTED'] }
+      },
+      data: {
+        ...fields,
+        ...(authors && {
+          authors: {
+            deleteMany: {},
+            create: authors.map(name => ({ name }))
+          }
+        })
+      },
+      include: { authors: true }
+    });
+    await tx.auditEvent.create({
+      data: { userId, action: 'PUBLICATION_UPDATED', details: { publicationId: id } }
+    });
+    return updated;
+  }).catch(error => {
+    if (error.code === 'P2025') {
+      fail('The publication changed and can no longer be edited.', 409);
+    }
+    throw error;
   });
 }
 
@@ -109,7 +129,7 @@ export async function submit(id, userId) {
   return prisma.$transaction(async tx => {
     const publication = await tx.publication.findFirst({
       where: { id, ownerId: userId },
-      include: { attachments: { where: { isSuperseded: false } } }
+      include: { attachments: { where: { isSuperseded: false, mimeType: { in: documentTypes } } } }
     });
 
     if (!publication) fail('Publication not found', 404);
@@ -132,8 +152,8 @@ export async function submit(id, userId) {
     }
     });
 
-if (result.count !== 1)
-  fail('Publication has already been submitted', 409);
+    if (result.count !== 1)
+      fail('Publication has already been submitted', 409);
 
     await tx.statusEvent.create({
       data: {
@@ -144,6 +164,13 @@ if (result.count !== 1)
       }
     });
 
+    await tx.auditEvent.create({
+      data: {
+        userId,
+        action: 'PUBLICATION_SUBMITTED',
+        details: { publicationId: id, previousStatus: publication.status }
+      }
+    });
     return tx.publication.findUnique({ where: { id } });
   });
 }
@@ -350,12 +377,7 @@ export async function getLibraryDetails(id, user) {
       },
       attachments: {
         where: { isSuperseded: false },
-        select: {
-          id: true,
-          fileName: true,
-          mimeType: true,
-          size: true
-        },
+        select: attachmentSelect,
         orderBy: { id: 'asc' }
       }
     }

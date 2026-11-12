@@ -313,7 +313,7 @@ export async function setUserActive(id, isActive, adminId) {
       if (user.isActive !== isActive) {
         await tx.user.update({
           where: { id },
-          data: { isActive }
+          data: { isActive, sessionVersion: { increment: 1 } }
         });
 
         await tx.auditEvent.create({

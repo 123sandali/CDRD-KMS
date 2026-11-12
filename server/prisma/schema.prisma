@@ -28,6 +28,7 @@ model User {
   name               String
   username           String        @unique
   passwordHash       String
+  sessionVersion     Int           @default(0)
   designationId      Int
   wingId             Int?
   isActive           Boolean       @default(true)
@@ -147,10 +148,11 @@ model Attachment {
   id            Int         @id @default(autoincrement())
   publicationId Int
   fileName      String
-  storageKey    String      @unique
+  storageKey    String?     @unique
   mimeType      String
   size          Int
-  sha256        String
+  sha256        String?
+  youtubeVideoId String?    @db.VarChar(11)
   uploadedAt    DateTime    @default(now())
   isSuperseded  Boolean     @default(false)
   publication   Publication @relation(fields: [publicationId], references: [id])

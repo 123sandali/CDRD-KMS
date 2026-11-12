@@ -50,7 +50,10 @@ export function me(req, res) {
 export async function changePassword(req, res) {
   const { currentPassword, newPassword } = z.object({
     currentPassword: z.string().min(1),
-    newPassword: z.string().min(12).max(128)
+    newPassword: z.string().min(12).refine(
+      password => Buffer.byteLength(password, 'utf8') <= 72,
+      'Password must not exceed 72 bytes.'
+    )
   }).parse(req.body);
 
   await auth.changePassword(req.user, currentPassword, newPassword);
