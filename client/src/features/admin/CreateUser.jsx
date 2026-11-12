@@ -83,7 +83,7 @@ export default function CreateUser() {
         ← User Management
       </Link>
 
-      <h1 className="my-6 text-3xl font-bold text-cdrd-navy">
+      <h1 className="my-6 cdrd-page-title">
         Create User
       </h1>
 
@@ -91,7 +91,7 @@ export default function CreateUser() {
       {!options && !error && <p role="status">Loading form...</p>}
 
       {options && (
-        <form onSubmit={saveUser} className="rounded-xl border bg-white p-6">
+        <form onSubmit={saveUser} className="cdrd-card">
           <fieldset disabled={saving} className="space-y-5">
             <legend className="sr-only">New account details</legend>
 
@@ -115,12 +115,12 @@ export default function CreateUser() {
                   maxLength={maxLength}
                   autoComplete={name === 'password' ? 'new-password' : 'off'}
                   pattern={name === 'username' ? '[A-Za-z0-9._-]+' : undefined}
-                  className="mt-2 w-full rounded-lg border p-3"
+                  className="mt-2 cdrd-control"
                 />
               </div>
             ))}
 
-            <p className="text-sm text-cdrd-muted">
+            <p className="text-sm text-cdrd-secondary-text">
               Usernames are saved in lowercase. Temporary passwords require at least
               12 characters and must be changed at first login.
             </p>
@@ -139,7 +139,7 @@ export default function CreateUser() {
                   value={form[name]}
                   onChange={changeField}
                   required={name === 'designationId'}
-                  className="mt-2 w-full rounded-lg border bg-white p-3"
+                  className="mt-2 cdrd-control"
                 >
                   <option value="">
                     {name === 'wingId' ? 'Not assigned' : 'Select designation'}
@@ -153,7 +153,7 @@ export default function CreateUser() {
 
             <fieldset className="space-y-2">
               <legend className="mb-2 font-medium">System roles</legend>
-              <p className="text-sm text-cdrd-muted">
+              <p className="text-sm text-cdrd-secondary-text">
                 Roles control access. Select Super Admin only for system administrators.
               </p>
               {options.roles.map(role => (
@@ -170,7 +170,7 @@ export default function CreateUser() {
 
             <button
               type="submit"
-              className="rounded-lg bg-cdrd-orange px-5 py-3 font-semibold text-white disabled:opacity-50"
+              className="cdrd-button cdrd-button--accent"
             >
               {saving ? 'Creating...' : 'Create User'}
             </button>

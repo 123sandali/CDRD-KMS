@@ -52,9 +52,9 @@ export default function PortalSettings() {
     <div>
       <AdminNavigation />
 
-      <h1 className="text-3xl font-bold text-cdrd-navy">Portal Settings</h1>
+      <h1 className="cdrd-page-title">Portal Settings</h1>
 
-      <section className="mt-6 max-w-2xl rounded-xl border bg-white p-6">
+      <section className="mt-6 max-w-2xl cdrd-card">
         <h2 className="text-lg font-semibold text-cdrd-navy">Publication Release</h2>
 
         {required === null && !error && <p role="status">Loading settings…</p>}
@@ -75,7 +75,7 @@ export default function PortalSettings() {
               Require a separate release after approval
             </label>
 
-            <p className="text-sm text-cdrd-muted">
+            <p className="text-sm text-cdrd-secondary-text">
               If turned off, future approvals publish immediately.
               Items already awaiting release stay in the release queue.
             </p>
@@ -83,7 +83,7 @@ export default function PortalSettings() {
             <button
               type="submit"
               disabled={saving || required === saved}
-              className="rounded-lg bg-cdrd-navy px-4 py-2 font-semibold text-white disabled:opacity-40"
+              className="cdrd-button"
             >
               {saving ? 'Saving…' : 'Save settings'}
             </button>

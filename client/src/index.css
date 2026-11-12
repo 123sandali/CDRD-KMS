@@ -22,6 +22,16 @@ body {
 }
 
 @layer components {
+  .cdrd-desktop-sidebar {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    .cdrd-desktop-sidebar {
+      display: flex;
+    }
+  }
+
   .cdrd-page-intro {
     margin-block: 12px 25px;
   }

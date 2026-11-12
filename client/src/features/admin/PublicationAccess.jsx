@@ -37,9 +37,9 @@ function AccessForm({ publication }) {
   }
 
   return (
-    <article className="border-b py-5 last:border-0">
+    <article className="border-b border-cdrd-line py-5 last:border-0">
       <h2 className="font-semibold text-cdrd-navy">{publication.title}</h2>
-      <p className="mt-1 text-sm text-cdrd-muted">
+      <p className="mt-1 text-sm text-cdrd-secondary-text">
         {publication.wing.name} · {publication.status === 'APPROVED' ? 'Approved' : 'Published'}
       </p>
 
@@ -55,7 +55,7 @@ function AccessForm({ publication }) {
                 setVisibility(event.target.value);
                 setFeedback(null);
               }}
-              className="rounded-lg border bg-white p-2"
+              className="cdrd-control"
             >
               <option value="ALL_STAFF">All staff</option>
               <option value="WING_ONLY">Publication wing only</option>
@@ -74,7 +74,7 @@ function AccessForm({ publication }) {
             Allow downloads
           </label>
 
-          <button type="submit" className="rounded-lg bg-cdrd-navy px-4 py-2 font-semibold text-white">
+          <button type="submit" className="cdrd-button">
             {saving ? 'Saving…' : 'Save access'}
           </button>
         </fieldset>
@@ -132,8 +132,8 @@ export default function PublicationAccess() {
   return (
     <div>
       <AdminNavigation />
-      <h1 className="text-3xl font-bold text-cdrd-navy">Publication Access</h1>
-      <p className="mt-2 text-cdrd-muted">
+      <h1 className="cdrd-page-title">Publication Access</h1>
+      <p className="mt-2 text-cdrd-secondary-text">
         Set the audience and download permission for approved and published work.
       </p>
 
@@ -144,15 +144,15 @@ export default function PublicationAccess() {
             value={search}
             onChange={event => setSearch(event.target.value)}
             maxLength={200}
-            className="rounded-lg border bg-white p-3"
+            className="cdrd-control"
           />
         </label>
-        <button type="submit" className="rounded-lg bg-cdrd-navy px-4 py-3 font-semibold text-white">
+        <button type="submit" className="cdrd-button">
           Search
         </button>
       </form>
 
-      <section aria-label="Publication access rules" aria-busy={!current} className="mt-6 rounded-xl border bg-white p-6">
+      <section aria-label="Publication access rules" aria-busy={!current} className="mt-6 cdrd-card">
         {!current && <p role="status">Loading publications…</p>}
 
         {current?.error && (
@@ -175,7 +175,7 @@ export default function PublicationAccess() {
               type="button"
               disabled={request.page === 1}
               onClick={() => setRequest({ ...request, page: request.page - 1 })}
-              className="rounded-lg border px-3 py-2 disabled:opacity-40"
+              className="cdrd-button cdrd-button--secondary"
             >
               Previous
             </button>
@@ -184,7 +184,7 @@ export default function PublicationAccess() {
               type="button"
               disabled={request.page >= data.totalPages}
               onClick={() => setRequest({ ...request, page: request.page + 1 })}
-              className="rounded-lg border px-3 py-2 disabled:opacity-40"
+              className="cdrd-button cdrd-button--secondary"
             >
               Next
             </button>

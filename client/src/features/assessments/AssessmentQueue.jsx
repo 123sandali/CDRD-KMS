@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import { Link } from 'react-router-dom';
 
+import PublicationStatus from '../publications/PublicationStatus';
+
 export default function AssessmentQueue() {
   const [wings, setWings] = useState([]);
   const [wingId, setWingId] = useState('');
@@ -79,7 +81,7 @@ export default function AssessmentQueue() {
             <h2 className="font-semibold text-cdrd-navy">{publication.title}</h2>
             <p className="mt-2 text-sm text-cdrd-muted">{publication.wing.name} · {publication.category.name} · {publication.type.name} · {publication.year}</p>
             <p className="mt-2 text-sm text-cdrd-muted">Submitted by {publication.owner.name} · {publication.submittedAt ? new Date(publication.submittedAt).toLocaleString('en-LK', { timeZone: 'Asia/Colombo' }) : 'Submission date unavailable'}</p>
-            <span className="mt-3 inline-block rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-amber-800">Pending Review</span>
+            <PublicationStatus status="PENDING_REVIEW" className="mt-3" />
             <div className="mt-4">
               <Link
                 to={`/assessments/${publication.id}`}

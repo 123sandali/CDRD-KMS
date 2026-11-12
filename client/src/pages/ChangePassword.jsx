@@ -27,8 +27,8 @@ export default function ChangePassword() {
   };
 
   return (
-    <main className="mx-auto mt-24 max-w-md rounded-xl bg-white p-8 shadow">
-      <h1 className="text-2xl font-bold text-cdrd-navy">Change Password</h1>
+    <main className="cdrd-card mx-auto mt-12 w-[calc(100%_-_2rem)] max-w-md sm:mt-20 sm:p-8">
+      <h1 className="cdrd-page-title">Change Password</h1>
       <p className="my-4 text-sm">
         {user.mustChangePassword
           ? 'Update your temporary password to continue.'
@@ -42,7 +42,7 @@ export default function ChangePassword() {
           aria-label="Current password"
           autoComplete="current-password"
           required
-          className="w-full rounded-lg border p-3"
+          className="cdrd-control"
           onChange={e => setForm({ ...form, currentPassword: e.target.value })}
         />
 
@@ -54,13 +54,13 @@ export default function ChangePassword() {
           minLength={12}
           maxLength={128}
           required
-          className="w-full rounded-lg border p-3"
+          className="cdrd-control"
           onChange={e => setForm({ ...form, newPassword: e.target.value })}
         />
 
         {error && <p role="alert" className="text-red-600">{error}</p>}
 
-        <button disabled={saving} className="w-full rounded-lg bg-cdrd-orange p-3 text-white disabled:opacity-40">
+        <button disabled={saving} className="w-full cdrd-button cdrd-button--accent">
           {saving ? 'Updating…' : 'Update Password'}
         </button>
         {!user.mustChangePassword && (

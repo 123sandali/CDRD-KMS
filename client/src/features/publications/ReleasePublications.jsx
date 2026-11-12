@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/axios';
 
+import PublicationStatus from './PublicationStatus';
+
 export default function ReleasePublications() {
   const [publications, setPublications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -67,7 +69,7 @@ export default function ReleasePublications() {
         <p role="alert" className="mt-4 text-red-600">{error}</p>
       )}
 
-      <section aria-busy={loading} className="mt-6 rounded-xl border bg-white p-6">
+      <section aria-busy={loading} className="mt-6 rounded-xl bg-white p-6">
         {loading && <p role="status">Loading publications...</p>}
 
         {!loading && !error && publications.length === 0 && (
@@ -79,7 +81,7 @@ export default function ReleasePublications() {
         {publications.map(publication => (
           <article
             key={publication.id}
-            className="flex flex-wrap items-center justify-between gap-4 border-b py-4 last:border-0"
+            className="flex flex-wrap items-center justify-between gap-4 border-b py-4 "
           >
             <div>
               <h2 className="font-semibold text-cdrd-navy">
@@ -89,6 +91,7 @@ export default function ReleasePublications() {
                 {publication.owner.name} · {publication.wing.name}
                 {' · '}{publication.year}
               </p>
+              <PublicationStatus status="APPROVED" className="mt-2" />
             </div>
 
             <button

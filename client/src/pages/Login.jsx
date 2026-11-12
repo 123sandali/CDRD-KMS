@@ -31,9 +31,9 @@ export default function Login() {
       </div>
       <div className="h-1 bg-cdrd-orange" />
 
-      <main className="mx-auto mt-24 max-w-md rounded-xl bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-bold text-cdrd-navy">CDRD Knowledge Hub</h1>
-        <p className="mt-2 text-sm text-cdrd-muted">Internal Personnel Sign In</p>
+      <main className="cdrd-card mx-auto mt-12 w-[calc(100%_-_2rem)] max-w-md sm:mt-20 sm:p-8">
+        <h1 className="cdrd-page-title">CDRD Knowledge Hub</h1>
+        <p className="mt-2 text-sm text-cdrd-secondary-text">Internal Personnel Sign In</p>
 
         <form onSubmit={submit} className="mt-8 space-y-5">
           <div>
@@ -42,7 +42,7 @@ export default function Login() {
               id="username"
               required
               autoComplete="username"
-              className="w-full rounded-lg border border-gray-300 p-3"
+              className="cdrd-control"
               value={form.username}
               onChange={e => setForm({ ...form, username: e.target.value })}
             />
@@ -55,7 +55,7 @@ export default function Login() {
               type="password"
               required
               autoComplete="current-password"
-              className="w-full rounded-lg border border-gray-300 p-3"
+              className="cdrd-control"
               value={form.password}
               onChange={e => setForm({ ...form, password: e.target.value })}
             />
@@ -63,7 +63,7 @@ export default function Login() {
 
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
-          <button disabled={busy} className="w-full rounded-lg bg-cdrd-orange p-3 font-semibold text-white disabled:opacity-50">
+          <button disabled={busy} className="w-full cdrd-button cdrd-button--accent">
             {busy ? 'Signing in...' : 'Sign In'}
           </button>
         </form>

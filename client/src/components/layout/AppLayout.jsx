@@ -1,40 +1,51 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import {
+  House, Library, Files, ClipboardCheck, Send, Shield, CircleHelp,
+  LogOut, Menu, X, PanelLeftClose, PanelLeftOpen
+} from 'lucide-react';
 import { useAuth } from '../../context/useAuth.js';
 
 const links = [
-  ['Home', '/dashboard', null],
-  ['Knowledge Library', '/library', 'publication:read'],
-  ['My Publications', '/my-publications', 'publication:create'],
-  ['Assess Submissions', '/assessments', 'publication:assess'],
-  ['Release Publications', '/releases', 'publication:publish'],
-  ['Administration', '/admin', 'admin:users'],
-  ['Help', '/help', null]
+  ['Home', '/dashboard', null, House],
+  ['Knowledge Library', '/library', 'publication:read', Library],
+  ['My Publications', '/my-publications', 'publication:create', Files],
+  ['Assess Submissions', '/assessments', 'publication:assess', ClipboardCheck],
+  ['Release Publications', '/releases', 'publication:publish', Send],
+  ['Administration', '/admin', 'admin:users', Shield],
+  ['Help', '/help', null, CircleHelp]
 ];
 
-function AccountMenu({ user, logout }) {
-  const menu = useRef(null);
-  const trigger = useRef(null);
+const sidebarFocus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cdrd-blue';
+
+function Navigation({ permissions, collapsed = false, onNavigate }) {
+  return (
+    <nav aria-label="Main navigation" className="space-y-1">
+      {links.filter(([, , permission]) =>
+        !permission || permissions.includes(permission)
+      ).map(([label, path, , Icon]) => (
+        <NavLink
+          key={path}
+          to={path}
+          onClick={onNavigate}
+          title={collapsed ? label : undefined}
+          className={({ isActive }) =>
+            `flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${sidebarFocus} ${
+              collapsed ? 'justify-center' : ''
+            } ${isActive ? 'bg-cdrd-selected font-semibold text-cdrd-navy' : 'text-cdrd-secondary-text hover:bg-cdrd-background'}`
+          }
+        >
+          <Icon aria-hidden="true" size={19} className="shrink-0" />
+          <span className={collapsed ? 'sr-only' : ''}>{label}</span>
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+function SidebarLogout({ logout, collapsed = false }) {
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    const closeOutside = event => {
-      if (!menu.current?.contains(event.target)) menu.current?.removeAttribute('open');
-    };
-    const closeOnEscape = event => {
-      if (event.key !== 'Escape' || !menu.current?.open) return;
-      menu.current.open = false;
-      trigger.current?.focus();
-    };
-    document.addEventListener('pointerdown', closeOutside);
-    document.addEventListener('keydown', closeOnEscape);
-
-    return () => {
-      document.removeEventListener('pointerdown', closeOutside);
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, []);
 
   async function signOut() {
     setSigningOut(true);
@@ -42,111 +53,153 @@ function AccountMenu({ user, logout }) {
     try {
       await logout();
     } catch {
-      setError('Unable to log out. Please try again.');
+      setError('Unable to log out. Try again.');
     } finally {
       setSigningOut(false);
     }
   }
 
   return (
-    <details ref={menu} className="relative min-w-0 justify-self-end">
-      <summary
-        ref={trigger}
-        className="cdrd-button cdrd-button--secondary flex max-w-[44vw] cursor-pointer list-none gap-2 text-left text-sm sm:max-w-52 [&::-webkit-details-marker]:hidden"
+    <div className="mt-auto border-t border-cdrd-line pt-3">
+      <button
+        type="button"
+        title={collapsed ? 'Logout' : undefined}
+        disabled={signingOut}
+        onClick={signOut}
+        className={`flex min-h-11 w-full items-center gap-3 rounded-lg bg-cdrd-navy/80 px-3 py-2.5 text-sm font-semibold text-white hover:bg-[#143f7c] disabled:opacity-55 ${sidebarFocus} ${collapsed ? 'justify-center' : ''}`}
       >
-        <span className="min-w-0">
-          <span className="block truncate">{user.name}</span>
-          {user.designation?.name && (
-            <span className="block truncate text-xs font-normal text-cdrd-secondary-text">
-              {user.designation.name}
-            </span>
-          )}
-        </span>
-        <span aria-hidden="true" className="shrink-0">▾</span>
-      </summary>
-      <div className="absolute top-full right-0 z-20 mt-2 w-56 max-w-[calc(100vw-2rem)] rounded-xl border border-cdrd-line bg-white p-2 shadow-lg">
-        <NavLink
-          to="/profile"
-          className="block rounded-lg px-3 py-2 text-sm font-semibold text-cdrd-navy hover:bg-cdrd-selected focus-visible:outline-2 focus-visible:outline-cdrd-blue"
-        >
-          Profile
-        </NavLink>
+        <LogOut aria-hidden="true" size={19} className="shrink-0" />
+        <span className={collapsed ? 'sr-only' : ''}>{signingOut ? 'Logging out…' : 'Logout'}</span>
+      </button>
+      {error && (
+        <p role="alert" className={`mt-2 text-xs text-red-700 ${collapsed ? 'break-words' : ''}`}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Brand({ collapsed = false }) {
+  return (
+    <NavLink to="/dashboard" className={`flex min-w-0 items-center gap-3 rounded ${sidebarFocus} ${collapsed ? 'justify-center' : ''}`}>
+      <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-lg border-b-4 border-cdrd-orange bg-cdrd-navy text-lg font-extrabold text-white">
+        C
+      </span>
+      <span className={collapsed ? 'sr-only' : 'text-sm font-extrabold tracking-wide'}>CDRD Knowledge Hub</span>
+    </NavLink>
+  );
+}
+
+function readCollapsed() {
+  try {
+    return localStorage.getItem('cdrd-sidebar-collapsed') === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function MobileMenu({ user, logout }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="lg:hidden">
+      <div className="flex items-center justify-between gap-3 border-b border-cdrd-line bg-white px-4 py-3 text-cdrd-navy">
+        <Brand />
         <button
           type="button"
-          disabled={signingOut}
-          onClick={signOut}
-          className="mt-1 block w-full rounded-lg border-t border-cdrd-line px-3 py-2 text-left text-sm font-semibold text-cdrd-navy hover:bg-cdrd-selected focus-visible:outline-2 focus-visible:outline-cdrd-blue disabled:opacity-55"
+          aria-expanded={open}
+          aria-controls="mobile-portal-navigation"
+          onClick={() => setOpen(current => !current)}
+          className={`flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-2 text-sm font-semibold hover:bg-cdrd-background ${sidebarFocus}`}
         >
-          {signingOut ? 'Logging out…' : 'Logout'}
+          {open ? <X aria-hidden="true" size={18} /> : <Menu aria-hidden="true" size={18} />}
+          {open ? 'Close menu' : 'Menu'}
         </button>
-        {error && <p role="alert" className="px-3 py-2 text-sm text-red-700">{error}</p>}
       </div>
-    </details>
+      <div id="mobile-portal-navigation" hidden={!open} className="space-y-3 border-b border-cdrd-line bg-white px-4 py-3 text-cdrd-navy">
+        <Navigation permissions={user.permissions ?? []} onNavigate={() => setOpen(false)} />
+        <SidebarLogout logout={logout} />
+      </div>
+    </div>
   );
 }
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+
+  function toggleSidebar() {
+    const next = !collapsed;
+    setCollapsed(next);
+    try {
+      localStorage.setItem('cdrd-sidebar-collapsed', String(next));
+    } catch {
+      // The current view still works if browser storage is unavailable.
+    }
+  }
+
+  const toggleLabel = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   return (
-    <div className="flex min-h-screen flex-col bg-cdrd-background">
+    <div className="flex min-h-dvh bg-cdrd-background">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:rounded focus:bg-white focus:p-2">
         Skip to content
       </a>
-      <div className="border-b-4 border-cdrd-orange bg-cdrd-navy text-xs tracking-wider text-blue-50">
-        <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-x-4 gap-y-1 px-4 py-2 sm:px-5">
-          <span>CENTRE FOR DEFENCE RESEARCH AND DEVELOPMENT</span>
-          <span>INTERNAL RESEARCH PORTAL</span>
-        </div>
-      </div>
 
-      <header className="border-b border-cdrd-line bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 px-4 py-4 sm:px-5 xl:grid-cols-[auto_minmax(0,1fr)_auto]">
-          <NavLink to="/dashboard" className="flex min-w-0 items-center gap-3 rounded text-cdrd-navy focus-visible:outline-2 focus-visible:outline-cdrd-blue">
-            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-lg border-b-4 border-cdrd-orange bg-cdrd-navy text-xl font-extrabold text-white">
-              C
-            </span>
-            <span className="min-w-0">
-              <span className="block text-sm leading-tight font-extrabold tracking-wide">CDRD KNOWLEDGE HUB</span>
-              <span className="mt-1 block text-[0.65rem] font-semibold tracking-wide text-cdrd-secondary-text">
-                INTERNAL RESEARCH PUBLICATIONS
+      <aside
+        className={`cdrd-desktop-sidebar shrink-0 flex-col gap-5 overflow-y-auto border-r border-cdrd-line bg-white px-3 py-4 text-cdrd-navy lg:sticky lg:top-0 lg:h-dvh ${collapsed ? 'w-18' : 'w-60'}`}
+      >
+        <div className={`flex gap-2 ${collapsed ? 'flex-col items-center' : 'items-center justify-between'}`}>
+          <Brand collapsed={collapsed} />
+          <button
+            type="button"
+            aria-label={toggleLabel}
+            title={toggleLabel}
+            onClick={toggleSidebar}
+            className={`grid size-8 shrink-0 place-items-center rounded-lg text-cdrd-navy hover:bg-cdrd-background ${sidebarFocus}`}
+          >
+            <ToggleIcon aria-hidden="true" size={18} />
+          </button>
+        </div>
+        <Navigation permissions={user.permissions ?? []} collapsed={collapsed} />
+        <SidebarLogout logout={logout} collapsed={collapsed} />
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <MobileMenu key={location.pathname} user={user} logout={logout} />
+        <header className="border-b border-cdrd-line bg-white">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <p className="text-xs font-semibold tracking-wide text-cdrd-secondary-text">
+              CENTRE FOR DEFENCE RESEARCH AND DEVELOPMENT
+            </p>
+            <NavLink to="/profile" aria-label={`Profile for ${user.name}`}
+              className="cdrd-button cdrd-button--secondary max-w-[42%] shrink-0 text-left text-sm">
+              <span className="min-w-0">
+                <span className="block truncate">{user.name}</span>
+                {user.designation?.name && (
+                  <span className="hidden truncate text-xs font-normal text-cdrd-secondary-text sm:block">
+                    {user.designation.name}
+                  </span>
+                )}
               </span>
-            </span>
-          </NavLink>
+            </NavLink>
+          </div>
+        </header>
 
-          <nav aria-label="Main navigation" className="col-span-2 row-start-2 flex flex-wrap items-center gap-1 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:justify-center">
-            {links.filter(([, , permission]) =>
-              !permission || user.permissions?.includes(permission)
-            ).map(([label, path]) => (
-              <NavLink
-                key={path}
-                to={path}
-                className={({ isActive }) =>
-                  `rounded-lg px-2.5 py-2 text-sm font-semibold text-cdrd-navy focus-visible:outline-2 focus-visible:outline-cdrd-blue ${
-                    isActive ? 'bg-cdrd-selected' : 'hover:bg-cdrd-background'
-                  }`
-                }
-              >
-                {label}
-              </NavLink>
-            ))}
-          </nav>
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 pt-6 pb-12 sm:px-6 lg:pt-8">
+          <Outlet />
+        </main>
 
-          <AccountMenu key={location.pathname} user={user} logout={logout} />
-        </div>
-      </header>
-
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 pt-8 pb-16 sm:px-5">
-        <Outlet />
-      </main>
-
-      <footer className="bg-cdrd-navy text-xs text-blue-50">
-        <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2 px-4 py-3 sm:px-5">
-          <span>CDRD · Publication Management &amp; Knowledge Sharing</span>
-          <span>Internal use</span>
-        </div>
-      </footer>
+        <footer className="border-t border-cdrd-line bg-white text-xs text-cdrd-secondary-text">
+          <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2 px-4 py-3 sm:px-6">
+            <span>CDRD · Publication Management &amp; Knowledge Sharing</span>
+            <span>Internal use</span>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }

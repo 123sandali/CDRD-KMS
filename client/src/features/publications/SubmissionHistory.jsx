@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../../api/axios';
 
-const decisionLabels = {
-  APPROVE: 'Approved',
-  REQUEST_CHANGES: 'Changes Requested',
-  REJECT: 'Rejected'
+import PublicationStatus from './PublicationStatus';
+
+const decisionStatuses = {
+  APPROVE: 'APPROVED',
+  REQUEST_CHANGES: 'CHANGES_REQUESTED',
+  REJECT: 'REJECTED'
 };
 
 function formatDate(value) {
@@ -73,7 +75,7 @@ export default function SubmissionHistory() {
             </h2>
 
             <p className="mt-2 text-cdrd-muted">
-              Current status: {current.publication.status.replaceAll('_', ' ')}
+              Current status: <PublicationStatus status={current.publication.status} />
             </p>
 
             {current.publication.status === 'CHANGES_REQUESTED' && (
@@ -103,7 +105,7 @@ export default function SubmissionHistory() {
                 className="border-b py-4 last:border-0"
               >
                 <h3 className="font-semibold text-cdrd-navy">
-                  {decisionLabels[assessment.decision]}
+                  <PublicationStatus status={decisionStatuses[assessment.decision]} />
                 </h3>
 
                 <p className="mt-1 text-sm text-cdrd-muted">
@@ -132,9 +134,9 @@ export default function SubmissionHistory() {
             {current.history.map(event => (
               <div key={event.id} className="border-b py-4 last:border-0">
                 <p className="font-semibold text-cdrd-navy">
-                  {event.fromStatus?.replaceAll('_', ' ') || 'New'}
+                  {event.fromStatus ? <PublicationStatus status={event.fromStatus} /> : 'New'}
                   {' → '}
-                  {event.toStatus.replaceAll('_', ' ')}
+                  <PublicationStatus status={event.toStatus} />
                 </p>
 
                 <p className="mt-1 text-sm text-cdrd-muted">

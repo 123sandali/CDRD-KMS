@@ -67,43 +67,45 @@ function OrganizationItems({ kind, label, onSavingChange }) {
 
   return (
     <div className="mt-6 grid items-start gap-6 lg:grid-cols-[320px_1fr]">
-      <form onSubmit={save} className="rounded-xl border bg-white p-6">
+      <form onSubmit={save} className="cdrd-card">
         <fieldset disabled={saving || loading || !!loadError} className="space-y-4">
           <legend className="mb-4 text-lg font-bold text-cdrd-navy">{editingId ? 'Edit' : 'Add'} {label}</legend>
           <div>
             <label htmlFor="organization-name" className="block font-medium">Name</label>
             <input id="organization-name" value={form.name}
               onChange={event => setForm(current => ({ ...current, name: event.target.value }))}
-              required minLength={2} maxLength={100} className="mt-2 w-full rounded-lg border p-3" />
+              required minLength={2} maxLength={100} className="mt-2 cdrd-control" />
           </div>
           <label className="flex items-center gap-3">
             <input type="checkbox" checked={form.isActive}
               onChange={event => setForm(current => ({ ...current, isActive: event.target.checked }))} />
             Active
           </label>
-          <p className="text-sm text-cdrd-muted">Inactive items are unavailable for new selections. Existing publications keep their records.</p>
+          <p className="text-sm text-cdrd-secondary-text">Inactive items are unavailable for new selections. Existing publications keep their records.</p>
           {saveError && <p role="alert" className="text-red-600">{saveError}</p>}
           <div className="flex flex-wrap gap-3">
-            <button type="submit" className="rounded-lg bg-cdrd-orange px-4 py-2 font-semibold text-white">{saving ? 'Saving...' : 'Save'}</button>
-            {editingId && <button type="button" onClick={clearForm} className="rounded-lg border px-4 py-2">Cancel</button>}
+            <button type="submit" className="cdrd-button cdrd-button--accent">{saving ? 'Saving...' : 'Save'}</button>
+            {editingId && <button type="button" onClick={clearForm} className="cdrd-button cdrd-button--secondary">Cancel</button>}
           </div>
         </fieldset>
       </form>
 
-      <section aria-label={`${label} list`} aria-busy={loading} className="rounded-xl border bg-white p-6">
+      <section aria-label={`${label} list`} aria-busy={loading} className="cdrd-card">
         {message && <p role="status" className="mb-4 text-green-700">{message}</p>}
         {loading && <p role="status">Loading items...</p>}
         {!loading && loadError && <div role="alert">
           <p className="text-red-600">{loadError}</p>
-          <button onClick={() => { setLoading(true); setLoadError(''); setRetry(value => value + 1); }} className="mt-3 rounded-lg border px-4 py-2">Try Again</button>
+          <button onClick={() => { setLoading(true); setLoadError(''); setRetry(value => value + 1); }} className="mt-3 cdrd-button cdrd-button--secondary">Try Again</button>
         </div>}
         {!loading && !loadError && <>
-          <p className="mb-4 text-sm text-cdrd-muted">{items.length} items · {items.filter(item => item.isActive).length} active</p>
+          <p className="mb-4 text-sm text-cdrd-secondary-text">{items.length} items · {items.filter(item => item.isActive).length} active</p>
           {items.length === 0 && <p>No items yet. Add one using the form.</p>}
-          {items.map(item => <article key={item.id} className="flex items-center justify-between gap-4 border-b py-4 last:border-0">
+          {items.map(item => <article key={item.id} className="flex items-center justify-between gap-4 border-b border-cdrd-line py-4 last:border-0">
             <div>
               <h2 className="break-words font-semibold text-cdrd-navy">{item.name}</h2>
-              <p className={`mt-1 text-sm ${item.isActive ? 'text-green-700' : 'text-cdrd-muted'}`}>{item.isActive ? 'Active' : 'Inactive'}</p>
+              <span className={`cdrd-status mt-1 ${item.isActive ? 'cdrd-status--success' : 'cdrd-status--error'}`}>
+                {item.isActive ? 'Active' : 'Inactive'}
+              </span>
             </div>
             <button disabled={saving} onClick={() => {
               setEditingId(item.id);
@@ -126,8 +128,8 @@ export default function OrganizationManagement() {
   return (
     <div>
       <AdminNavigation />
-      <h1 className="text-3xl font-bold text-cdrd-navy">Wings & Categories</h1>
-      <p className="mt-2 text-cdrd-muted">Maintain publication wings and research categories.</p>
+      <h1 className="cdrd-page-title">Wings & Categories</h1>
+      <p className="mt-2 text-cdrd-secondary-text">Maintain publication wings and research categories.</p>
       <nav aria-label="Organization lists" className="mt-6 flex gap-3">
         {['wings', 'categories'].map(value => <button key={value} aria-pressed={kind === value}
           onClick={() => setKind(value)} disabled={savingTab}

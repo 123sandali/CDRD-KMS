@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../../api/axios';
+import PublicationStatus from '../publications/PublicationStatus';
 import AttachmentActions from '../publications/AttachmentActions';
 import { useAuth } from '../../context/useAuth';
 import { useNavigate } from 'react-router-dom';
@@ -103,9 +104,7 @@ export default function AssessmentReview() {
       {publication && !error && (
         <div className="space-y-6">
           <section className="rounded-xl border border-slate-200 bg-white p-6">
-            <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-amber-800">
-              Pending Review
-            </span>
+            <PublicationStatus status={publication.status} />
             <section className="rounded-xl border border-slate-200 bg-white p-6">
                 <h2 className="font-bold text-cdrd-navy">Assessment Assignment</h2>
 

@@ -50,17 +50,17 @@ export default function EditUser() {
   return (
     <div className="mx-auto max-w-2xl">
       <Link to="/admin" className="font-semibold text-cdrd-orange">← User Management</Link>
-      <h1 className="my-6 text-3xl font-bold text-cdrd-navy">Edit User</h1>
+      <h1 className="my-6 cdrd-page-title">Edit User</h1>
       {error && <p role="alert" className="mb-4 text-red-600">{error}</p>}
       {!ready && !error && <p role="status">Loading account...</p>}
-      {ready && <form onSubmit={saveUser} className="rounded-xl border bg-white p-6">
+      {ready && <form onSubmit={saveUser} className="cdrd-card">
         <fieldset disabled={saving} className="space-y-5">
           <legend className="sr-only">Edit account details</legend>
-          <p className="text-sm text-cdrd-muted">Username: <strong>{loaded.username}</strong></p>
+          <p className="text-sm text-cdrd-secondary-text">Username: <strong>{loaded.username}</strong></p>
           <div>
             <label htmlFor="edit-name" className="block font-medium">Full name</label>
             <input id="edit-name" name="name" value={form.name} onChange={changeField}
-              required minLength={2} maxLength={100} className="mt-2 w-full rounded-lg border p-3" />
+              required minLength={2} maxLength={100} className="mt-2 cdrd-control" />
           </div>
           {[
             ['designationId', 'Designation', loaded.options.designations],
@@ -68,7 +68,7 @@ export default function EditUser() {
           ].map(([name, label, items]) => <div key={name}>
             <label htmlFor={`edit-${name}`} className="block font-medium">{label}</label>
             <select id={`edit-${name}`} name={name} value={form[name]} onChange={changeField}
-              required={name === 'designationId'} className="mt-2 w-full rounded-lg border bg-white p-3">
+              required={name === 'designationId'} className="mt-2 cdrd-control">
               <option value="">{name === 'wingId' ? 'Not assigned' : 'Select designation'}</option>
               {name === 'wingId' && form.wingId && !items.some(item => String(item.id) === form.wingId) &&
                 <option value={form.wingId} disabled>Current wing inactive — select an active wing</option>}
@@ -77,7 +77,7 @@ export default function EditUser() {
           </div>)}
           <fieldset className="space-y-2">
             <legend className="mb-2 font-medium">System roles</legend>
-            <p className="text-sm text-cdrd-muted">Roles control access independently of designation.</p>
+            <p className="text-sm text-cdrd-secondary-text">Roles control access independently of designation.</p>
             {loaded.options.roles.map(role => <label key={role.id} className="flex items-center gap-3">
               <input type="checkbox" checked={form.roleIds.includes(role.id)} onChange={event => {
                 const checked = event.target.checked;
@@ -87,7 +87,7 @@ export default function EditUser() {
               {role.name}
             </label>)}
           </fieldset>
-          <button type="submit" className="rounded-lg bg-cdrd-orange px-5 py-3 font-semibold text-white disabled:opacity-50">
+          <button type="submit" className="cdrd-button cdrd-button--accent">
             {saving ? 'Saving...' : 'Save Changes'}
           </button>
         </fieldset>

@@ -54,7 +54,7 @@ export default function ActivityHistory() {
     <div>
       <AdminNavigation />
 
-      <h1 className="text-3xl font-bold text-cdrd-navy">
+      <h1 className="cdrd-page-title">
         Activity History
       </h1>
 
@@ -77,7 +77,7 @@ export default function ActivityHistory() {
             }
             maxLength={100}
             placeholder="e.g. USER or PUBLICATION"
-            className="mt-2 rounded-lg border bg-white p-3"
+            className="mt-2 cdrd-control"
           />
         </div>
 
@@ -98,13 +98,13 @@ export default function ActivityHistory() {
                 userId: event.target.value
               }))
             }
-            className="mt-2 rounded-lg border bg-white p-3"
+            className="mt-2 cdrd-control"
           />
         </div>
 
         <button
           type="submit"
-          className="rounded-lg bg-cdrd-navy px-5 py-3 font-semibold text-white"
+          className="cdrd-button"
         >
           Search
         </button>
@@ -115,7 +115,7 @@ export default function ActivityHistory() {
             setFilters({ action: '', userId: '' });
             load({ page: 1 });
           }}
-          className="rounded-lg border bg-white px-5 py-3"
+          className="cdrd-button cdrd-button--secondary"
         >
           Clear
         </button>
@@ -124,7 +124,7 @@ export default function ActivityHistory() {
       <section
         aria-label="Recorded activity"
         aria-busy={loading}
-        className="mt-6 rounded-xl border bg-white p-6"
+        className="mt-6 cdrd-card"
       >
         {loading && <p role="status">Loading activity...</p>}
 
@@ -133,7 +133,7 @@ export default function ActivityHistory() {
             <p className="text-red-600">{error}</p>
             <button
               onClick={() => load({ ...request })}
-              className="mt-3 rounded-lg border px-4 py-2"
+              className="mt-3 cdrd-button cdrd-button--secondary"
             >
               Try Again
             </button>
@@ -142,12 +142,12 @@ export default function ActivityHistory() {
 
         {!loading && !error && result && (
           <>
-            <p role="status" className="mb-4 text-sm text-cdrd-muted">
+            <p role="status" className="mb-4 text-sm text-cdrd-secondary-text">
               {result.total} event{result.total === 1 ? '' : 's'} found
             </p>
 
             {result.events.length === 0 && (
-              <p className="py-6 text-cdrd-muted">
+              <p className="py-6 text-cdrd-secondary-text">
                 No activity matches these filters.
               </p>
             )}
@@ -155,13 +155,13 @@ export default function ActivityHistory() {
             {result.events.map(event => (
               <article
                 key={event.id}
-                className="border-b py-4 last:border-0"
+                className="border-b border-cdrd-line py-4 last:border-0"
               >
                 <h2 className="font-semibold text-cdrd-navy">
                   {event.action.replaceAll('_', ' ')}
                 </h2>
 
-                <p className="mt-2 text-sm text-cdrd-muted">
+                <p className="mt-2 text-sm text-cdrd-secondary-text">
                   {event.user
                     ? `${event.user.name} (@${event.user.username}, ID ${event.user.id})`
                     : 'No user recorded'}
@@ -169,7 +169,7 @@ export default function ActivityHistory() {
 
                 <time
                   dateTime={event.createdAt}
-                  className="mt-1 block text-sm text-cdrd-muted"
+                  className="mt-1 block text-sm text-cdrd-secondary-text"
                 >
                   {new Date(event.createdAt).toLocaleString('en-LK', {
                     timeZone: 'Asia/Colombo'
@@ -199,7 +199,7 @@ export default function ActivityHistory() {
                   onClick={() =>
                     load({ ...request, page: request.page - 1 })
                   }
-                  className="rounded-lg border px-3 py-2 disabled:opacity-40"
+                  className="cdrd-button cdrd-button--secondary"
                 >
                   Previous
                 </button>
@@ -213,7 +213,7 @@ export default function ActivityHistory() {
                   onClick={() =>
                     load({ ...request, page: request.page + 1 })
                   }
-                  className="rounded-lg border px-3 py-2 disabled:opacity-40"
+                  className="cdrd-button cdrd-button--secondary"
                 >
                   Next
                 </button>

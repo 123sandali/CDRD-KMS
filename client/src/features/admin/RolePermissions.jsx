@@ -48,7 +48,7 @@ function PermissionForm({ role, editablePermissions, onSaved }) {
   }
 
   return (
-    <form onSubmit={save} className="mt-5 rounded-xl border bg-white p-6">
+    <form onSubmit={save} className="mt-5 cdrd-card">
       <fieldset disabled={saving || role.locked} className="space-y-3">
         <legend className="mb-3 font-semibold text-cdrd-navy">
           Publication permissions
@@ -73,20 +73,20 @@ function PermissionForm({ role, editablePermissions, onSaved }) {
       </fieldset>
 
       {fixed.length > 0 && (
-        <p className="mt-4 text-sm text-cdrd-muted">
+        <p className="mt-4 text-sm text-cdrd-secondary-text">
           Other grants · {fixed.join(', ')}
         </p>
       )}
 
       {role.locked ? (
-        <p className="mt-4 text-sm text-cdrd-muted">
+        <p className="mt-4 text-sm text-cdrd-secondary-text">
           Super Admin permissions are locked.
         </p>
       ) : (
         <button
           type="submit"
           disabled={saving || !changed}
-          className="mt-5 rounded-lg bg-cdrd-navy px-4 py-2 font-semibold text-white disabled:opacity-40"
+          className="mt-5 cdrd-button"
         >
           {saving ? 'Saving…' : 'Save permissions'}
         </button>
@@ -140,8 +140,8 @@ export default function RolePermissions() {
   return (
     <div>
       <AdminNavigation />
-      <h1 className="text-3xl font-bold text-cdrd-navy">Roles &amp; Permissions</h1>
-      <p className="mt-2 text-cdrd-muted">
+      <h1 className="cdrd-page-title">Roles &amp; Permissions</h1>
+      <p className="mt-2 text-cdrd-secondary-text">
         Changes apply to all accounts assigned to the selected role.
       </p>
 
@@ -155,7 +155,7 @@ export default function RolePermissions() {
             <select
               value={roleId}
               onChange={event => setRoleId(event.target.value)}
-              className="rounded-lg border bg-white p-3"
+              className="cdrd-control"
             >
               <option value="">Select a role</option>
               {data.roles.map(item => (
