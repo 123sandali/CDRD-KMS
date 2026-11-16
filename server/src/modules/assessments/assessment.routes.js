@@ -21,11 +21,13 @@ router.use(
 router.get('/queue', controller.getQueue);
 
 router.get('/:id', controller.getReviewDetails);
+
 router.post(
   '/:id/claim',
   requirePermission('publication:claim'),
   controller.claim
 );
+
 router.post('/:id/decision', controller.recordDecision);
 
 export default router;
