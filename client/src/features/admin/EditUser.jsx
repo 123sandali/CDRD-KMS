@@ -16,8 +16,7 @@ export default function EditUser() {
       .then(([{ data: user }, { data: options }]) => {
         if (!active) return;
         setForm({ name: user.name, designationId: String(user.designationId),
-          wingId: user.wingId ? String(user.wingId) : '',
-          roleIds: user.roles.map(item => item.roleId) });
+          wingId: user.wingId ? String(user.wingId) : '' });
         setLoaded({ id, username: user.username, options });
         setError('');
       })
@@ -32,7 +31,6 @@ export default function EditUser() {
 
   async function saveUser(event) {
     event.preventDefault();
-    if (!form.roleIds.length) return setError('Select at least one role.');
     setSaving(true);
     setError('');
     try {
@@ -72,21 +70,16 @@ export default function EditUser() {
               <option value="">{name === 'wingId' ? 'Not assigned' : 'Select designation'}</option>
               {name === 'wingId' && form.wingId && !items.some(item => String(item.id) === form.wingId) &&
                 <option value={form.wingId} disabled>Current wing inactive — select an active wing</option>}
+              {name === 'designationId' && form.designationId && !items.some(item => String(item.id) === form.designationId) &&
+                <option value={form.designationId} disabled>Current designation has no matching role</option>}
               {items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
+            {name === 'designationId' && (
+              <p className="mt-2 text-sm text-cdrd-secondary-text">
+                Access is assigned automatically based on the designation.
+              </p>
+            )}
           </div>)}
-          <fieldset className="space-y-2">
-            <legend className="mb-2 font-medium">System roles</legend>
-            <p className="text-sm text-cdrd-secondary-text">Roles control access independently of designation.</p>
-            {loaded.options.roles.map(role => <label key={role.id} className="flex items-center gap-3">
-              <input type="checkbox" checked={form.roleIds.includes(role.id)} onChange={event => {
-                const checked = event.target.checked;
-                setForm(current => ({ ...current, roleIds: checked
-                  ? [...current.roleIds, role.id] : current.roleIds.filter(value => value !== role.id) }));
-              }} />
-              {role.name}
-            </label>)}
-          </fieldset>
           <button type="submit" className="cdrd-button cdrd-button--accent">
             {saving ? 'Saving...' : 'Save Changes'}
           </button>

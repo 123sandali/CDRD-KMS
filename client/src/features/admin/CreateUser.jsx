@@ -12,8 +12,7 @@ export default function CreateUser() {
     username: '',
     password: '',
     designationId: '',
-    wingId: '',
-    roleIds: []
+    wingId: ''
   });
 
   useEffect(() => {
@@ -35,23 +34,8 @@ export default function CreateUser() {
     setForm(current => ({ ...current, [name]: value }));
   }
 
-  function changeRole(roleId, checked) {
-    setForm(current => ({
-      ...current,
-      roleIds: checked
-        ? [...current.roleIds, roleId]
-        : current.roleIds.filter(id => id !== roleId)
-    }));
-  }
-
   async function saveUser(event) {
     event.preventDefault();
-
-    if (form.roleIds.length === 0) {
-      setError('Select at least one role.');
-      return;
-    }
-
     setSaving(true);
     setError('');
 
@@ -68,9 +52,7 @@ export default function CreateUser() {
       });
     } catch (err) {
       setError(
-        err.response?.status === 409
-          ? 'That username is already in use.'
-          : 'Unable to create the account. Check the fields and try again.'
+        err.response?.data?.message || 'Unable to create the account. Check the fields and try again.'
       );
     } finally {
       setSaving(false);
@@ -148,25 +130,13 @@ export default function CreateUser() {
                     <option key={item.id} value={item.id}>{item.name}</option>
                   ))}
                 </select>
+                {name === 'designationId' && (
+                  <p className="mt-2 text-sm text-cdrd-secondary-text">
+                    Access is assigned automatically based on the designation.
+                  </p>
+                )}
               </div>
             ))}
-
-            <fieldset className="space-y-2">
-              <legend className="mb-2 font-medium">System roles</legend>
-              <p className="text-sm text-cdrd-secondary-text">
-                Roles control access. Select Super Admin only for system administrators.
-              </p>
-              {options.roles.map(role => (
-                <label key={role.id} className="flex items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={form.roleIds.includes(role.id)}
-                    onChange={event => changeRole(role.id, event.target.checked)}
-                  />
-                  {role.name}
-                </label>
-              ))}
-            </fieldset>
 
             <button
               type="submit"
