@@ -63,57 +63,11 @@ export async function updateUser(id, data, adminId) {
 
       if (!user) fail('User not found', 404);
 
-      const [designation, wing, roles] = await Promise.all([
-        tx.designation.findUnique({
-          where: { id: data.designationId }
-        }),
-        data.wingId
-          ? tx.wing.findFirst({
-              where: { id: data.wingId, isActive: true }
-            })
-          : null,
-        tx.role.findMany({
-          where: { id: { in: data.roleIds } }
-        })
-      ]);
-
-      if (
-        !designation ||
-        (data.wingId && !wing) ||
-        roles.length !== data.roleIds.length
-      ) {
-        fail('Select a valid designation, active wing, and roles.');
-      }
-
-      const wasAdmin = user.roles.some(
-        ({ role }) => role.name === 'Super Admin'
-      );
-
-      const remainsAdmin = roles.some(
-        role => role.name === 'Super Admin'
-      );
-
-      if (wasAdmin && !remainsAdmin) {
-        if (id === adminId) {
-          fail('You cannot remove your own Super Admin role.');
-        }
-
-        const otherAdmins = await tx.user.count({
-          where: {
-            id: { not: id },
-            isActive: true,
-            roles: {
-              some: {
-                role: { name: 'Super Admin' }
-              }
-            }
-          }
-        });
-
-        if (otherAdmins === 0) {
-          fail('At least one active Super Admin must remain.');
-        }
-      }
+      const roleId = await resolveDesignationRole(tx, data);
+      // Super Admin is a separate privilege that this form cannot grant or remove.
+      const roleIds = [roleId, ...user.roles
+        .filter(({ role }) => role.name === 'Super Admin')
+        .map(({ roleId }) => roleId)];
 
       await tx.user.update({
         where: { id },
@@ -123,7 +77,7 @@ export async function updateUser(id, data, adminId) {
           wingId: data.wingId,
           roles: {
             deleteMany: {},
-            create: data.roleIds.map(roleId => ({ roleId }))
+            create: roleIds.map(roleId => ({ roleId }))
           }
         }
       });
@@ -137,7 +91,7 @@ export async function updateUser(id, data, adminId) {
             name: data.name,
             designationId: data.designationId,
             wingId: data.wingId,
-            roleIds: data.roleIds
+            roleIds
           }
         }
       });
@@ -155,35 +109,12 @@ export async function updateUser(id, data, adminId) {
   }
 }
 export async function createUser(data, adminId) {
-  const { password, roleIds, ...fields } = data;
+  const { password, ...fields } = data;
   const passwordHash = await bcrypt.hash(password, 12);
 
   try {
     return await prisma.$transaction(async tx => {
-      const designation = await tx.designation.findUnique({
-        where: { id: fields.designationId }
-      });
-
-      const wing = fields.wingId
-        ? await tx.wing.findFirst({
-            where: { id: fields.wingId, isActive: true }
-          })
-        : null;
-
-      const roles = await tx.role.findMany({
-        where: { id: { in: roleIds } }
-      });
-
-      if (
-        !designation ||
-        (fields.wingId && !wing) ||
-        roles.length !== roleIds.length
-      ) {
-        throw Object.assign(
-          new Error('Select a valid designation, active wing, and roles.'),
-          { status: 400 }
-        );
-      }
+      const roleId = await resolveDesignationRole(tx, fields);
 
       const user = await tx.user.create({
         data: {
@@ -191,7 +122,7 @@ export async function createUser(data, adminId) {
           passwordHash,
           mustChangePassword: true,
           roles: {
-            create: roleIds.map(roleId => ({ roleId }))
+            create: { roleId }
           }
         },
         select: {
@@ -209,7 +140,7 @@ export async function createUser(data, adminId) {
             createdUserId: user.id,
             designationId: fields.designationId,
             wingId: fields.wingId,
-            roleIds
+            roleIds: [roleId]
           }
         }
       });
@@ -238,18 +169,39 @@ export async function getUserOptions() {
       select: { id: true, name: true },
       orderBy: { name: 'asc' }
     }),
-    prisma.role.findMany({
-      select: { id: true, name: true },
-      orderBy: { name: 'asc' }
-    })
+    prisma.role.findMany({ select: { name: true } })
   ]);
 
-  return { designations, wings, roles };
+  const roleNames = new Set(roles.map(({ name }) => name));
+  return {
+    designations: designations.filter(({ name }) =>
+      name !== 'Super Admin' && roleNames.has(name)
+    ),
+    wings
+  };
 }
 
 const fail = (message, status = 400) => {
   throw Object.assign(new Error(message), { status });
 };
+
+async function resolveDesignationRole(tx, { designationId, wingId }) {
+  const designation = await tx.designation.findUnique({ where: { id: designationId } });
+  if (!designation || designation.name === 'Super Admin') {
+    fail('Select a valid designation.');
+  }
+
+  const role = await tx.role.findUnique({ where: { name: designation.name } });
+  if (!role || role.name !== designation.name) {
+    fail('This designation does not have a matching role.');
+  }
+
+  if (wingId && !await tx.wing.findFirst({ where: { id: wingId, isActive: true } })) {
+    fail('Select an active wing.');
+  }
+
+  return role.id;
+}
 
 export async function getUser(id) {
   const user = await prisma.user.findUnique({
@@ -259,10 +211,7 @@ export async function getUser(id) {
       name: true,
       username: true,
       designationId: true,
-      wingId: true,
-      roles: {
-        select: { roleId: true }
-      }
+      wingId: true
     }
   });
 

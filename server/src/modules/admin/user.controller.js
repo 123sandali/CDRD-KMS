@@ -35,15 +35,7 @@ export async function createUser(req, res) {
       ),
 
     designationId: id,
-    wingId: id.nullable(),
-
-    roleIds: z.array(id)
-      .min(1)
-      .max(20)
-      .refine(
-        values => new Set(values).size === values.length,
-        'Do not select the same role twice.'
-      )
+    wingId: id.nullable()
   }).strict().parse(req.body);
 
   const user = await service.createUser(data, req.user.id);
@@ -71,14 +63,7 @@ export async function updateUser(req, res) {
   const data = z.object({
     name: z.string().trim().min(2).max(100),
     designationId: referenceId,
-    wingId: referenceId.nullable(),
-    roleIds: z.array(referenceId)
-      .min(1)
-      .max(20)
-      .refine(
-        values => new Set(values).size === values.length,
-        'Do not select the same role twice.'
-      )
+    wingId: referenceId.nullable()
   }).strict().parse(req.body);
 
   res.json(await service.updateUser(id, data, req.user.id));
