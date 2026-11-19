@@ -52,5 +52,6 @@ router.get(
 );
 router.get('/:id', controller.getById);
 router.patch('/:id', requirePermission('publication:update'), controller.update);
+router.delete('/:id', requirePermission('publication:update'), controller.remove);
 
 export default router;

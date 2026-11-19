@@ -68,17 +68,40 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
     onBusyChange(true);
 
     try {
-        await api.post(`/publications/${publicationId}/submit`);
-        navigate('/my-publications', { replace: true,
-                state: { message: 'Publication submitted successfully for review!' }
-        });
+      await api.post(`/publications/${publicationId}/submit`);
+      navigate('/my-publications', {
+        replace: true,
+        state: { message: 'Publication submitted successfully for review!' }
+      });
     } catch (err) {
-        setError(err.response?.data?.message || 'Submission failed');
+      setError(err.response?.data?.message || 'Submission failed');
     } finally {
-        setAction(null);
-        onBusyChange(false);
+      setAction(null);
+      onBusyChange(false);
     }
+  }
+
+  async function deletePublication() {
+    if (!window.confirm(
+      'Delete this draft?\n\nThis will permanently remove the draft and any uploaded files. This cannot be undone.'
+    )) return;
+
+    setError('');
+    setAction('delete');
+    onBusyChange(true);
+
+    try {
+      await api.delete(`/publications/${publicationId}`);
+      navigate('/my-publications', {
+        replace: true,
+        state: { message: 'Draft deleted.' }
+      });
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to delete the draft.');
+      setAction(null);
+      onBusyChange(false);
     }
+  }
 
   async function upload(e) {
     const file = e.target.files[0];
@@ -209,14 +232,27 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
           </ul>
         </div>
       )}
-      <button
-        type="button"
-        onClick={submitPublication}
-        disabled={busy || saving || loadingFiles || !!loadError || hasUnsavedChanges || !hasDocument}
-        className="mt-6 rounded-lg bg-cdrd-orange px-6 py-3 font-semibold text-white disabled:opacity-50"
+
+      <div className="mt-6 flex flex-wrap items-center gap-4">
+        <button
+          type="button"
+          onClick={submitPublication}
+          disabled={busy || saving || loadingFiles || !!loadError || hasUnsavedChanges || !hasDocument}
+          className="rounded-lg bg-cdrd-orange px-6 py-3 font-semibold text-white disabled:opacity-50"
         >
-        {action === 'submit' ? 'Submitting...' : 'Submit for Review'}
-      </button>
+          {action === 'submit' ? 'Submitting...' : 'Submit for Review'}
+        </button>
+
+        <button
+          type="button"
+          onClick={deletePublication}
+          disabled={busy || saving}
+          className="text-sm font-semibold text-red-600 underline-offset-4 hover:underline disabled:opacity-50"
+        >
+          {action === 'delete' ? 'Deleting…' : 'Delete draft'}
+        </button>
+      </div>
+
       {!loadingFiles && !loadError && !hasDocument && (
         <p className="mt-2 text-sm">Upload a PDF or Word document before submitting for review.</p>
       )}

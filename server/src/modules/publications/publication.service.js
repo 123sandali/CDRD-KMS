@@ -1,6 +1,7 @@
 import { prisma } from '../../config/database.js';
 import { getLibraryAccessWhere } from './publication.policy.js';
 import { attachmentSelect, documentTypes } from '../attachments/attachment.types.js';
+import { removeStoredFile } from '../attachments/storage.service.js';
 
 const fail = (message, status = 400) => {
   const error = new Error(message);
@@ -82,6 +83,54 @@ export async function update(id, data, userId) {
     }
     throw error;
   });
+}
+
+export async function remove(id, userId) {
+  const { storageKeys } = await prisma.$transaction(async tx => {
+    const publication = await tx.publication.findFirst({
+      where: { id, ownerId: userId },
+      include: {
+        attachments: { select: { storageKey: true } }
+      }
+    });
+
+    if (!publication) fail('Publication not found', 404);
+
+    if (publication.status !== 'DRAFT')
+      fail('Only drafts can be deleted', 403);
+
+    const keys = publication.attachments
+      .map(a => a.storageKey)
+      .filter(Boolean);
+
+    await tx.attachment.deleteMany({ where: { publicationId: id } });
+    await tx.statusEvent.deleteMany({ where: { publicationId: id } });
+    await tx.assessment.deleteMany({ where: { publicationId: id } });
+    await tx.accessRule.deleteMany({ where: { publicationId: id } });
+    await tx.publicationAuthor.deleteMany({ where: { publicationId: id } });
+
+    await tx.auditEvent.create({
+      data: {
+        userId,
+        action: 'PUBLICATION_DELETED',
+        details: { publicationId: id, title: publication.title }
+      }
+    });
+
+    await tx.publication.delete({ where: { id } });
+
+    return { storageKeys: keys };
+  });
+
+  await Promise.all(
+    storageKeys.map(key =>
+      removeStoredFile(key).catch(err => {
+        if (err.code !== 'ENOENT') console.error('Failed to delete stored file', key, err);
+      })
+    )
+  );
+
+  return { deleted: true };
 }
 
 export async function getMyPublications(userId, { status, page, limit }) {
