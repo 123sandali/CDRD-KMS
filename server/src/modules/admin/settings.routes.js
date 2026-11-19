@@ -5,6 +5,7 @@ import { requireAuth, requirePasswordChange } from '../../middleware/auth.js';
 import { requirePermission } from '../../middleware/permission.js';
 
 const router = Router();
+// The assessment service reads this key when deciding whether approval also publishes.
 const releaseKey = 'requireReleaseAuthorization';
 
 router.use(

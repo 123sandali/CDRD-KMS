@@ -21,6 +21,7 @@ export function AuthProvider({ children }) {
       return Promise.reject(error);
     });
 
+    // Restore the session from the server before checking protected routes.
     api.get('/auth/me')
       .then(({ data }) => {
         if (active) setUser(data);
@@ -53,6 +54,7 @@ export function AuthProvider({ children }) {
     }
   };
 
+  // Clear local auth after the server ends the old session.
   const changePassword = async credentials => {
     await api.post('/auth/change-password', credentials);
     setUser(null);

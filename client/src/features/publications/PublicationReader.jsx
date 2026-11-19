@@ -72,6 +72,7 @@ function PdfReader({ back, fileId, fileName }) {
         }
         if (controller.signal.aborted) return;
 
+        // This specific API response marks the end once at least one page loaded.
         if (err.response?.status === 404 && message === 'This PDF has no such page.' && nextPage.current > 1) {
           setFinished(true);
         } else {
@@ -84,6 +85,7 @@ function PdfReader({ back, fileId, fileName }) {
       }
     }
 
+    // Fetch the next page as the reader approaches the bottom.
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) void loadPage();
     }, { rootMargin: '1200px 0px' });

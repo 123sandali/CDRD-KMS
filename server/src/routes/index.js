@@ -15,6 +15,7 @@ import rolePermissionsRoutes from '../modules/admin/rolePermissions.routes.js';
 
 const router = Router();
 
+// Hosting checks can reach this endpoint without a session.
 router.get('/health', (req, res) => {
   res.json({ message: 'CDRD KMS API is running' });
 });
@@ -36,6 +37,7 @@ router.get('/admin/test',
 
 router.use('/', organizationRoutes);
 router.use('/publications', publicationRoutes);
+// List and upload under a publication. Open and preview by attachment ID.
 router.use('/publications', attachmentRoutes);
 router.use('/attachments', attachmentRoutes);
 router.use('/assessments', assessmentRoutes);

@@ -21,6 +21,7 @@ body {
   color: var(--color-cdrd-text);
 }
 
+/* Shared portal styles for controls, cards, and page layouts. */
 @layer components {
   .cdrd-desktop-sidebar {
     display: none;

@@ -7,6 +7,7 @@ const router = Router();
 
 router.use(requireAuth, requirePasswordChange);
 
+// Author workflow. The service checks ownership for individual submissions.
 router.post('/', requirePermission('publication:create'), controller.create);
 router.get(
   '/mine',
@@ -30,6 +31,7 @@ router.get(
   controller.getFeedback
 );
 router.get(
+  // Only publications awaiting release appear here.
   '/approved',
   requirePermission('publication:publish'),
   controller.getApproved
@@ -46,10 +48,12 @@ router.get(
   controller.getLibrary
 );
 router.get(
+  // Library details check published visibility instead of draft ownership.
   '/library/:id',
   requirePermission('publication:read'),
   controller.getLibraryDetails
 );
+// Keep named GET paths such as /mine and /approved above this ID route.
 router.get('/:id', controller.getById);
 router.patch('/:id', requirePermission('publication:update'), controller.update);
 

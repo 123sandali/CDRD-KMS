@@ -1,8 +1,10 @@
+// Keep the library query and canReadPublished in sync. File access uses the latter.
 export function getLibraryAccessWhere(user) {
   if (!user.permissions.includes('publication:read')) {
     return { id: -1 };
   }
 
+  // A publication without a custom rule is visible to staff with read access.
   const visibilityRules = [
     { accessRule: { is: null } },
     { accessRule: { is: { visibility: 'ALL_STAFF' } } }

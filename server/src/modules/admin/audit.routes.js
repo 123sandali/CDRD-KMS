@@ -28,6 +28,7 @@ router.use((req, res, next) => {
   next();
 });
 
+// This is the admin activity log. Authors see publication status history separately.
 router.get('/', getHistory);
 
 export default router;

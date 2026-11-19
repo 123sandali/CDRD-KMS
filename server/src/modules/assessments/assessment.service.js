@@ -58,6 +58,7 @@ export async function getQueue(user, { wingId, page, limit }) {
     totalPages: Math.ceil(total / limit)
   };
 }
+// Only show pending submissions the signed-in assessor is allowed to review.
 export async function getReviewDetails(id, user) {
   const publication = await prisma.publication.findUnique({
     where: { id },
@@ -140,6 +141,7 @@ export async function getReviewDetails(id, user) {
 
   return publication;
 }
+// Reserve a pending submission for one assessor before they can record a decision.
 export async function claim(id, user) {
   return prisma.$transaction(async tx => {
     const publication = await tx.publication.findUnique({
@@ -156,6 +158,7 @@ export async function claim(id, user) {
       );
     }
 
+    // Claim in one write so two assessors cannot take the same submission.
     const result = await tx.publication.updateMany({
       where: {
         id,
@@ -186,6 +189,7 @@ export async function claim(id, user) {
     return { assignedAssessorId: user.id };
   });
 }
+// Save the decision, status change, and audit entry together.
 export async function recordDecision(id, user, { decision, comment }) {
   
   return prisma.$transaction(async tx => {
@@ -205,6 +209,7 @@ export async function recordDecision(id, user, { decision, comment }) {
       REJECT: 'REJECTED'
     }[decision];
 
+    // Approval publishes immediately only when an admin has disabled manual release.
     if (decision === 'APPROVE') {
       const setting = await tx.setting.findUnique({
         where: { key: 'requireReleaseAuthorization' }
@@ -223,6 +228,7 @@ export async function recordDecision(id, user, { decision, comment }) {
       data: {
         status: nextStatus,
         ...(nextStatus === 'PUBLISHED' && { publishedAt: new Date() }),
+        // Clear the assignment so the revised submission can be claimed again.
         ...(decision === 'REQUEST_CHANGES' && {
           assignedAssessorId: null,
           assignedAt: null

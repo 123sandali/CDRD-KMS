@@ -39,6 +39,7 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
   const [videoUrl, setVideoUrl] = useState('');
   const [videoTitle, setVideoTitle] = useState('');
   const busy = action !== null;
+  // Only saved PDF and Word files count toward the submission requirement.
   const documentCount = files.filter(file => documentTypes.includes(file.mimeType)).length;
   const imageCount = files.filter(file => file.mimeType.startsWith('image/')).length;
   const hasDocument = documentCount > 0;
@@ -47,6 +48,7 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
     let active = true;
     api.get(`/publications/${publicationId}/attachments`)
       .then(({ data }) => {
+        // Keep recent uploads if the attachment list was fetched before they finished.
         if (active) setFiles(previous => [...data, ...previous.filter(file => !data.some(item => item.id === file.id))]);
       })
       .catch(err => {

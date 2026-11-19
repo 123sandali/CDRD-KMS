@@ -6,6 +6,7 @@ export const documentTypes = [
 
 export const imageTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
+// Safe fields for attachment lists. Disk keys stay on the server.
 export const attachmentSelect = {
   id: true,
   fileName: true,

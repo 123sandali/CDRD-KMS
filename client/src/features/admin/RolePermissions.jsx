@@ -19,6 +19,7 @@ function PermissionForm({ role, editablePermissions, onSaved }) {
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
+  // Display permissions that this form cannot edit.
   const fixed = role.permissions.filter(key => !editablePermissions.includes(key));
   const changed = editablePermissions.some(
     key => selected.includes(key) !== role.permissions.includes(key)

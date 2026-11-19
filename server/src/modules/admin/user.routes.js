@@ -22,6 +22,7 @@ router.use(
   requirePermission('admin:users')
 );
 
+// User management requires the Super Admin role as well as the permission.
 router.use((req, res, next) => {
   const isSuperAdmin = req.user.roles.some(
     ({ role }) => role.name === 'Super Admin'
@@ -39,6 +40,7 @@ router.use((req, res, next) => {
 router.get('/', getUsers);
 router.post('/', createUser);
 
+// Keep /options before /:id so the account forms can load their dropdowns.
 router.get('/options', getUserOptions);
 router.get('/:id', getUser);
 router.put('/:id', updateUser);

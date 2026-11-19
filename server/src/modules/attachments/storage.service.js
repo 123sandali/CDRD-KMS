@@ -8,6 +8,7 @@ const uploadDir = resolve(env.UPLOAD_DIR);
 export async function saveFile(buffer) {
   await mkdir(uploadDir, { recursive: true });
 
+  // Store files under generated keys and keep display names in the database.
   const key = randomUUID();
   await writeFile(join(uploadDir, key), buffer, { flag: 'wx' });
 

@@ -4,6 +4,7 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
+// Local test accounts cover the staff roles using the same wing.
 const accounts = [
   ['dg_test', 'Director General'],
   ['dd_test', 'Deputy Director'],

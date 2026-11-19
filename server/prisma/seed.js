@@ -11,6 +11,7 @@ const wings = [
   'Radio & Electronic', 'Satellite & Surveillance'
 ];
 
+// Keep designation names aligned with their roles for automatic assignment.
 const designations = [
   'Director General', 'Deputy Director', 'Chief Controller',
   'Staff Officer I (SO I)', 'Wing Head', 'Wing Officer',

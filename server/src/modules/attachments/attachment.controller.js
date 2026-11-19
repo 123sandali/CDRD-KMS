@@ -56,6 +56,7 @@ export async function getPreview(req, res) {
   }
 
   const { file, readContent } = await service.getAttachment(id, req.user, { preview: true });
+  // Check access before using the shared page cache.
   const image = await renderPdfPage(readContent, page, file.storageKey);
 
   res.set({

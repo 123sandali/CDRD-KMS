@@ -27,6 +27,7 @@ import PublicationAccess from './features/admin/PublicationAccess';
 import PortalSettings from './features/admin/PortalSettings';
 import RolePermissions from './features/admin/RolePermissions';
 
+// Users with temporary passwords need this route before they can enter the portal.
 function PasswordRoute() {
   const { user, loading } = useAuth();
 
@@ -41,34 +42,42 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+          {/* Sign-in, password change, and access denied. */}
           <Route path="/login" element={<Login />} />
           <Route path="/change-password" element={<PasswordRoute />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
 
+          {/* Both library reader URLs open a full-page preview outside the sidebar layout. */}
           <Route element={<ProtectedRoute permission="publication:read" />}>
             <Route path="/reader/:id/:fileId" element={<PublicationReader />} />
             <Route path="/library/:id/preview/:fileId" element={<PublicationReader />} />
           </Route>
 
+          {/* Signed-in pages with the shared sidebar. */}
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
+              {/* Authors use the same form for new and existing drafts. */}
               <Route path="/publications/new" element={<PublicationForm />} />
               <Route path="/publications/:id/edit" element={<PublicationForm />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/help" element={<Help />} />
               <Route path="/profile" element={<Profile />} />
+              {/* Knowledge Library search and published details. */}
               <Route element={<ProtectedRoute permission="publication:read" />}>
                 <Route path="/library" element={<KnowledgeLibrary />} />
                 <Route path="/library/:id" element={<PublicationDetails />} />
               </Route>
+              {/* Author dashboard and submission timeline. */}
               <Route path="/my-publications" element={<MyPublications />} />
               <Route path="/publications/:id/history" element={<SubmissionHistory />}/>
             </Route>
           </Route>
 
+          {/* Assessment previews use the same reader and link back to the review. */}
           <Route element={<ProtectedRoute permission="publication:assess" />}>
             <Route path="/assessments/:id/preview/:fileId" element={<PublicationReader assessment />} />
             <Route element={<AppLayout />}>
+              {/* Assessment queue and submission review. */}
               <Route path="/assessments" element={<AssessmentQueue />} />
 
               <Route
@@ -78,6 +87,7 @@ export default function App() {
             </Route>
           </Route>
 
+          {/* User accounts and designation changes. */}
           <Route element={<ProtectedRoute permission="admin:users" />}>
             <Route element={<AppLayout />}>
               <Route path="/admin" element={<UserManagement />} />
@@ -85,36 +95,43 @@ export default function App() {
               <Route path="/admin/users/:id/edit" element={<EditUser />} />
             </Route>
           </Route>
+          {/* Wing and category management. */}
           <Route element={<ProtectedRoute permission="admin:organization" />}>
             <Route element={<AppLayout />}>
               <Route path="/admin/organization" element={<OrganizationManagement />} />
             </Route>
           </Route>
+          {/* Manual release of approved publications. */}
           <Route element={<ProtectedRoute permission="publication:publish" />}>
             <Route element={<AppLayout />}>
               <Route path="/releases" element={<ReleasePublications />} />
             </Route>
           </Route>
+          {/* Administrative activity history. */}
           <Route element={<ProtectedRoute permission="audit:view" />}>
             <Route element={<AppLayout />}>
               <Route path="/admin/activity" element={<ActivityHistory />} />
             </Route>
           </Route>
+          {/* Publication visibility and download rules. */}
           <Route element={<ProtectedRoute permission="admin:access" />}>
             <Route element={<AppLayout />}>
               <Route path="/admin/publication-access" element={<PublicationAccess />} />
             </Route>
           </Route>
+          {/* Portal settings, including release authorization. */}
           <Route element={<ProtectedRoute permission="admin:settings" />}>
             <Route element={<AppLayout />}>
               <Route path="/admin/settings" element={<PortalSettings />} />
             </Route>
           </Route>
+          {/* Permissions assigned to each role. */}
           <Route element={<ProtectedRoute permission="admin:roles" />}>
             <Route element={<AppLayout />}>
               <Route path="/admin/roles" element={<RolePermissions />} />
             </Route>
           </Route>
+          {/* Send unknown URLs through the dashboard sign-in check. */}
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </AuthProvider>

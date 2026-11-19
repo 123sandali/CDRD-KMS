@@ -2,6 +2,7 @@ import { z } from 'zod';
 import * as auth from './auth.service.js';
 import { env } from '../../config/env.js';
 
+// Only API requests need the session cookie. Use the same scope when clearing it.
 const cookieOptions = {
   httpOnly: true,
   secure: env.NODE_ENV === 'production',
@@ -33,6 +34,7 @@ export function logout(req, res) {
   res.json({ message: 'Logged out' });
 }
 
+// Restore the client session with the current profile and permissions.
 export function me(req, res) {
   const {
     id, name, username, designation,

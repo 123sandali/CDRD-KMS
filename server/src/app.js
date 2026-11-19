@@ -11,6 +11,7 @@ const app = express();
 
 // Middleware
 app.use(helmet());
+// The API accepts credentialed requests from the configured portal origin.
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());

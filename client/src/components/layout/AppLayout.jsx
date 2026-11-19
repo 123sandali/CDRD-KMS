@@ -91,6 +91,7 @@ function Brand({ collapsed = false }) {
   );
 }
 
+// Remember the sidebar preference on this browser.
 function readCollapsed() {
   try {
     return localStorage.getItem('cdrd-sidebar-collapsed') === 'true';
