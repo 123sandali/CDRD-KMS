@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import api from '../api/axios';
+import publicationThumbnail from '../assets/publication-thumbnail-editorial.png';
+import dashboardBackground from '../assets/dashboard-emblem-background.png';
 
 export default function Dashboard() {
   const { user } = useAuth();
   const [publications, setPublications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [expandedIds, setExpandedIds] = useState([]);
 
   const canRead = user.permissions.includes('publication:read');
 
@@ -36,30 +39,31 @@ export default function Dashboard() {
 
   const shortcuts = [
     ['Knowledge Library', '/library', 'publication:read'],
-    ['New Publication', '/publications/new', 'publication:create'],
-    ['Assess Submissions', '/assessments', 'publication:assess'],
-    ['Release Publications', '/releases', 'publication:publish']
+    ['New Publication', '/publications/new', 'publication:create']
   ].filter(([, , permission]) => user.permissions.includes(permission));
 
   return (
     <div>
-      <section className="rounded-2xl border-l-[5px] border-cdrd-orange bg-[linear-gradient(120deg,#042A59,#143F7C)] px-[clamp(1.5rem,5vw,3.5rem)] py-[clamp(1.5rem,5vw,3.5rem)] text-[#e4efff]">
-        <p className="mb-2 text-xs font-extrabold tracking-[0.14em] text-[#ffd1af] uppercase">
+      <section
+        className="flex min-h-[360px] flex-col items-start justify-center overflow-hidden rounded-2xl bg-cdrd-navy bg-cover bg-left bg-no-repeat px-[clamp(1.5rem,5vw,3.5rem)] py-14 text-left text-white sm:min-h-[400px]"
+        style={{ backgroundImage: `linear-gradient(90deg, rgba(4, 22, 44, 0.94), rgba(4, 22, 44, 0.7) 50%, rgba(4, 22, 44, 0.15)), url(${dashboardBackground})` }}
+      >
+        <p className="mb-3 text-xs font-bold tracking-[0.18em] text-slate-200 uppercase">
           CDRD workspace
         </p>
-        <h1 className="cdrd-page-title max-w-3xl break-words text-white">
+        <h1 className="max-w-xl text-3xl font-bold leading-tight break-words text-white sm:text-4xl lg:text-5xl">
           Welcome, {user.name}
         </h1>
-        <p className="mt-4 max-w-xl leading-relaxed">
+        <p className="mt-4 max-w-xl leading-relaxed text-slate-100">
           Explore released research or continue your publication work.
         </p>
         {shortcuts.length > 0 && (
-          <nav aria-label="Quick actions" className="mt-5 flex flex-wrap gap-2">
+          <nav aria-label="Quick actions" className="mt-7 flex max-w-xl flex-wrap gap-3">
             {shortcuts.map(([label, path]) => (
               <Link
                 key={path}
                 to={path}
-                className={`cdrd-button ${path === '/library' ? 'cdrd-button--accent' : 'cdrd-button--secondary'} text-sm`}
+                className={`cdrd-button ${path === '/library' ? 'bg-white text-cdrd-navy' : 'border-white/50 bg-cdrd-navy/80 text-white'} text-sm`}
               >
                 {label}
               </Link>
@@ -71,10 +75,10 @@ export default function Dashboard() {
       {canRead && (
         <section
           aria-busy={loading}
-          className="cdrd-card mt-5"
+          className="mt-6 border-t border-cdrd-line bg-white px-4 py-6 sm:px-8 sm:py-8"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cdrd-line pb-3">
-            <h2 className="text-xl font-bold text-cdrd-navy">
+          <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-2xl font-normal text-cdrd-orange sm:text-3xl">
               Recent Publications
             </h2>
             <Link
@@ -106,25 +110,51 @@ export default function Dashboard() {
           {!loading && !error && publications.map(publication => (
             <article
               key={publication.id}
-              className="border-b border-cdrd-line py-4 last:border-0 last:pb-0"
+              className="mb-9 grid grid-cols-[72px_minmax(0,1fr)] items-start gap-4 last:mb-0 sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-8 lg:gap-12"
             >
-              <h3 className="font-bold text-cdrd-navy">
-                <Link
-                  to={`/library/${publication.id}`}
-                  className="break-words underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-cdrd-blue"
+              <img
+                src={publicationThumbnail}
+                alt=""
+                width={140}
+                height={180}
+                loading="lazy"
+                className="h-24 w-[72px] border border-cdrd-line bg-slate-50 object-cover sm:h-[180px] sm:w-[140px]"
+              />
+
+              <div className="min-w-0 [overflow-wrap:anywhere]">
+                <h3 className="text-lg font-normal leading-relaxed text-[#187ca0] sm:text-xl">
+                  <Link
+                    to={`/library/${publication.id}`}
+                    className="break-words underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-cdrd-blue"
+                  >
+                    {publication.title}
+                  </Link>
+                </h3>
+
+                <p className="mt-1 text-sm leading-relaxed text-cdrd-secondary-text sm:text-base">
+                  ({publication.wing.name}, {publication.year})
+                  {' '}{publication.authors?.map(author => author.name).join('; ')}
+                  {' · '}{publication.type.name}
+                </p>
+
+                <p
+                  id={`recent-abstract-${publication.id}`}
+                  className={`mt-1 text-sm leading-relaxed text-cdrd-text sm:text-base ${expandedIds.includes(publication.id) ? '' : 'line-clamp-2'}`}
                 >
-                  {publication.title}
-                </Link>
-              </h3>
-
-              <p className="mt-1 text-sm text-cdrd-secondary-text">
-                {publication.wing.name} · {publication.type.name}
-                {' · '}{publication.year}
-              </p>
-
-              <p className="mt-2 line-clamp-2 text-sm leading-relaxed">
-                {publication.abstract}
-              </p>
+                  {publication.abstract}
+                </p>
+                <button
+                  type="button"
+                  aria-expanded={expandedIds.includes(publication.id)}
+                  aria-controls={`recent-abstract-${publication.id}`}
+                  onClick={() => setExpandedIds(current => current.includes(publication.id)
+                    ? current.filter(id => id !== publication.id)
+                    : [...current, publication.id])}
+                  className="mt-1 rounded text-sm text-[#187ca0] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-cdrd-blue sm:text-base"
+                >
+                  {expandedIds.includes(publication.id) ? '⌃ Show less' : '⌄ Show more'}
+                </button>
+              </div>
             </article>
           ))}
         </section>
