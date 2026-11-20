@@ -56,5 +56,6 @@ router.get(
 // Keep named GET paths such as /mine and /approved above this ID route.
 router.get('/:id', controller.getById);
 router.patch('/:id', requirePermission('publication:update'), controller.update);
+router.delete('/:id', requirePermission('publication:update'), controller.remove);
 
 export default router;

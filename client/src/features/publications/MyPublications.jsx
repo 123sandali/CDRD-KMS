@@ -85,11 +85,11 @@ export default function MyPublications() {
           + New Publication
         </Link>
       </div>
-        {location.state?.message && (
+      {location.state?.message && (
         <div role="status" className="mb-6 rounded-lg bg-green-50 p-4 text-green-700">
-            ✓ {location.state.message}
+          ✓ {location.state.message}
         </div>
-        )}
+      )}
       {/* Status cards */}
       {countsError && <p role="alert" className="mb-4 text-red-600">{countsError}</p>}
       <div className="mb-8 grid gap-4 md:grid-cols-4">
@@ -97,9 +97,8 @@ export default function MyPublications() {
           <button
             key={status}
             onClick={() => changeFilter(filter === status ? '' : status)}
-            className={`rounded-xl border bg-white p-5 text-left shadow-sm ${
-              filter === status ? 'border-cdrd-orange' : 'border-slate-200'
-            }`}
+            className={`rounded-xl border bg-white p-5 text-left shadow-sm ${filter === status ? 'border-cdrd-orange' : 'border-slate-200'
+              }`}
           >
             <p className="text-sm text-cdrd-muted">{label}</p>
             <p className="mt-3 text-3xl font-bold text-cdrd-navy">
@@ -147,21 +146,21 @@ export default function MyPublications() {
             </div>
 
             <div className="flex items-center gap-4">
-            {['DRAFT', 'CHANGES_REQUESTED'].includes(p.status) && (
+              {['DRAFT', 'CHANGES_REQUESTED'].includes(p.status) && (
                 <Link
-                to={`/publications/${p.id}/edit`}
-                className="rounded-lg border border-cdrd-navy px-4 py-2 text-sm text-cdrd-navy"
+                  to={`/publications/${p.id}/edit`}
+                  className="rounded-lg border border-cdrd-navy px-4 py-2 text-sm text-cdrd-navy"
                 >
-                Edit Draft
+                  Edit Draft
                 </Link>
-            )}
+              )}
 
-            {p.status !== 'DRAFT' && <Link
+              {p.status !== 'DRAFT' && <Link
                 to={`/publications/${p.id}/history`}
                 className="text-sm font-semibold text-cdrd-orange"
-            >
+              >
                 View History
-            </Link>}
+              </Link>}
             </div>
           </div>
         ))}

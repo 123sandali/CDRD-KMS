@@ -28,6 +28,11 @@ export async function update(req, res) {
   res.json(await service.update(getId(req), data, req.user.id));
 }
 
+export async function remove(req, res) {
+  await service.remove(getId(req), req.user.id);
+  res.json({ message: 'Draft deleted' });
+}
+
 export async function getMine(req, res) {
   const query = z.object({
     status: z.enum([
