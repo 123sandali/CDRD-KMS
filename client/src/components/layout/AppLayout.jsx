@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate, matchPath } from 'react-router-dom';
 import {
   House, Library, Files, ClipboardCheck, Send, Shield, CircleHelp,
-  LogOut, Menu, X, PanelLeftClose, PanelLeftOpen
+  LogOut, Menu, X, PanelLeftClose, PanelLeftOpen, UserRound, ArrowLeft
 } from 'lucide-react';
 import { useAuth } from '../../context/useAuth.js';
 import sidebarLogo from '../../assets/sidebar-logo.png';
@@ -84,7 +84,7 @@ function SidebarLogout({ logout, collapsed = false }) {
 function Brand({ collapsed = false }) {
   return (
     <NavLink to="/dashboard" className={`flex min-w-0 items-center gap-3 rounded ${sidebarFocus} ${collapsed ? 'justify-center' : ''}`}>
-      <span className={collapsed ? 'sr-only' : 'text-sm font-extrabold tracking-wide'}>CDRD Knowledge Hub</span>   
+      <span className={collapsed ? 'sr-only' : 'text-cdrd-navy text-sm font-extrabold tracking-wide'}>CDRD Knowledge Hub</span>   
     </NavLink>
   );
 }
@@ -127,7 +127,27 @@ function MobileMenu({ user, logout }) {
 export default function AppLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(readCollapsed);
+  // These pages already provide a return link to their parent screen.
+  const hasReturnLink = [
+    '/assessments/:id',
+    '/library/:id',
+    '/publications/new',
+    '/publications/:id/edit',
+    '/publications/:id/history',
+    '/admin/users/new',
+    '/admin/users/:id/edit'
+  ].some(path => matchPath({ path, end: true }, location.pathname));
+
+  function goBack() {
+    // Router history starts at zero when the portal is opened directly.
+    if (window.history.state?.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate('/dashboard', { replace: true });
+    }
+  }
 
   function toggleSidebar() {
     const next = !collapsed;
@@ -171,28 +191,35 @@ export default function AppLayout() {
         <MobileMenu key={location.pathname} user={user} logout={logout} />
         <header className="bg-[linear-gradient(150deg,rgba(255,153,71,0.9),rgba(255,102,1,0.85))]">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <div className="flex min-w-0 items-center gap-3 sm:gap-4">              
+              <NavLink to="/dashboard" className={`flex min-w-0 items-center gap-3 rounded ${sidebarFocus} ${collapsed ? 'justify-center' : ''}`}>
               <img src={sidebarLogo} alt="CDRD emblem" width={64} height={64}
                 className="size-12 shrink-0 object-contain sm:size-16" />
               <p className="text-xs font-semibold tracking-wide text-black sm:text-sm">
                 CENTRE FOR DEFENCE RESEARCH AND DEVELOPMENT
               </p>
+              </NavLink>
             </div>
             <NavLink to="/profile" aria-label={`Profile for ${user.name}`}
-              className="cdrd-button cdrd-button--secondary max-w-[42%] shrink-0 text-left text-sm">
-              <span className="min-w-0">
-                <span className="block truncate">{user.name}</span>
-                {user.designation?.name && (
-                  <span className="hidden truncate text-xs font-normal text-cdrd-secondary-text sm:block">
-                    {user.designation.name}
-                  </span>
-                )}
+              className={`flex max-w-[42%] shrink-0 items-center gap-3 rounded-full text-cdrd-navy ${sidebarFocus}`}>
+              <span className="hidden min-w-0 truncate text-sm font-semibold sm:block">
+                {user.username || user.name}
+              </span>
+              <span className="grid size-11 shrink-0 place-items-center rounded-full border border-cdrd-navy/25 bg-white/20 transition-colors hover:bg-white/40">
+                <UserRound aria-hidden="true" size={22} strokeWidth={1.7} />
               </span>
             </NavLink>
           </div>
         </header>
 
         <main id="main-content" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 pt-6 pb-12 sm:px-6 lg:pt-8">
+          {location.pathname !== '/dashboard' && !hasReturnLink && (
+            <button type="button" onClick={goBack}
+              className={`mb-5 inline-flex min-h-10 items-center gap-2 rounded-lg border border-cdrd-line bg-white px-3 py-2 text-sm font-semibold text-cdrd-navy transition-colors hover:bg-cdrd-selected ${sidebarFocus}`}>
+              <ArrowLeft aria-hidden="true" size={17} />
+              Back
+            </button>
+          )}
           <Outlet />
         </main>
 
