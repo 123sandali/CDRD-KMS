@@ -38,6 +38,7 @@ export async function changePassword(user, currentPassword, newPassword) {
 
   const passwordHash = await bcrypt.hash(newPassword, 12);
   await prisma.$transaction(async tx => {
+    // Reject the change if another request has already changed the account.
     const result = await tx.user.updateMany({
       where: {
         id: user.id,

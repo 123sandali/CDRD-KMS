@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { prisma } from '../config/database.js';
 import { env } from '../config/env.js';
 
+// A password change or reset makes tokens issued for the old hash invalid.
 export const passwordVersion = hash =>
   createHash('sha256').update(hash).digest('hex');
 
@@ -32,6 +33,7 @@ export async function requireAuth(req, res, next) {
         passwordVersion(user.passwordHash) !== version)
       return res.sendStatus(401);
 
+    // Read permissions from the database so role edits apply on the next request.
     user.permissions = [
       ...new Set(user.roles.flatMap(({ role }) =>
         role.permissions.map(({ permission }) => permission.key)

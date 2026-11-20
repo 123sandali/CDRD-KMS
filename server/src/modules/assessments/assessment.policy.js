@@ -1,3 +1,4 @@
+// Assessors outside this list can review submissions from their own wing only.
 const organizationWideRoles = new Set([
   'Super Admin',
   'Director General',
@@ -29,6 +30,7 @@ export function canAssessPublication(user, publication) {
     user.wingId === publication.wingId;
 }
 
+// Apply the same scope as canAssessPublication before counting or paging results.
 export function getAssessmentQueueWhere(user, wingId) {
   const where = {
     status: 'PENDING_REVIEW',

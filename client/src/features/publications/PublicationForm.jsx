@@ -76,6 +76,7 @@ export default function PublicationForm() {
         await api.patch(`/publications/${id}`, data);
         navigate('/my-publications', { replace: true });
       } else {
+        // Save first so uploads have a publication ID to attach to.
         const { data: draft } = await api.post('/publications', data);
         navigate(`/publications/${draft.id}/edit`, { replace: true });
       }

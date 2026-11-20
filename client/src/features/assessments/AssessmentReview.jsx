@@ -60,6 +60,7 @@ export default function AssessmentReview() {
     }
     }
 
+  // The server checks that the reviewer still holds the claim before saving.
   async function submitDecision(event) {
     event.preventDefault();
 

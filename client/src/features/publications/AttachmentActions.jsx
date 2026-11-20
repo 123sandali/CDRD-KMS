@@ -16,6 +16,7 @@ export default function AttachmentActions({ file, canDownload = true, previewPat
   const pdf = file.mimeType === 'application/pdf';
   const image = file.mimeType.startsWith('image/');
 
+  // Without original-file access, only PDFs have an in-app file preview.
   if (!canDownload) {
     if (pdf && previewPath) {
       return <Link to={previewPath} state={{ fileName: file.fileName }} className={linkStyle}>Preview PDF</Link>;

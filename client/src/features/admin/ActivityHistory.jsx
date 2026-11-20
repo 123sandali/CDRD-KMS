@@ -152,7 +152,7 @@ export default function ActivityHistory() {
               </p>
             )}
 
-            {result.events.map(event => (
+            {result.events.map(event =>(
               <article
                 key={event.id}
                 className="border-b border-cdrd-line py-4 last:border-0"

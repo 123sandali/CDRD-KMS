@@ -16,6 +16,7 @@ export async function getItems(kind) {
   });
 }
 
+// Deactivate old options to preserve references on existing records.
 export async function saveItem(kind, id, data, adminId) {
   const model = models[kind];
 

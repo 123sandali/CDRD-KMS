@@ -7,6 +7,7 @@ import * as controller from './attachment.controller.js';
 
 const router = Router();
 
+// Hold one size-limited upload in memory for validation before writing to disk.
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: env.MAX_FILE_MB * 1024 * 1024, files: 1 }
@@ -22,6 +23,7 @@ router.post(
 );
 
 router.get(
+  // Here :id is an attachment ID. The service checks access to the original file.
   '/:id/content',
   requireAuth,
   requirePasswordChange,
@@ -35,6 +37,7 @@ router.post(
   controller.addYouTubeLink
 );
 router.get(
+  // Preview returns one rendered PDF page for the scrollable reader.
   '/:id/preview',
   requireAuth,
   requirePasswordChange,

@@ -16,6 +16,7 @@ const fail = (message, status = 400) => {
   throw Object.assign(new Error(message), { status });
 };
 
+// Check file signatures because the filename and declared MIME type come from the client.
 function getFileType(file) {
   const ext = extname(file.originalname).toLowerCase();
   const b = file.buffer;
@@ -48,6 +49,7 @@ function getFileType(file) {
   return null;
 }
 
+// Check ownership and status before doing upload work.
 async function requireEditablePublication(publicationId, userId) {
   const publication = await prisma.publication.findFirst({
     where: { id: publicationId, ownerId: userId }
@@ -61,6 +63,7 @@ async function requireEditablePublication(publicationId, userId) {
 
 async function saveAttachment(publicationId, userId, fields, action) {
   return prisma.$transaction(async tx => {
+    // Lock the draft while adding the attachment so submission cannot race this write.
     const [locked] = await tx.$queryRaw`
       SELECT status FROM Publication
       WHERE id = ${publicationId} AND ownerId = ${userId}
@@ -97,6 +100,7 @@ export async function upload(publicationId, userId, file) {
       fileName: file.originalname, storageKey, mimeType, size: file.size, sha256
     }, 'ATTACHMENT_UPLOADED');
   } catch (error) {
+    // The database rollback cannot remove the file already written to disk.
     await removeStoredFile(storageKey).catch(console.error);
     throw error;
   }
@@ -104,6 +108,7 @@ export async function upload(publicationId, userId, file) {
 
 export async function addYouTubeLink(publicationId, userId, { url, title }) {
   await requireEditablePublication(publicationId, userId);
+  // Store only the video ID so the UI can build a link to YouTube.
   const youtubeVideoId = getYouTubeId(url);
   if (!youtubeVideoId) fail('Enter a valid HTTPS YouTube video link.');
 
@@ -115,6 +120,7 @@ export async function addYouTubeLink(publicationId, userId, { url, title }) {
   }, 'YOUTUBE_LINK_ADDED');
 }
 
+// Accept known YouTube URL formats and extract the video ID.
 function getYouTubeId(value) {
   const url = URL.parse(value);
   if (!url || url.protocol !== 'https:' || url.username || url.password || url.port) return null;
@@ -130,6 +136,7 @@ function getYouTubeId(value) {
   return /^[A-Za-z0-9_-]{11}$/.test(id ?? '') ? id : null;
 }
 
+// Apply owner, reviewer, or library access rules before reading a stored file.
 export async function getAttachment(id, user, { preview = false } = {}) {
   const file = await prisma.attachment.findUnique({
     where: { id },
@@ -157,6 +164,7 @@ export async function getAttachment(id, user, { preview = false } = {}) {
   const canReview = publication.status === 'PENDING_REVIEW' &&
     canAssessPublication(user, publication);
 
+  // Preview returns rendered pages. The original file has a separate access check.
   if (preview) {
     if (file.mimeType !== 'application/pdf' ||
         !(canReadPublished(user, publication) || canReview)) {

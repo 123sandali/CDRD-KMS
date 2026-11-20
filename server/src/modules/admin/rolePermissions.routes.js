@@ -6,6 +6,7 @@ import { requirePermission } from '../../middleware/permission.js';
 
 const router = Router();
 
+// Keep administrative and release permissions outside this editor.
 const editablePermissions = [
   'publication:read',
   'publication:download',
@@ -86,6 +87,7 @@ router.put('/:id', async (req, res) => {
       });
     }
 
+    // Replace only the permissions managed by this screen.
     await tx.rolePermission.deleteMany({
       where: {
         roleId,

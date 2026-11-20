@@ -56,6 +56,7 @@ export async function update(id, data, userId) {
   const { authors, ...fields } = data;
 
   return prisma.$transaction(async tx => {
+    // Recheck edit access in the write in case the draft was just submitted.
     const updated = await tx.publication.update({
       where: {
         id,
@@ -174,6 +175,7 @@ export async function getStatusCounts(userId) {
     counts.map(item => [item.status, item._count.id])
   );
 }
+// Move a draft or revision into review once it has a current document.
 export async function submit(id, userId) {
   return prisma.$transaction(async tx => {
     const publication = await tx.publication.findFirst({
@@ -186,9 +188,11 @@ export async function submit(id, userId) {
     if (!['DRAFT', 'CHANGES_REQUESTED'].includes(publication.status))
       fail('Publication cannot be submitted in its current status', 403);
 
+    // Images and YouTube links are optional and cannot replace the required document.
     if (!publication.attachments.length)
       fail('Upload at least one document before submitting');
 
+    // Only the first request can move this draft into review.
     const result = await tx.publication.updateMany({
     where: {
         id,
@@ -224,6 +228,7 @@ export async function submit(id, userId) {
   });
 }
 
+// The author timeline shows status changes. Assessment comments come from getFeedback.
 export async function getHistory(id, userId) {
   const publication = await prisma.publication.findFirst({
     where: { id, ownerId: userId }
@@ -291,6 +296,7 @@ export async function getApproved() {
   });
 }
 
+// Approval enters the release queue when manual release is required.
 export async function publish(id, userId) {
   return prisma.$transaction(async tx => {
     const result = await tx.publication.updateMany({
@@ -400,6 +406,7 @@ export async function getLibrary({
   };
 }
 
+// Use the library visibility filter for direct links as well as search results.
 export async function getLibraryDetails(id, user) {
   const publication = await prisma.publication.findFirst({
     where: {

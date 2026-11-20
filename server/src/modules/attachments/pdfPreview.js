@@ -8,6 +8,7 @@ const maxCacheBytes = 16 * 1024 * 1024;
 let cacheBytes = 0;
 let activePreviews = 0;
 
+// Evict the least recently used pages to keep the cache within its limits.
 function cachePage(key, image) {
   if (pageCache.has(key)) return;
 
@@ -30,6 +31,7 @@ export async function renderPdfPage(readPdf, page, storageKey) {
     return image;
   }
 
+  // Requests for the same page share a render already in progress.
   if (key && pendingPages.has(key)) return pendingPages.get(key);
 
   const pending = renderPage(readPdf, page);
@@ -43,7 +45,9 @@ export async function renderPdfPage(readPdf, page, storageKey) {
   }
 }
 
+// Use Poppler to turn a single PDF page into a PNG.
 async function renderPage(readPdf, page) {
+  // Cap concurrent renders because each one starts a separate process.
   if (activePreviews >= 2) {
     throw Object.assign(new Error('The preview service is busy. Try again shortly.'), { status: 503 });
   }

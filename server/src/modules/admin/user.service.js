@@ -49,6 +49,7 @@ export async function getUsers({ search, page, limit }) {
     totalPages: Math.ceil(total / limit)
   };
 }
+// Apply the designation role on save and preserve any existing Super Admin grant.
 export async function updateUser(id, data, adminId) {
   try {
     return await prisma.$transaction(async tx => {
@@ -108,6 +109,7 @@ export async function updateUser(id, data, adminId) {
     throw error;
   }
 }
+// Create the account with its designation role and require a password change at first login.
 export async function createUser(data, adminId) {
   const { password, ...fields } = data;
   const passwordHash = await bcrypt.hash(password, 12);
@@ -185,6 +187,7 @@ const fail = (message, status = 400) => {
   throw Object.assign(new Error(message), { status });
 };
 
+// The seed gives each designation a role with the same name.
 async function resolveDesignationRole(tx, { designationId, wingId }) {
   const designation = await tx.designation.findUnique({ where: { id: designationId } });
   if (!designation || designation.name === 'Super Admin') {
@@ -219,6 +222,7 @@ export async function getUser(id) {
 
   return user;
 }
+// Protect the current account and keep at least one active Super Admin.
 export async function setUserActive(id, isActive, adminId) {
   try {
     return await prisma.$transaction(async tx => {
@@ -262,6 +266,7 @@ export async function setUserActive(id, isActive, adminId) {
       if (user.isActive !== isActive) {
         await tx.user.update({
           where: { id },
+          // Invalidate old sessions so re-enabling the account requires a fresh login.
           data: { isActive, sessionVersion: { increment: 1 } }
         });
 
@@ -286,6 +291,7 @@ export async function setUserActive(id, isActive, adminId) {
     throw error;
   }
 }
+// Set a temporary password for another user and require them to replace it at sign-in.
 export async function resetPassword(id, password, adminId) {
   if (id === adminId) {
     fail('Use Change Password to change your own password.');

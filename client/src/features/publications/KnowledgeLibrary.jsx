@@ -12,6 +12,7 @@ const emptyFilters = {
 };
 
 export default function KnowledgeLibrary() {
+  // Keep typed filters separate from the query applied with Search.
   const [filters, setFilters] = useState(emptyFilters);
   const [query, setQuery] = useState({});
   const [page, setPage] = useState(1);

@@ -115,6 +115,7 @@ model Publication {
   updatedAt   DateTime          @updatedAt
   submittedAt DateTime?
   publishedAt DateTime?
+  // Current reviewer claim. Completed decisions live in Assessment.
   assignedAssessorId Int?
   assignedAt         DateTime?
   
@@ -148,6 +149,7 @@ model Attachment {
   id            Int         @id @default(autoincrement())
   publicationId Int
   fileName      String
+  // YouTube attachments have a video ID and no stored file.
   storageKey    String?     @unique
   mimeType      String
   size          Int
@@ -183,6 +185,7 @@ model StatusEvent {
   @@index([publicationId, createdAt])
 }
 
+// Optional override of the default staff visibility and download settings.
 model AccessRule {
   id            Int         @id @default(autoincrement())
   publicationId Int         @unique

@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/useAuth.js';
 
+// Redirects guide navigation. The API enforces access independently.
 export default function ProtectedRoute({ permission }) {
   const { user, loading } = useAuth();
   const location = useLocation();
@@ -16,3 +17,4 @@ export default function ProtectedRoute({ permission }) {
 
   return <Outlet />;
 }
+

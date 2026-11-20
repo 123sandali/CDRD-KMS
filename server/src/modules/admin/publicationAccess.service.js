@@ -1,5 +1,6 @@
 import { prisma } from '../../config/database.js';
 
+// Admins can set access rules before release or update them afterward.
 const manageableStatuses = ['APPROVED', 'PUBLISHED'];
 
 export async function getPublications({ search, page, limit }) {
@@ -30,6 +31,7 @@ export async function getPublications({ search, page, limit }) {
   return { publications, total, page, totalPages: Math.ceil(total / limit) };
 }
 
+// Keep one access rule per publication and record each change in the audit log.
 export async function saveAccessRule(publicationId, data, adminId) {
   return prisma.$transaction(async tx => {
     const publication = await tx.publication.findFirst({

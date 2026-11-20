@@ -5,6 +5,7 @@ import {
   LogOut, Menu, X, PanelLeftClose, PanelLeftOpen
 } from 'lucide-react';
 import { useAuth } from '../../context/useAuth.js';
+import sidebarLogo from '../../assets/sidebar-logo.png';
 
 const links = [
   ['Home', '/dashboard', null, House],
@@ -83,14 +84,12 @@ function SidebarLogout({ logout, collapsed = false }) {
 function Brand({ collapsed = false }) {
   return (
     <NavLink to="/dashboard" className={`flex min-w-0 items-center gap-3 rounded ${sidebarFocus} ${collapsed ? 'justify-center' : ''}`}>
-      <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-lg border-b-4 border-cdrd-orange bg-cdrd-navy text-lg font-extrabold text-white">
-        C
-      </span>
-      <span className={collapsed ? 'sr-only' : 'text-sm font-extrabold tracking-wide'}>CDRD Knowledge Hub</span>
+      <span className={collapsed ? 'sr-only' : 'text-sm font-extrabold tracking-wide'}>CDRD Knowledge Hub</span>   
     </NavLink>
   );
 }
 
+// Remember the sidebar preference on this browser.
 function readCollapsed() {
   try {
     return localStorage.getItem('cdrd-sidebar-collapsed') === 'true';
@@ -170,11 +169,15 @@ export default function AppLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileMenu key={location.pathname} user={user} logout={logout} />
-        <header className="border-b border-cdrd-line bg-white">
+        <header className="bg-[linear-gradient(150deg,rgba(255,153,71,0.9),rgba(255,102,1,0.85))]">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <p className="text-xs font-semibold tracking-wide text-cdrd-secondary-text">
-              CENTRE FOR DEFENCE RESEARCH AND DEVELOPMENT
-            </p>
+            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+              <img src={sidebarLogo} alt="CDRD emblem" width={64} height={64}
+                className="size-12 shrink-0 object-contain sm:size-16" />
+              <p className="text-xs font-semibold tracking-wide text-black sm:text-sm">
+                CENTRE FOR DEFENCE RESEARCH AND DEVELOPMENT
+              </p>
+            </div>
             <NavLink to="/profile" aria-label={`Profile for ${user.name}`}
               className="cdrd-button cdrd-button--secondary max-w-[42%] shrink-0 text-left text-sm">
               <span className="min-w-0">
