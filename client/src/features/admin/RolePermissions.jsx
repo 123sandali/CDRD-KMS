@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import AdminNavigation from './AdminNavigation';
-import { useToast } from '../../context/ToastContext';
 
 const labels = {
   'publication:read': 'Read published work',
@@ -14,12 +13,13 @@ const labels = {
 };
 
 function PermissionForm({ role, editablePermissions, onSaved }) {
-  const toast = useToast();
   const [selected, setSelected] = useState(
     role.permissions.filter(key => editablePermissions.includes(key))
   );
   const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState(null);
 
+  // Display permissions that this form cannot edit.
   const fixed = role.permissions.filter(key => !editablePermissions.includes(key));
   const changed = editablePermissions.some(
     key => selected.includes(key) !== role.permissions.includes(key)
@@ -28,15 +28,21 @@ function PermissionForm({ role, editablePermissions, onSaved }) {
   async function save(event) {
     event.preventDefault();
     setSaving(true);
+    setFeedback(null);
+
     try {
       const { data } = await api.put(`/admin/role-permissions/${role.id}`, {
         permissions: selected
       });
+
       setSelected(data.permissions);
       onSaved(role.id, [...fixed, ...data.permissions]);
-      toast.success('Permissions saved.');
+      setFeedback({ message: 'Permissions saved.' });
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Unable to save permissions.');
+      setFeedback({
+        error: true,
+        message: error.response?.data?.message || 'Unable to save permissions.'
+      });
     } finally {
       setSaving(false);
     }
@@ -45,7 +51,10 @@ function PermissionForm({ role, editablePermissions, onSaved }) {
   return (
     <form onSubmit={save} className="mt-5 cdrd-card">
       <fieldset disabled={saving || role.locked} className="space-y-3">
-        <legend className="mb-3 font-semibold text-cdrd-navy">Publication permissions</legend>
+        <legend className="mb-3 font-semibold text-cdrd-navy">
+          Publication permissions
+        </legend>
+
         {editablePermissions.map(key => (
           <label key={key} className="flex items-center gap-3">
             <input
@@ -55,7 +64,8 @@ function PermissionForm({ role, editablePermissions, onSaved }) {
                 const checked = event.target.checked;
                 setSelected(current => checked
                   ? [...current, key]
-                  : current.filter(p => p !== key));
+                  : current.filter(permission => permission !== key));
+                setFeedback(null);
               }}
             />
             {labels[key] || key}
@@ -70,36 +80,51 @@ function PermissionForm({ role, editablePermissions, onSaved }) {
       )}
 
       {role.locked ? (
-        <p className="mt-4 text-sm text-cdrd-secondary-text">Super Admin permissions are locked.</p>
+        <p className="mt-4 text-sm text-cdrd-secondary-text">
+          Super Admin permissions are locked.
+        </p>
       ) : (
-        <button type="submit" disabled={saving || !changed} className="mt-5 cdrd-button">
+        <button
+          type="submit"
+          disabled={saving || !changed}
+          className="mt-5 cdrd-button"
+        >
           {saving ? 'Saving…' : 'Save permissions'}
         </button>
+      )}
+
+      {feedback && (
+        <p
+          role={feedback.error ? 'alert' : 'status'}
+          className={feedback.error ? 'mt-3 text-red-600' : 'mt-3 text-green-700'}
+        >
+          {feedback.message}
+        </p>
       )}
     </form>
   );
 }
 
 export default function RolePermissions() {
-  const toast = useToast();
   const [data, setData] = useState(null);
   const [roleId, setRoleId] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
     const controller = new AbortController();
+
     api.get('/admin/role-permissions', { signal: controller.signal })
-      .then(({ data }) => { if (!controller.signal.aborted) setData(data); })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setData(data);
+      })
       .catch(err => {
         if (controller.signal.aborted) return;
-        const msg = err.response?.status === 403
+        setError(err.response?.status === 403
           ? 'Super Admin access is required.'
-          : 'Unable to load roles. Refresh the page to try again.';
-        setError(msg);
-        toast.error(msg);
+          : 'Unable to load roles. Refresh the page to try again.');
       });
+
     return () => controller.abort();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const role = data?.roles.find(item => String(item.id) === roleId);
@@ -121,15 +146,22 @@ export default function RolePermissions() {
         Changes apply to all accounts assigned to the selected role.
       </p>
 
+      {error && <p role="alert" className="mt-4 text-red-600">{error}</p>}
       {!data && !error && <p role="status" className="mt-4">Loading roles…</p>}
 
       {data && (
         <div className="mt-6 max-w-2xl">
           <label className="grid gap-2 font-medium">
             Role
-            <select value={roleId} onChange={e => setRoleId(e.target.value)} className="cdrd-control">
+            <select
+              value={roleId}
+              onChange={event => setRoleId(event.target.value)}
+              className="cdrd-control"
+            >
               <option value="">Select a role</option>
-              {data.roles.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+              {data.roles.map(item => (
+                <option key={item.id} value={item.id}>{item.name}</option>
+              ))}
             </select>
           </label>
 
