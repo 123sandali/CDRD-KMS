@@ -10,9 +10,9 @@ const schema = z.object({
   title: z.string().trim().min(3, 'Minimum 3 characters'),
   abstract: z.string().trim().min(10, 'Minimum 10 characters'),
   year: z.coerce.number().int().min(1900).max(2100),
-  wingId: z.coerce.number().int().positive(),
-  categoryId: z.coerce.number().int().positive(),
-  typeId: z.coerce.number().int().positive(),
+  wingId: z.coerce.number().int().positive('Select a wing'),
+  categoryId: z.coerce.number().int().positive('Select a category'),
+  typeId: z.coerce.number().int().positive('Select a publication type'),
   authors: z.string().trim().min(1, 'Enter at least one author')
 });
 
