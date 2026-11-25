@@ -113,6 +113,27 @@ For a failure, record steps, expected/actual behaviour, severity and issue refer
 
 ## Open decisions
 
+## Assessment and release API run
+
+19 checks passed. See assessment-results.json.
+Run from server with node qa/assessment-checks.mjs.
+
+Covered role and wing restrictions, self-assessment prevention, simultaneous claims,
+required comments, change requests, revision/resubmission, manual and automatic release,
+duplicate release protection, rejection records and final-decision protection.
+
+These tests used document metadata fixtures. They do not verify file contents or rendering.
+Assessment/release browser workflows and performance are pending.
+The suite restored the QA release setting after execution.
+
+## Author browser progress
+
+Draft creation and video-link saving passed. Submission stayed disabled without a document.
+Empty dropdowns displayed technical errors. Updated the messages to plain language.
+Browser retest of those messages is pending.
+File uploads were blocked by Chrome extension file access; native browser control then stopped.
+Image/PDF browser uploads, submission and rendering remain pending.
+
 - CDRD approval of cross-wing assessment scope and release roles.
 - Expected concurrent users, dataset size and maximum practical document size.
 - Agreed p95 response targets, error rate and supported browsers.

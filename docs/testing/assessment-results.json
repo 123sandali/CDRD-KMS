@@ -1,0 +1,83 @@
+{
+  "date": "2026-11-25T05:40:15.072Z",
+  "scope": "HTTP workflow checks in isolated QA database; metadata-only document fixtures",
+  "results": [
+    {
+      "check": "Intern cannot assess",
+      "status": "Pass"
+    },
+    {
+      "check": "Research Officer cannot assess",
+      "status": "Pass"
+    },
+    {
+      "check": "Own-wing queue includes submission",
+      "status": "Pass"
+    },
+    {
+      "check": "Other-wing officer cannot open or claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Senior assessor can open across wings",
+      "status": "Pass"
+    },
+    {
+      "check": "Self-assessment denied",
+      "status": "Pass"
+    },
+    {
+      "check": "Unclaimed decision denied",
+      "status": "Pass"
+    },
+    {
+      "check": "Concurrent claim has one winner",
+      "status": "Pass"
+    },
+    {
+      "check": "Other assessor cannot decide",
+      "status": "Pass"
+    },
+    {
+      "check": "REQUEST_CHANGES requires comments",
+      "status": "Pass"
+    },
+    {
+      "check": "REJECT requires comments",
+      "status": "Pass"
+    },
+    {
+      "check": "Request changes clears claim and records feedback",
+      "status": "Pass"
+    },
+    {
+      "check": "Revise and resubmit",
+      "status": "Pass"
+    },
+    {
+      "check": "Manual approval stays out of library",
+      "status": "Pass"
+    },
+    {
+      "check": "Staff cannot release",
+      "status": "Pass"
+    },
+    {
+      "check": "Release publishes once",
+      "status": "Pass"
+    },
+    {
+      "check": "Automatic release publishes on approval",
+      "status": "Pass"
+    },
+    {
+      "check": "Reject records decision and history",
+      "status": "Pass"
+    },
+    {
+      "check": "Final decision cannot be overwritten",
+      "status": "Pass"
+    }
+  ],
+  "commit": "652093996e28cb51f7ed91f6eb863a3b0fa72ee3"
+}
