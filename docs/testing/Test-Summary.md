@@ -1,0 +1,94 @@
+# QA baseline
+
+Prepared on 25 November 2026.
+
+## Current status
+
+- 66 test cases prepared across 9 workbook tabs.
+- All cases are Not run. This document is not a test pass report.
+- Baseline commit: 502c6f133bec3a779d52be823ed7ac63bade49d2.
+- Record the actual tested commit and any local changes before each run.
+- No test accounts or test database were created during this preparation.
+
+## Sources
+
+- SRS.docx, dated 3 November 2026, provided by the project owner.
+- Current client routes, API services, assessment policy and account seed.
+- Agreed additions: image/YouTube attachments, restricted PDF reader, Show/Hide, designation roles and readable activity history.
+- FR references follow the SRS. Change, Usability, Security, Performance and Operations identify later additions or QA coverage.
+
+## Prepare the environment
+
+1. Use a separate QA checkout, database, shadow database and upload folder.
+2. Follow the root README to install dependencies and configure that checkout.
+3. Point every database URL at the QA databases before running migrations or seed commands.
+4. Use separate ports, such as client 5174 and API 5001. Set CLIENT_URL and VITE_API_URL to match.
+5. Configure Poppler and confirm PDF preview works.
+6. Run migrations, generate Prisma Client, and run the initial seed.
+7. Set a local TEST_USER_PASSWORD and run node prisma/seed-test-users.js.
+8. Record browser, OS, Node version, commit and test date in the test record.
+
+Keep credentials in the local environment file. Do not put them in the workbook.
+
+## Accounts and data
+
+The test seed creates dg_test, dd_test, cc_test, so_test, head_test, officer_test, research_test and intern_test in IT & GIS.
+The initial Super Admin uses SEED_ADMIN_USERNAME.
+
+Also prepare through the admin UI:
+
+- A second author and assessor in Aeronautical.
+- A second Super Admin using an isolated fixture if needed. The normal account form preserves existing grants but cannot create a Super Admin.
+- An inactive account, a first-login account and a user without an assigned wing.
+- Publications in all six statuses, across both wings.
+- Shown and hidden papers, all-staff and wing-only papers, downloads on and off.
+- At least 21 records for paging tests.
+- Small PDF, multi-page PDF, DOC, DOCX, JPG, PNG and WebP files.
+- Invalid, oversized, renamed and corrupt files made only from sample data.
+- Valid and invalid YouTube links.
+
+## Expected role baseline
+
+| Role | Read and submit | Assess | Scope | Administration |
+|---|---|---|---|---|
+| Super Admin | Yes | Yes | All wings | Yes |
+| DG, DD, Chief Controller, SO I | Yes | Yes | All wings | No |
+| Wing Head, Wing Officer | Yes | Yes | Own wing | No |
+| Research Officer, Intern | Yes | No | No assessment | No |
+
+Compare the configured permissions with this baseline before testing. Editable role permissions can change access.
+Self-assessment is denied for every role.
+Release requires publication:publish. Confirm the intended release roles with CDRD.
+The SRS leaves cross-wing authority open. The table records the current implementation for acceptance review.
+
+## Run and record
+
+Start with Authentication, then Author, Assessment, Library and Administration.
+Follow with UI, Security, Performance and Recovery.
+For cases covering multiple roles or browsers, record each variation in Actual result or linked evidence.
+
+Use Pass, Fail, Blocked or Not run. Fill Actual result, tested commit, date and tester.
+Save small, sanitised screenshots in evidence using the test ID.
+For a failure, record steps, expected/actual behaviour, severity and issue reference.
+
+## Open decisions
+
+- CDRD approval of cross-wing assessment scope and release roles.
+- Expected concurrent users, dataset size and maximum practical document size.
+- Agreed p95 response targets, error rate and supported browsers.
+- Representatives for each role to perform acceptance testing.
+
+## Completion rules
+
+- All agreed requirements and role variations tested.
+- No unresolved critical or high-severity defects.
+- Core workflow passes after the final fixes.
+- Performance meets the agreed workload and targets.
+- Backup restore verified in isolation.
+- CDRD role representatives approve their tasks.
+
+## Execution totals
+
+| Total | Pass | Fail | Blocked | Not run |
+|---|---|---|---|---|
+| 66 | 0 | 0 | 0 | 66 |
