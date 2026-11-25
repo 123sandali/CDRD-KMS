@@ -54,6 +54,24 @@ Keep credentials in the local environment file. Do not put them in the workbook.
 
 ## Accounts and data
 
+## Author API run
+
+28 HTTP checks passed against the isolated QA database.
+See author-results.json. Run from server with node qa/author-checks.mjs.
+
+Covered draft creation/editing, required fields, invalid references, ownership,
+PNG round-trip, DOCX package acceptance, YouTube formats, rejected uploads,
+document requirement, duplicate submission and pending-review edit protection.
+
+The initial run had two incorrect expected status codes. Corrected them to
+409 for an unknown wing reference and 413 for an oversized upload. The rerun passed.
+No application code change was needed.
+
+Pending: author browser flow, PDF/DOC/JPG/WebP acceptance, document rendering,
+inactive reference handling, upload/submission race and revision/resubmission.
+DOCX acceptance used a generated package; opening it in Word was not tested.
+The QA fixtures remain available for later assessment checks.
+
 The test seed creates dg_test, dd_test, cc_test, so_test, head_test, officer_test, research_test and intern_test in IT & GIS.
 The initial Super Admin uses SEED_ADMIN_USERNAME.
 

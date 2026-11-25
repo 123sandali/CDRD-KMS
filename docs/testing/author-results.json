@@ -1,0 +1,119 @@
+{
+  "date": "2026-11-25T05:28:46.688Z",
+  "scope": "HTTP and isolated MySQL; browser and document rendering pending",
+  "results": [
+    {
+      "check": "Create draft",
+      "status": "Pass"
+    },
+    {
+      "check": "Blank title",
+      "status": "Pass"
+    },
+    {
+      "check": "Invalid year",
+      "status": "Pass"
+    },
+    {
+      "check": "Missing authors",
+      "status": "Pass"
+    },
+    {
+      "check": "Unexpected field",
+      "status": "Pass"
+    },
+    {
+      "check": "Invalid wing",
+      "status": "Pass"
+    },
+    {
+      "check": "Edit and reload draft",
+      "status": "Pass"
+    },
+    {
+      "check": "Other author cannot read",
+      "status": "Pass"
+    },
+    {
+      "check": "Other author cannot edit",
+      "status": "Pass"
+    },
+    {
+      "check": "Other author cannot submit",
+      "status": "Pass"
+    },
+    {
+      "check": "Other author cannot list attachments",
+      "status": "Pass"
+    },
+    {
+      "check": "Reject submission without document",
+      "status": "Pass"
+    },
+    {
+      "check": "Upload and read PNG",
+      "status": "Pass"
+    },
+    {
+      "check": "YouTube https://youtu.be/dQw4w9WgXcQ",
+      "status": "Pass"
+    },
+    {
+      "check": "YouTube https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "status": "Pass"
+    },
+    {
+      "check": "YouTube https://www.youtube.com/shorts/dQw4w9WgXcQ",
+      "status": "Pass"
+    },
+    {
+      "check": "Reject video http://youtube.com/watch?v=dQw4w9WgXcQ",
+      "status": "Pass"
+    },
+    {
+      "check": "Reject video https://youtube.com.evil.test/watch?v=dQw4w9WgXcQ",
+      "status": "Pass"
+    },
+    {
+      "check": "Reject video invalid",
+      "status": "Pass"
+    },
+    {
+      "check": "Images and videos do not replace document",
+      "status": "Pass"
+    },
+    {
+      "check": "Reject fake.pdf",
+      "status": "Pass"
+    },
+    {
+      "check": "Reject script.exe",
+      "status": "Pass"
+    },
+    {
+      "check": "Reject empty.pdf",
+      "status": "Pass"
+    },
+    {
+      "check": "Reject oversized.pdf",
+      "status": "Pass"
+    },
+    {
+      "check": "Other author cannot upload",
+      "status": "Pass"
+    },
+    {
+      "check": "DOCX package accepted",
+      "status": "Pass"
+    },
+    {
+      "check": "Submit exactly once",
+      "status": "Pass"
+    },
+    {
+      "check": "Pending submission cannot be edited",
+      "status": "Pass"
+    }
+  ],
+  "commit": "61e4a089a83c04fd3e0da1d71043052b508434dd"
+}
