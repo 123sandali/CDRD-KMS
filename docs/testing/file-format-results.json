@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-25T08:53:32.576Z",
+  "commit": "803da36b10dd3f8fa9641190ab5c0dd70af52412",
+  "scope": "Isolated QA uploads, byte/hash round-trip and two-page PDF rendering.",
+  "pending": [
+    "Legacy DOC sample",
+    "Opening DOCX in Microsoft Word",
+    "Browser upload and scrolling"
+  ],
+  "limitation": "The corrupt PDF passes signature-based upload validation; preview rejects it safely.",
+  "results": [
+    {
+      "check": "Upload and retrieve qa-browser.pdf",
+      "status": "Pass"
+    },
+    {
+      "check": "Upload and retrieve qa-browser.jpg",
+      "status": "Pass"
+    },
+    {
+      "check": "Upload and retrieve qa-browser.webp",
+      "status": "Pass"
+    },
+    {
+      "check": "Upload and retrieve qa-browser.png",
+      "status": "Pass"
+    },
+    {
+      "check": "Upload and retrieve qa-browser.docx",
+      "status": "Pass"
+    },
+    {
+      "check": "DOCX content is served as a download",
+      "status": "Pass"
+    },
+    {
+      "check": "JPG and WebP are served inline",
+      "status": "Pass"
+    },
+    {
+      "check": "Two-page PDF preview page 1",
+      "status": "Pass"
+    },
+    {
+      "check": "Two-page PDF preview page 2",
+      "status": "Pass"
+    },
+    {
+      "check": "Preview pages contain different content",
+      "status": "Pass"
+    },
+    {
+      "check": "PDF page three returns end-of-document message",
+      "status": "Pass"
+    },
+    {
+      "check": "Missing file returns clear error and recovers",
+      "status": "Pass"
+    },
+    {
+      "check": "Superseded file is unavailable",
+      "status": "Pass"
+    },
+    {
+      "check": "Corrupt PDF preview fails safely",
+      "status": "Pass"
+    }
+  ]
+}

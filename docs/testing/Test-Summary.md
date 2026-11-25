@@ -4,6 +4,10 @@ Prepared on 25 November 2026.
 
 ## Current status
 
+Dependency/build review: lint and build pass. Package advisories need follow-up;
+see dependency-build-summary.md. Browser approval confirmation was skipped at the
+owner's request; its remaining workflow checks are still pending.
+
 - 66 test cases prepared across 9 workbook tabs.
 - Workbook status: 1 Pass and 65 Not run. API and partial browser results are recorded below.
 - Baseline commit: 502c6f133bec3a779d52be823ed7ac63bade49d2.
