@@ -141,6 +141,24 @@ Image/PDF browser uploads, submission and rendering remain pending.
 
 ## Completion rules
 
+## Library and access API run
+
+25 checks passed. See library-results.json.
+Run from server with node qa/library-checks.mjs.
+
+Covered published-only results, title/abstract search, all six filters,
+combined filters, empty results, pagination, detail metadata and invalid queries.
+Verified real PDF bytes, inline/download headers, download blocking, PNG preview rendering
+and end-of-document response.
+
+Wing-only and hidden papers were denied through direct detail, file and preview URLs.
+Hidden papers remained manageable by admin and returned after Show was saved.
+Cached previews still checked access.
+
+Pending: browser search/filter interaction, multi-page scrolling, damaged/missing files,
+revoking role read/download permissions and larger datasets.
+The PDF fixture is synthetic. No real research document was used.
+
 - All agreed requirements and role variations tested.
 - No unresolved critical or high-severity defects.
 - Core workflow passes after the final fixes.
