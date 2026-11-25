@@ -183,6 +183,18 @@ The PDF fixture is synthetic. No real research document was used.
 
 ## Execution totals
 
+## Frontend usability progress
+
+18 Chrome layout observations passed across six core pages at widths 320, 768 and 1440.
+Eight focused interaction checks passed.
+Fixed and retested publication error associations, blank activity user searches,
+and reset-password form focus.
+The earlier plain-language dropdown validation fix was also retested.
+See ui-summary.md and ui-layout-results.json.
+
+Full accessibility, remaining screens, other browsers, mobile devices and browser
+file uploads are still pending. Broader workbook UI cases remain Not run.
+
 ## Backup and recovery progress
 
 11 recovery checks passed. A real QA database dump was imported into a separate schema.

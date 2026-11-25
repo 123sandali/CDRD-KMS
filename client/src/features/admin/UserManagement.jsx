@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import api from '../../api/axios';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
@@ -19,6 +19,14 @@ export default function UserManagement() {
   const [resetting, setResetting] = useState(false);
   const [resetError, setResetError] = useState('');
   const [resetMessage, setResetMessage] = useState('');
+  const passwordInput = useRef(null);
+
+  useEffect(() => {
+    if (resetUser) {
+      passwordInput.current?.focus({ preventScroll: true });
+      passwordInput.current?.scrollIntoView({ block: 'center' });
+    }
+  }, [resetUser]);
 
   useEffect(() => {
     let active = true;
@@ -162,6 +170,7 @@ export default function UserManagement() {
           Temporary password
         </label>
         <input
+          ref={passwordInput}
           id="temporary-password"
           type="password"
           value={temporaryPassword}

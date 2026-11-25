@@ -112,8 +112,9 @@ export default function PublicationForm() {
         ].map(([name, label]) => (
           <div key={name}>
             <label htmlFor={name} className="mb-2 block font-medium">{label}</label>
-            <input id={name} {...register(name)} className={inputClass} />
-            <p className="text-sm text-red-600">{errors[name]?.message}</p>
+            <input id={name} {...register(name)} className={inputClass}
+              aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `${name}-error` : undefined} />
+            <p id={`${name}-error`} className="text-sm text-red-600">{errors[name]?.message}</p>
           </div>
         ))}
 
@@ -124,18 +125,20 @@ export default function PublicationForm() {
         ].map(([name, label, items]) => (
           <div key={name}>
             <label htmlFor={name} className="mb-2 block font-medium">{label}</label>
-            <select id={name} {...register(name)} className={inputClass}>
+            <select id={name} {...register(name)} className={inputClass}
+              aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `${name}-error` : undefined}>
               <option value="">Select {label}</option>
               {items?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
-            <p className="text-sm text-red-600">{errors[name]?.message}</p>
+            <p id={`${name}-error`} className="text-sm text-red-600">{errors[name]?.message}</p>
           </div>
         ))}
 
         <div>
           <label htmlFor="abstract" className="mb-2 block font-medium">Abstract / Summary</label>
-          <textarea id="abstract" {...register('abstract')} rows={5} className={inputClass} />
-          <p className="text-sm text-red-600">{errors.abstract?.message}</p>
+          <textarea id="abstract" {...register('abstract')} rows={5} className={inputClass}
+            aria-invalid={!!errors.abstract} aria-describedby={errors.abstract ? 'abstract-error' : undefined} />
+          <p id="abstract-error" className="text-sm text-red-600">{errors.abstract?.message}</p>
         </div>
 
         {error && <p role="alert" className="text-red-600">{error}</p>}

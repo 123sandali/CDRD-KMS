@@ -68,7 +68,7 @@ export default function ActivityHistory() {
     load({
       page: 1,
       ...(filters.action.trim() && { action: filters.action.trim() }),
-      ...(filters.user && { user: filters.user.trim() })
+      ...(filters.user.trim() && { user: filters.user.trim() })
     });
   }
 
