@@ -103,6 +103,21 @@ The SRS leaves cross-wing authority open. The table records the current implemen
 
 ## Run and record
 
+## Administration API run
+
+28 checks passed. See admin-results.json.
+Run from server with node qa/admin-checks.mjs.
+
+Covered anonymous/staff admin restrictions, mapped designations, account creation,
+duplicate usernames, role injection, designation edits, preserved Super Admin access,
+self-disable prevention, account status/session behaviour, wings/categories,
+locked permissions, live permission changes and activity filters with account names.
+
+The suite restored editable Intern permissions after execution.
+Pending: all designation variations, last-active-admin race, admin write attempts by
+every staff role, duplicate organisation names, portal-setting changes through HTTP,
+publication title resolution in audit results and admin browser usability.
+
 Start with Authentication, then Author, Assessment, Library and Administration.
 Follow with UI, Security, Performance and Recovery.
 For cases covering multiple roles or browsers, record each variation in Actual result or linked evidence.
