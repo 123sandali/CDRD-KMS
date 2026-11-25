@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import api from '../../api/axios';
-import { useToast } from '../../context/ToastContext';
 
 export default function PublicationReader({ assessment = false }) {
   const { id, fileId } = useParams();
   const { state } = useLocation();
+
   const back = assessment ? `/assessments/${id}` : `/library/${id}`;
   return <PdfReader key={fileId} back={back} fileId={fileId} fileName={state?.fileName} />;
 }
 
 function PdfReader({ back, fileId, fileName }) {
-  const toast = useToast();
   const [pages, setPages] = useState([]);
   const [error, setError] = useState('');
   const [finished, setFinished] = useState(false);
@@ -38,6 +37,7 @@ function PdfReader({ back, fileId, fileName }) {
 
     async function loadPage() {
       if (loading || controller.signal.aborted) return;
+
       loading = true;
       observer.unobserve(target);
 
@@ -67,25 +67,25 @@ function PdfReader({ back, fileId, fileName }) {
             const body = JSON.parse(await err.response.data.text());
             if (typeof body.message === 'string') message = body.message;
           } catch {
-            // ignore
+            // Some responses have no JSON error message.
           }
         }
         if (controller.signal.aborted) return;
 
+        // This specific API response marks the end once at least one page loaded.
         if (err.response?.status === 404 && message === 'This PDF has no such page.' && nextPage.current > 1) {
           setFinished(true);
         } else {
-          const msg = err.response?.status === 401
+          setError(err.response?.status === 401
             ? 'Your session expired. Sign in again to preview this file.'
-            : message;
-          setError(msg);
-          toast.error(msg);
+            : message);
         }
       } finally {
         loading = false;
       }
     }
 
+    // Fetch the next page as the reader approaches the bottom.
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) void loadPage();
     }, { rootMargin: '1200px 0px' });
@@ -98,7 +98,6 @@ function PdfReader({ back, fileId, fileName }) {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fileId, retry]);
 
   return (
@@ -109,13 +108,9 @@ function PdfReader({ back, fileId, fileName }) {
             <Link to={back} className="cdrd-button cdrd-button--secondary text-sm">
               ← Back to publication
             </Link>
-            <h1 className="mt-2 break-words text-lg font-bold text-cdrd-navy">
-              {fileName || 'PDF preview'}
-            </h1>
+            <h1 className="mt-2 break-words text-lg font-bold text-cdrd-navy">{fileName || 'PDF preview'}</h1>
           </div>
-          {finished && (
-            <p className="cdrd-status">{pages.length} {pages.length === 1 ? 'page' : 'pages'}</p>
-          )}
+          {finished && <p className="cdrd-status">{pages.length} {pages.length === 1 ? 'page' : 'pages'}</p>}
         </div>
       </header>
 
@@ -129,14 +124,15 @@ function PdfReader({ back, fileId, fileName }) {
           </figure>
         ))}
         <div ref={sentinel} className="py-3 text-center">
-          {!finished && !error && (
-            <p role="status">{pages.length ? 'Loading more pages…' : 'Loading preview…'}</p>
-          )}
+          {!finished && !error && <p role="status">{pages.length ? 'Loading more pages…' : 'Loading preview…'}</p>}
           {error && (
-            <button type="button" className="cdrd-button cdrd-button--secondary mt-2 text-sm"
-              onClick={() => { setError(''); setRetry(value => value + 1); }}>
-              Try again
-            </button>
+            <>
+              <p role="alert" className="text-red-600">{error}</p>
+              <button type="button" className="cdrd-button cdrd-button--secondary mt-2 text-sm"
+                onClick={() => { setError(''); setRetry(value => value + 1); }}>
+                Try again
+              </button>
+            </>
           )}
         </div>
       </section>
