@@ -9,6 +9,7 @@ function AccessForm({ publication }) {
   const [allowDownload, setAllowDownload] = useState(
     publication.accessRule?.allowDownload ?? true
   );
+  const [isShown, setIsShown] = useState(publication.accessRule?.isShown ?? true);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
@@ -20,9 +21,10 @@ function AccessForm({ publication }) {
     try {
       const { data } = await api.put(
         `/admin/publication-access/${publication.id}`,
-        { visibility, allowDownload }
+        { visibility, allowDownload, isShown }
       );
 
+      setIsShown(data.isShown);
       setVisibility(data.visibility);
       setAllowDownload(data.allowDownload);
       setFeedback({ message: 'Access settings saved.' });
@@ -74,8 +76,19 @@ function AccessForm({ publication }) {
             Allow downloads
           </label>
 
+          <div className="grid gap-2 text-sm font-medium">
+            <span>Appearance</span>
+            <button type="button" role="switch" aria-checked={isShown}
+              aria-label={`Show ${publication.title}`}
+              onClick={() => { setIsShown(current => !current); setFeedback(null); }}
+              className={`flex h-7 w-20 items-center justify-between rounded-full px-1.5 text-[11px] font-bold text-white focus-visible:outline-2 focus-visible:outline-cdrd-blue ${isShown ? 'bg-cdrd-orange' : 'bg-slate-600'}`}>
+              <span className={`size-4 rounded-full bg-white ${isShown ? 'order-2' : ''}`} />
+              {isShown ? 'SHOW' : 'HIDE'}
+            </button>
+          </div>
+
           <button type="submit" className="cdrd-button">
-            {saving ? 'Saving…' : 'Save access'}
+            {saving ? 'Saving…' : 'Save settings'}
           </button>
         </fieldset>
       </form>
@@ -132,9 +145,9 @@ export default function PublicationAccess() {
   return (
     <div>
       <AdminNavigation />
-      <h1 className="cdrd-page-title">Publication Access</h1>
+      <h1 className="cdrd-page-title">Publication Settings</h1>
       <p className="mt-2 text-cdrd-secondary-text">
-        Set the audience and download permission for approved and published work.
+        Manage appearance, audience, and downloads for approved and published work. Changes apply when saved.
       </p>
 
       <form onSubmit={searchPublications} className="mt-6 flex flex-wrap items-end gap-3">

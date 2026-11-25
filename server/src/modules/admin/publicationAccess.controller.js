@@ -20,7 +20,8 @@ export async function saveAccessRule(req, res) {
 
   const data = z.object({
     visibility: z.enum(['ALL_STAFF', 'WING_ONLY']),
-    allowDownload: z.boolean()
+    allowDownload: z.boolean(),
+    isShown: z.boolean().default(true)
   }).strict().parse(req.body);
 
   res.json(await service.saveAccessRule(publicationId, data, req.user.id));

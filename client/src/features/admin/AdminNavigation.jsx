@@ -7,7 +7,7 @@ export default function AdminNavigation() {
     ['Users', '/admin', 'admin:users'],
     ['Roles & Permissions', '/admin/roles', 'admin:roles'],
     ['Wings & Categories', '/admin/organization', 'admin:organization'],
-    ['Publication Access', '/admin/publication-access', 'admin:access'],
+    ['Publication Settings', '/admin/publication-access', 'admin:access'],
     ['Activity History', '/admin/activity', 'audit:view'],
     ['Portal Settings', '/admin/settings', 'admin:settings'],
   ];
