@@ -24,7 +24,8 @@ See auth-results.json for individual results.
 - The sixth login attempt is rate-limited.
 - Invalid password changes are rejected.
 
-Browser redirects, displayed navigation, manual logout behaviour and form usability still need browser testing.
+14 Chrome desktop browser checks passed for Intern and Super Admin. See browser-auth-results.md.
+Other roles, mobile layouts, keyboard focus and browser password submission still need testing.
 The workbook cases remain Not run until their full UI and API steps are complete.
 The API runner uses the migration connection for isolated QA access. Least-privilege app-account testing is pending.
 
