@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import api from '../../api/axios';
-import { useLocation } from 'react-router-dom';
+import { useToast } from '../../context/ToastContext';
 
 const statuses = [
   ['DRAFT', 'Drafts'],
@@ -11,6 +11,8 @@ const statuses = [
 ];
 
 export default function MyPublications() {
+  const toast = useToast();
+  const location = useLocation();
   const [publications, setPublications] = useState([]);
   const [filter, setFilter] = useState('');
   const [page, setPage] = useState(1);
@@ -19,25 +21,28 @@ export default function MyPublications() {
   const [countsError, setCountsError] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  const location = useLocation();
+
+  useEffect(() => {
+    if (location.state?.message) toast.success(location.state.message);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.state]);
 
   useEffect(() => {
     let active = true;
-
     api.get('/publications/counts')
-      .then(({ data }) => {
-        if (active) setCounts(data);
-      })
+      .then(({ data }) => { if (active) setCounts(data); })
       .catch(err => {
-        if (active) setCountsError(err.response?.data?.message || 'Unable to load publication counts.');
+        if (!active) return;
+        const msg = err.response?.data?.message || 'Unable to load publication counts.';
+        setCountsError(msg);
+        toast.error(msg);
       });
-
     return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     let active = true;
-
     api.get('/publications/mine', {
       params: { page, limit: 10, ...(filter && { status: filter }) }
     })
@@ -47,18 +52,19 @@ export default function MyPublications() {
         setTotalPages(data.totalPages);
       })
       .catch(err => {
-        if (active) {
-          const status = err.response?.status;
-          setError(status === 401 ? 'Your session has expired. Sign in again to view your publications.' :
-            err.response?.data?.message || (status ? `Unable to load publications (HTTP ${status}).` :
-              'Unable to reach the publication API. Check that the backend is running.'));
-        }
+        if (!active) return;
+        const status = err.response?.status;
+        const msg = status === 401
+          ? 'Your session has expired. Sign in again to view your publications.'
+          : err.response?.data?.message || (status
+            ? `Unable to load publications (HTTP ${status}).`
+            : 'Unable to reach the publication API. Check that the backend is running.');
+        setError(msg);
+        toast.error(msg);
       })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, filter]);
 
   const changeFilter = status => {
@@ -77,29 +83,18 @@ export default function MyPublications() {
             Manage your drafts and track submitted publications.
           </p>
         </div>
-
-        <Link
-          to="/publications/new"
-          className="rounded-lg bg-cdrd-orange px-5 py-3 font-semibold text-white"
-        >
+        <Link to="/publications/new" className="rounded-lg bg-cdrd-orange px-5 py-3 font-semibold text-white">
           + New Publication
         </Link>
       </div>
-      {location.state?.message && (
-        <div role="status" className="mb-6 rounded-lg bg-green-50 p-4 text-green-700">
-          ✓ {location.state.message}
-        </div>
-      )}
-      {/* Status cards */}
+
       {countsError && <p role="alert" className="mb-4 text-red-600">{countsError}</p>}
+
       <div className="mb-8 grid gap-4 md:grid-cols-4">
         {statuses.map(([status, label]) => (
-          <button
-            key={status}
+          <button key={status}
             onClick={() => changeFilter(filter === status ? '' : status)}
-            className={`rounded-xl border bg-white p-5 text-left shadow-sm ${filter === status ? 'border-cdrd-orange' : 'border-slate-200'
-              }`}
-          >
+            className={`rounded-xl border bg-white p-5 text-left shadow-sm ${filter === status ? 'border-cdrd-orange' : 'border-slate-200'}`}>
             <p className="text-sm text-cdrd-muted">{label}</p>
             <p className="mt-3 text-3xl font-bold text-cdrd-navy">
               {countsError ? '—' : counts[status] ?? 0}
@@ -113,7 +108,6 @@ export default function MyPublications() {
           <h2 className="text-lg font-bold text-cdrd-navy">
             {filter ? statuses.find(s => s[0] === filter)?.[1] : 'All Publications'}
           </h2>
-
           {filter && (
             <button onClick={() => changeFilter('')} className="text-sm text-cdrd-orange">
               Clear Filter
@@ -125,16 +119,11 @@ export default function MyPublications() {
         {loading && <p>Loading publications...</p>}
 
         {!loading && !error && publications.length === 0 && (
-          <p className="py-10 text-center text-cdrd-muted">
-            No publications found.
-          </p>
+          <p className="py-10 text-center text-cdrd-muted">No publications found.</p>
         )}
 
         {!loading && !error && publications.map(p => (
-          <div
-            key={p.id}
-            className="flex flex-wrap items-center justify-between gap-4 border-b py-4 last:border-0"
-          >
+          <div key={p.id} className="flex flex-wrap items-center justify-between gap-4 border-b py-4 last:border-0">
             <div>
               <h3 className="font-semibold text-cdrd-navy">{p.title}</h3>
               <p className="mt-1 text-sm text-cdrd-muted">
@@ -147,41 +136,30 @@ export default function MyPublications() {
 
             <div className="flex items-center gap-4">
               {['DRAFT', 'CHANGES_REQUESTED'].includes(p.status) && (
-                <Link
-                  to={`/publications/${p.id}/edit`}
-                  className="rounded-lg border border-cdrd-navy px-4 py-2 text-sm text-cdrd-navy"
-                >
+                <Link to={`/publications/${p.id}/edit`}
+                  className="rounded-lg border border-cdrd-navy px-4 py-2 text-sm text-cdrd-navy">
                   Edit Draft
                 </Link>
               )}
-
-              {p.status !== 'DRAFT' && <Link
-                to={`/publications/${p.id}/history`}
-                className="text-sm font-semibold text-cdrd-orange"
-              >
-                View History
-              </Link>}
+              {p.status !== 'DRAFT' && (
+                <Link to={`/publications/${p.id}/history`}
+                  className="text-sm font-semibold text-cdrd-orange">
+                  View History
+                </Link>
+              )}
             </div>
           </div>
         ))}
 
         {totalPages > 1 && !error && (
           <div className="mt-6 flex items-center justify-center gap-4">
-            <button
-              disabled={page === 1}
+            <button disabled={page === 1}
               onClick={() => { setPage(p => p - 1); setLoading(true); }}
-              className="disabled:opacity-40"
-            >
-              Previous
-            </button>
+              className="disabled:opacity-40">Previous</button>
             <span>Page {page} of {totalPages}</span>
-            <button
-              disabled={page === totalPages}
+            <button disabled={page === totalPages}
               onClick={() => { setPage(p => p + 1); setLoading(true); }}
-              className="disabled:opacity-40"
-            >
-              Next
-            </button>
+              className="disabled:opacity-40">Next</button>
           </div>
         )}
       </div>

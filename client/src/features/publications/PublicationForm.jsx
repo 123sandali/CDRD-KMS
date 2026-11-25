@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import api from '../../api/axios';
 import DocumentUpload from './DocumentUpload';
+import { useToast } from '../../context/ToastContext';
 
 const schema = z.object({
   title: z.string().trim().min(3, 'Minimum 3 characters'),
@@ -19,6 +20,7 @@ const schema = z.object({
 export default function PublicationForm() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const toast = useToast();
   const [options, setOptions] = useState({});
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(!!id);
@@ -55,17 +57,19 @@ export default function PublicationForm() {
           setLoadedDraftId(id);
         }
       } catch (err) {
-        setError(err.response?.data?.message || err.message);
+        const msg = err.response?.data?.message || err.message;
+        setError(msg);
+        toast.error(msg);
       } finally {
         setLoading(false);
       }
     }
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, reset]);
 
   const save = async values => {
     setError('');
-
     const data = {
       ...values,
       authors: values.authors.split(',').map(name => name.trim()).filter(Boolean)
@@ -74,21 +78,23 @@ export default function PublicationForm() {
     try {
       if (id) {
         await api.patch(`/publications/${id}`, data);
+        toast.success('Draft saved.');
         navigate('/my-publications', { replace: true });
       } else {
-        // Save first so uploads have a publication ID to attach to.
         const { data: draft } = await api.post('/publications', data);
+        toast.success('Draft created. You can now upload files.');
         navigate(`/publications/${draft.id}/edit`, { replace: true });
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to save publication');
+      const msg = err.response?.data?.message || 'Unable to save publication';
+      setError(msg);
+      toast.error(msg);
     }
   };
 
   if (loading) return <p>Loading publication...</p>;
   if (id && loadedDraftId !== id) return (
     <div>
-      {error && <p role="alert">{error}</p>}
       <Link to="/my-publications">Back to My Publications</Link>
     </div>
   );
@@ -138,10 +144,9 @@ export default function PublicationForm() {
           <p className="text-sm text-red-600">{errors.abstract?.message}</p>
         </div>
 
-        {error && <p role="alert" className="text-red-600">{error}</p>}
-
         <div className="flex flex-wrap items-center gap-4">
-          <button disabled={isSubmitting || attachmentBusy} className="rounded-lg bg-cdrd-orange px-6 py-3 font-semibold text-white disabled:opacity-50">
+          <button disabled={isSubmitting || attachmentBusy}
+            className="rounded-lg bg-cdrd-orange px-6 py-3 font-semibold text-white disabled:opacity-50">
             {isSubmitting ? 'Saving...' : 'Save Draft'}
           </button>
           <Link to="/my-publications" className="font-semibold text-cdrd-navy">
@@ -149,7 +154,16 @@ export default function PublicationForm() {
           </Link>
         </div>
       </form>
-      {id && <DocumentUpload key={id} publicationId={id} saving={isSubmitting} hasUnsavedChanges={isDirty} onBusyChange={setAttachmentBusy} />}
+
+      {id && (
+        <DocumentUpload
+          key={id}
+          publicationId={id}
+          saving={isSubmitting}
+          hasUnsavedChanges={isDirty}
+          onBusyChange={setAttachmentBusy}
+        />
+      )}
     </div>
   );
 }

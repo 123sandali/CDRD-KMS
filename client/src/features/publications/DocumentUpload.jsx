@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import { useNavigate } from 'react-router-dom';
 import AttachmentActions from './AttachmentActions';
+import { useToast } from '../../context/ToastContext';
 
 const documentTypes = [
   'application/pdf',
@@ -28,10 +29,11 @@ function UploadPicker({ id, title, label, accept, count, ready, disabled, onChan
 }
 
 export default function DocumentUpload({ publicationId, saving, hasUnsavedChanges, onBusyChange }) {
+  const toast = useToast();
+  const navigate = useNavigate();
   const [files, setFiles] = useState([]);
   const [progress, setProgress] = useState(0);
   const [uploadingName, setUploadingName] = useState('');
-  const [error, setError] = useState('');
   const [loadError, setLoadError] = useState('');
   const [loadingFiles, setLoadingFiles] = useState(true);
   const [retryLoad, setRetryLoad] = useState(0);
@@ -39,7 +41,7 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
   const [videoUrl, setVideoUrl] = useState('');
   const [videoTitle, setVideoTitle] = useState('');
   const busy = action !== null;
-  // Only saved PDF and Word files count toward the submission requirement.
+
   const documentCount = files.filter(file => documentTypes.includes(file.mimeType)).length;
   const imageCount = files.filter(file => file.mimeType.startsWith('image/')).length;
   const hasDocument = documentCount > 0;
@@ -48,35 +50,39 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
     let active = true;
     api.get(`/publications/${publicationId}/attachments`)
       .then(({ data }) => {
-        // Keep recent uploads if the attachment list was fetched before they finished.
-        if (active) setFiles(previous => [...data, ...previous.filter(file => !data.some(item => item.id === file.id))]);
+        if (active) {
+          setFiles(previous => [
+            ...data,
+            ...previous.filter(file => !data.some(item => item.id === file.id))
+          ]);
+        }
       })
       .catch(err => {
-        if (active) setLoadError(err.response?.data?.message || 'Unable to load attachments. Check that the server is running.');
+        if (!active) return;
+        const msg = err.response?.data?.message || 'Unable to load attachments. Check that the server is running.';
+        setLoadError(msg);
+        toast.error(msg);
       })
-      .finally(() => {
-        if (active) setLoadingFiles(false);
-      });
+      .finally(() => { if (active) setLoadingFiles(false); });
     return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [publicationId, retryLoad]);
 
-  const navigate = useNavigate();
-
   async function submitPublication() {
-    if (!window.confirm('Submit this publication for assessment?')) return;
+    const ok = await toast.confirm('Submit this publication for assessment?', {
+      confirmLabel: 'Submit'
+    });
+    if (!ok) return;
 
-    setError('');
     setAction('submit');
     onBusyChange(true);
 
     try {
       await api.post(`/publications/${publicationId}/submit`);
-      navigate('/my-publications', {
-        replace: true,
-        state: { message: 'Publication submitted successfully for review!' }
-      });
+      toast.success('Publication submitted successfully for review!');
+      navigate('/my-publications', { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || 'Submission failed');
+      toast.error(err.response?.data?.message || 'Submission failed');
     } finally {
       setAction(null);
       onBusyChange(false);
@@ -84,22 +90,21 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
   }
 
   async function deletePublication() {
-    if (!window.confirm(
-      'Delete this draft?\n\nThis will permanently remove the draft and any uploaded files. This cannot be undone.'
-    )) return;
+    const ok = await toast.confirm(
+      'Delete this draft? This will permanently remove the draft and any uploaded files. This cannot be undone.',
+      { confirmLabel: 'Delete', danger: true }
+    );
+    if (!ok) return;
 
-    setError('');
     setAction('delete');
     onBusyChange(true);
 
     try {
       await api.delete(`/publications/${publicationId}`);
-      navigate('/my-publications', {
-        replace: true,
-        state: { message: 'Draft deleted.' }
-      });
+      toast.success('Draft deleted.');
+      navigate('/my-publications', { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to delete the draft.');
+      toast.error(err.response?.data?.message || 'Unable to delete the draft.');
       setAction(null);
       onBusyChange(false);
     }
@@ -109,10 +114,8 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
     const file = e.target.files[0];
     if (!file) return;
 
-    setError('');
-
     if (!/\.(pdf|doc|docx|jpe?g|png|webp)$/i.test(file.name) || file.size > 25 * 1024 * 1024) {
-      setError('Select a PDF, DOC, DOCX, JPG, PNG, or WebP file up to 25 MB.');
+      toast.error('Select a PDF, DOC, DOCX, JPG, PNG, or WebP file up to 25 MB.');
       e.target.value = '';
       return;
     }
@@ -131,15 +134,14 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
         form,
         {
           onUploadProgress: event => {
-            if (event.total)
-              setProgress(Math.round(event.loaded * 100 / event.total));
+            if (event.total) setProgress(Math.round(event.loaded * 100 / event.total));
           }
         }
       );
-
       setFiles(previous => [...previous, data]);
+      toast.success(`Uploaded ${data.fileName || file.name}.`);
     } catch (err) {
-      setError(err.response?.data?.message || 'Upload failed.');
+      toast.error(err.response?.data?.message || 'Upload failed.');
     } finally {
       setAction(null);
       onBusyChange(false);
@@ -150,7 +152,6 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
   async function addVideo(event) {
     event.preventDefault();
     if (busy || saving) return;
-    setError('');
     setAction('video');
     onBusyChange(true);
     try {
@@ -161,8 +162,9 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
       setFiles(previous => [...previous, data]);
       setVideoUrl('');
       setVideoTitle('');
+      toast.success('YouTube link added.');
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to add the YouTube link.');
+      toast.error(err.response?.data?.message || 'Unable to add the YouTube link.');
     } finally {
       setAction(null);
       onBusyChange(false);
@@ -171,9 +173,7 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
 
   return (
     <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6">
-      <h2 className="mb-4 text-lg font-bold text-cdrd-navy">
-        Attachments
-      </h2>
+      <h2 className="mb-4 text-lg font-bold text-cdrd-navy">Attachments</h2>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <UploadPicker id="publication-document" title="Document (required)" label="Upload document"
@@ -206,14 +206,14 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
       </form>
 
       {action === 'upload' && (
-        <p role="status" className="mt-2 break-words text-sm">Uploading {uploadingName}… {progress}%</p>
+        <p role="status" className="mt-2 break-words text-sm">
+          Uploading {uploadingName}… {progress}%
+        </p>
       )}
-      {error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}
       {loadingFiles && <p role="status" className="mt-2 text-sm text-cdrd-muted">Loading attachments…</p>}
       {loadError && (
         <div className="mt-2">
-          <p role="alert" className="text-sm text-red-600">Unable to load attachments. {loadError}</p>
-          <button type="button" className="mt-1 text-sm font-semibold text-cdrd-navy underline" onClick={() => {
+          <button type="button" className="text-sm font-semibold text-cdrd-navy underline" onClick={() => {
             setLoadError('');
             setLoadingFiles(true);
             setRetryLoad(count => count + 1);
@@ -258,7 +258,9 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
       {!loadingFiles && !loadError && !hasDocument && (
         <p className="mt-2 text-sm">Upload a PDF or Word document before submitting for review.</p>
       )}
-      {hasUnsavedChanges && <p className="mt-2 text-sm">Save your changes and reopen the draft before submitting.</p>}
+      {hasUnsavedChanges && (
+        <p className="mt-2 text-sm">Save your changes and reopen the draft before submitting.</p>
+      )}
     </section>
   );
 }
