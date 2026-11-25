@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @theme {
   --color-cdrd-navy: #042A59;
   --color-cdrd-orange: #FF6601;
@@ -27,7 +39,7 @@ body {
     display: none;
   }
 
-  @media (width >= 64rem) {
+  @media (width >=64rem) {
     .cdrd-desktop-sidebar {
       display: flex;
     }
