@@ -1,0 +1,117 @@
+{
+  "date": "2026-11-25T06:09:23.459Z",
+  "environment": {
+    "node": "v24.18.0",
+    "os": "win32",
+    "architecture": "x64",
+    "cpuCount": 16
+  },
+  "dataset": {
+    "addedPublications": 1000,
+    "marker": "QA_PERF_1063dcddf8"
+  },
+  "scope": "Local HTTP baseline. Ten concurrent request workers are not ten measured human users. No agreed production target.",
+  "memoryScope": "Node process RSS includes client and server; excludes MySQL and Poppler child processes.",
+  "results": [
+    {
+      "name": "Mixed read baseline",
+      "requests": 100,
+      "concurrency": 1,
+      "statuses": {
+        "200": 100
+      },
+      "p50Ms": 20.3,
+      "p95Ms": 42.5,
+      "maxMs": 51.9,
+      "requestsPerSecond": 45.6,
+      "nodeRssBeforeMB": 97,
+      "nodeRssAfterMB": 116
+    },
+    {
+      "name": "Mixed reads with five workers",
+      "requests": 150,
+      "concurrency": 5,
+      "statuses": {
+        "200": 150
+      },
+      "p50Ms": 19.9,
+      "p95Ms": 42.7,
+      "maxMs": 54.7,
+      "requestsPerSecond": 210.3,
+      "nodeRssBeforeMB": 116,
+      "nodeRssAfterMB": 151
+    },
+    {
+      "name": "Mixed reads with ten workers",
+      "requests": 150,
+      "concurrency": 10,
+      "statuses": {
+        "200": 150
+      },
+      "p50Ms": 28.3,
+      "p95Ms": 59.4,
+      "maxMs": 152.1,
+      "requestsPerSecond": 285.9,
+      "nodeRssBeforeMB": 151,
+      "nodeRssAfterMB": 172
+    },
+    {
+      "name": "Cold different PDF previews",
+      "requests": 6,
+      "concurrency": 6,
+      "statuses": {
+        "200": 2,
+        "503": 4
+      },
+      "p50Ms": 21.7,
+      "p95Ms": 197.4,
+      "maxMs": 197.4,
+      "requestsPerSecond": 30.4,
+      "nodeRssBeforeMB": 172,
+      "nodeRssAfterMB": 172
+    },
+    {
+      "name": "Warm and retry PDF previews",
+      "requests": 30,
+      "concurrency": 1,
+      "statuses": {
+        "200": 30
+      },
+      "p50Ms": 15.2,
+      "p95Ms": 228.7,
+      "maxMs": 236.3,
+      "requestsPerSecond": 27.6,
+      "nodeRssBeforeMB": 172,
+      "nodeRssAfterMB": 178
+    },
+    {
+      "name": "Cached PDF previews",
+      "requests": 60,
+      "concurrency": 10,
+      "statuses": {
+        "200": 60
+      },
+      "p50Ms": 16,
+      "p95Ms": 46.4,
+      "maxMs": 51.9,
+      "requestsPerSecond": 418.1,
+      "nodeRssBeforeMB": 178,
+      "nodeRssAfterMB": 182
+    },
+    {
+      "name": "Read recovery after PDF load",
+      "requests": 50,
+      "concurrency": 5,
+      "statuses": {
+        "200": 50
+      },
+      "p50Ms": 17.1,
+      "p95Ms": 50.9,
+      "maxMs": 52.6,
+      "requestsPerSecond": 198.6,
+      "nodeRssBeforeMB": 182,
+      "nodeRssAfterMB": 202
+    }
+  ],
+  "commit": "71d8e894649ff6e8be610caeddc2e7ed08f02f13"
+}

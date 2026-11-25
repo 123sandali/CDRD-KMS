@@ -183,6 +183,17 @@ The PDF fixture is synthetic. No real research document was used.
 
 ## Execution totals
 
+## Performance baseline
+
+Completed 546 measured HTTP requests using 1,000 added synthetic QA publications.
+542 returned 200. Four cold PDF requests returned the configured 503 busy response.
+Later sequential PDF requests all succeeded.
+
+Read p95 at ten concurrent request workers was 59 ms.
+See performance-summary.md and performance-results.json for limits and details.
+No production acceptance target has been agreed.
+Sustained memory stability, frontend performance and write workloads remain pending.
+
 ## Security and integrity API run
 
 18 targeted checks passed. See security-results.json.
