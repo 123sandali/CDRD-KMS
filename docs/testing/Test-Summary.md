@@ -8,7 +8,28 @@ Prepared on 25 November 2026.
 - All cases are Not run. This document is not a test pass report.
 - Baseline commit: 502c6f133bec3a779d52be823ed7ac63bade49d2.
 - Record the actual tested commit and any local changes before each run.
-- No test accounts or test database were created during this preparation.
+- QA database cdrd_kms_qa is migrated. Isolated role accounts are prepared.
+
+## Authentication API run
+
+16 backend checks passed against real HTTP endpoints and the QA MySQL database.
+See auth-results.json for individual results.
+
+- Login succeeds for all nine roles.
+- Invalid credentials and disabled accounts are rejected.
+- Disabled sessions remain invalid after re-enabling.
+- Temporary passwords require a change.
+- Password resets invalidate old sessions.
+- Logout clears the cookie and expired tokens are rejected.
+- The sixth login attempt is rate-limited.
+- Invalid password changes are rejected.
+
+Browser redirects, displayed navigation, manual logout behaviour and form usability still need browser testing.
+The workbook cases remain Not run until their full UI and API steps are complete.
+The API runner uses the migration connection for isolated QA access. Least-privilege app-account testing is pending.
+
+Run again from server with node qa/auth-checks.mjs.
+The runner refreshes only its named QA accounts and uses random temporary passwords.
 
 ## Sources
 
