@@ -2,8 +2,30 @@ import { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import AdminNavigation from './AdminNavigation';
 
+const labels = {
+  isShown: 'Appearance', visibility: 'Audience', allowDownload: 'Downloads',
+  publicationId: 'Publication reference', updatedUserId: 'Account reference',
+  createdUserId: 'Account reference', requireReleaseAuthorization: 'Manual release required'
+};
+
+function readable(value) {
+  const text = String(value).replaceAll('_', ' ').toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function displayValue(key, value) {
+  if (key === 'isShown') return value ? 'Shown' : 'Hidden';
+  if (key === 'visibility') return value === 'WING_ONLY' ? 'Publication wing only' : readable(value);
+  if (key === 'allowDownload') return value ? 'Allowed' : 'Not allowed';
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (value == null) return 'Not assigned';
+  if (Array.isArray(value)) return value.map(item => readable(item)).join(', ') || 'None';
+  if (typeof value === 'object') return Object.entries(value).map(([name, item]) => `${readable(name)} — ${displayValue(name, item)}`).join('; ');
+  return typeof value === 'string' && /^[A-Z_]+$/.test(value) ? readable(value) : String(value);
+}
+
 export default function ActivityHistory() {
-  const [filters, setFilters] = useState({ action: '', userId: '' });
+  const [filters, setFilters] = useState({ action: '', user: '' });
   const [request, setRequest] = useState({ page: 1 });
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -46,7 +68,7 @@ export default function ActivityHistory() {
     load({
       page: 1,
       ...(filters.action.trim() && { action: filters.action.trim() }),
-      ...(filters.userId && { userId: filters.userId })
+      ...(filters.user && { user: filters.user.trim() })
     });
   }
 
@@ -83,19 +105,18 @@ export default function ActivityHistory() {
 
         <div>
           <label htmlFor="activity-user" className="block font-medium">
-            Performed by user ID
+            Performed by
           </label>
           <input
             id="activity-user"
-            type="number"
-            min="1"
-            max="2147483647"
-            step="1"
-            value={filters.userId}
+            type="search"
+            maxLength={100}
+            placeholder="Name or username"
+            value={filters.user}
             onChange={event =>
               setFilters(current => ({
                 ...current,
-                userId: event.target.value
+                user: event.target.value
               }))
             }
             className="mt-2 cdrd-control"
@@ -112,7 +133,7 @@ export default function ActivityHistory() {
         <button
           type="button"
           onClick={() => {
-            setFilters({ action: '', userId: '' });
+            setFilters({ action: '', user: '' });
             load({ page: 1 });
           }}
           className="cdrd-button cdrd-button--secondary"
@@ -158,12 +179,12 @@ export default function ActivityHistory() {
                 className="border-b border-cdrd-line py-4 last:border-0"
               >
                 <h2 className="font-semibold text-cdrd-navy">
-                  {event.action.replaceAll('_', ' ')}
+                  {readable(event.action)}
                 </h2>
 
                 <p className="mt-2 text-sm text-cdrd-secondary-text">
                   {event.user
-                    ? `${event.user.name} (@${event.user.username}, ID ${event.user.id})`
+                    ? `${event.user.name} (@${event.user.username})`
                     : 'No user recorded'}
                 </p>
 
@@ -181,9 +202,18 @@ export default function ActivityHistory() {
                     <summary className="cursor-pointer text-sm font-semibold text-cdrd-navy">
                       Event details
                     </summary>
-                    <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-3 text-xs">
-                      {JSON.stringify(event.details, null, 2)}
-                    </pre>
+                    <dl className="mt-3 grid gap-3 rounded-lg bg-slate-50 p-4 text-sm sm:grid-cols-2">
+                      {event.publication && <div><dt className="text-cdrd-secondary-text">Publication</dt><dd className="font-medium">{event.publication.title}</dd></div>}
+                      {event.account && <div><dt className="text-cdrd-secondary-text">Account</dt><dd>{event.account.name} (@{event.account.username})</dd></div>}
+                      {Object.entries(event.details).map(([key, value]) => {
+                        if ((key === 'publicationId' && event.publication) ||
+                            (['updatedUserId', 'createdUserId'].includes(key) && event.account)) return null;
+                        return <div key={key}>
+                          <dt className="text-cdrd-secondary-text">{labels[key] || readable(key.replace(/([a-z])([A-Z])/g, '$1 $2'))}</dt>
+                          <dd className="mt-1 break-words font-medium">{displayValue(key, value)}</dd>
+                        </div>;
+                      })}
+                    </dl>
                   </details>
                 )}
               </article>
