@@ -183,6 +183,16 @@ The PDF fixture is synthetic. No real research document was used.
 
 ## Execution totals
 
+## Backup and recovery progress
+
+Four backup checks passed: MySQL dump, upload archive round-trip,
+stored attachment hashes/sizes and unchanged source data during backup.
+13 archived files match. 12 attachments have stored files.
+
+Database restore is blocked because cdrd_migrate lacks table access on
+cdrd_kms_qa_restore. Import, restored login, migrations and file recovery
+remain pending. See recovery-summary.md and recovery-results.json.
+
 ## Performance baseline
 
 Completed 546 measured HTTP requests using 1,000 added synthetic QA publications.

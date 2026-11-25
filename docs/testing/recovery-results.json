@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-25T06:16:55.539Z",
+  "sourceDatabase": "cdrd_kms_qa",
+  "restoreDatabase": "cdrd_kms_qa_restore",
+  "backupFolder": "backups/qa-recovery-2026-11-25T06-16-55-537Z-954d44",
+  "scope": "QA-only MySQL dump, upload archive and isolated restore. No production data.",
+  "results": [
+    {
+      "check": "MySQL dump created",
+      "status": "Pass",
+      "details": {
+        "bytes": 264283
+      }
+    },
+    {
+      "check": "Upload archive extracted with matching hashes",
+      "status": "Pass",
+      "details": {
+        "files": 13
+      }
+    },
+    {
+      "check": "Stored attachment metadata matches original files",
+      "status": "Pass",
+      "details": {
+        "checked": 12,
+        "metadataOnlyDocuments": 4,
+        "youtubeLinks": 8
+      }
+    },
+    {
+      "check": "QA data and files stayed unchanged during backup",
+      "status": "Pass"
+    },
+    {
+      "check": "Restore database access",
+      "status": "Blocked",
+      "details": "The migration account needs privileges on cdrd_kms_qa_restore.* before import and verification."
+    }
+  ],
+  "status": "Blocked",
+  "commit": "01f285514f567051bda47732918b4c5f97e0105f"
+}
