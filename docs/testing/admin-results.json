@@ -1,0 +1,119 @@
+{
+  "date": "2026-11-25T06:05:11.460Z",
+  "scope": "Admin HTTP and isolated MySQL checks; browser checks pending",
+  "results": [
+    {
+      "check": "Staff denied /admin/users",
+      "status": "Pass"
+    },
+    {
+      "check": "Anonymous denied /admin/users",
+      "status": "Pass"
+    },
+    {
+      "check": "Staff denied /admin/organization/wings",
+      "status": "Pass"
+    },
+    {
+      "check": "Anonymous denied /admin/organization/wings",
+      "status": "Pass"
+    },
+    {
+      "check": "Staff denied /admin/role-permissions",
+      "status": "Pass"
+    },
+    {
+      "check": "Anonymous denied /admin/role-permissions",
+      "status": "Pass"
+    },
+    {
+      "check": "Staff denied /admin/publication-access",
+      "status": "Pass"
+    },
+    {
+      "check": "Anonymous denied /admin/publication-access",
+      "status": "Pass"
+    },
+    {
+      "check": "Staff denied /admin/settings",
+      "status": "Pass"
+    },
+    {
+      "check": "Anonymous denied /admin/settings",
+      "status": "Pass"
+    },
+    {
+      "check": "Staff denied /admin/activity",
+      "status": "Pass"
+    },
+    {
+      "check": "Anonymous denied /admin/activity",
+      "status": "Pass"
+    },
+    {
+      "check": "User options include mapped designations",
+      "status": "Pass"
+    },
+    {
+      "check": "Create account assigns designation role",
+      "status": "Pass"
+    },
+    {
+      "check": "Duplicate username rejected",
+      "status": "Pass"
+    },
+    {
+      "check": "Client cannot inject Super Admin role",
+      "status": "Pass"
+    },
+    {
+      "check": "Edit account replaces staff role",
+      "status": "Pass"
+    },
+    {
+      "check": "Admin designation edit preserves admin access",
+      "status": "Pass"
+    },
+    {
+      "check": "Cannot disable own account",
+      "status": "Pass"
+    },
+    {
+      "check": "Disable and enable account",
+      "status": "Pass"
+    },
+    {
+      "check": "Create rename deactivate wings",
+      "status": "Pass"
+    },
+    {
+      "check": "Create rename deactivate categories",
+      "status": "Pass"
+    },
+    {
+      "check": "Super Admin permissions locked",
+      "status": "Pass"
+    },
+    {
+      "check": "Admin permissions cannot be added through editor",
+      "status": "Pass"
+    },
+    {
+      "check": "Permission change applies to existing session",
+      "status": "Pass"
+    },
+    {
+      "check": "Activity filter resolves account names",
+      "status": "Pass"
+    },
+    {
+      "check": "Activity action and empty-result filters",
+      "status": "Pass"
+    },
+    {
+      "check": "Activity invalid ID rejected",
+      "status": "Pass"
+    }
+  ],
+  "commit": "c66ed6a0b52f457677eedb31028e9f07b90033a3"
+}

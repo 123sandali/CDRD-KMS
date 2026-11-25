@@ -1,0 +1,88 @@
+{
+  "date": "2026-11-25T04:48:10.310Z",
+  "database": "cdrd_kms_qa",
+  "scope": "Real HTTP requests and MySQL; frontend/browser checks pending",
+  "results": [
+    {
+      "check": "login:dg_test",
+      "status": "Pass",
+      "details": "Expected API behaviour verified"
+    },
+    {
+      "check": "login:dd_test",
+      "status": "Pass",
+      "details": "Expected API behaviour verified"
+    },
+    {
+      "check": "login:cc_test",
+      "status": "Pass",
+      "details": "Expected API behaviour verified"
+    },
+    {
+      "check": "login:so_test",
+      "status": "Pass",
+      "details": "Expected API behaviour verified"
+    },
+    {
+      "check": "login:head_test",
+      "status": "Pass",
+      "details": "Expected API behaviour verified"
+    },
+    {
+      "check": "login:officer_test",
+      "status": "Pass",
+      "details": "Expected API behaviour verified"
+    },
+    {
+      "check": "login:research_test",
+      "status": "Pass",
+      "details": "Expected API behaviour verified"
+    },
+    {
+      "check": "login:intern_test",
+      "status": "Pass",
+      "details": "Expected API behaviour verified"
+    },
+    {
+      "check": "login:qa_admin",
+      "status": "Pass",
+      "details": "Expected API behaviour verified"
+    },
+    {
+      "check": "invalid",
+      "status": "Pass",
+      "details": "Expected API behaviour verified"
+    },
+    {
+      "check": "disabled",
+      "status": "Pass",
+      "details": "Expected API behaviour verified"
+    },
+    {
+      "check": "temporary",
+      "status": "Pass",
+      "details": "Expected API behaviour verified"
+    },
+    {
+      "check": "reset",
+      "status": "Pass",
+      "details": "Expected API behaviour verified"
+    },
+    {
+      "check": "sessions",
+      "status": "Pass",
+      "details": "Expected API behaviour verified"
+    },
+    {
+      "check": "limit",
+      "status": "Pass",
+      "details": "Expected API behaviour verified"
+    },
+    {
+      "check": "password",
+      "status": "Pass",
+      "details": "Expected API behaviour verified"
+    }
+  ],
+  "commit": "4ef38c9b23cee07956d38b3143c43bb7e8c90517"
+}

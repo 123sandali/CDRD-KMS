@@ -11,9 +11,9 @@ const schema = z.object({
   title: z.string().trim().min(3, 'Minimum 3 characters'),
   abstract: z.string().trim().min(10, 'Minimum 10 characters'),
   year: z.coerce.number().int().min(1900).max(2100),
-  wingId: z.coerce.number().int().positive(),
-  categoryId: z.coerce.number().int().positive(),
-  typeId: z.coerce.number().int().positive(),
+  wingId: z.coerce.number().int().positive('Select a wing'),
+  categoryId: z.coerce.number().int().positive('Select a category'),
+  typeId: z.coerce.number().int().positive('Select a publication type'),
   authors: z.string().trim().min(1, 'Enter at least one author')
 });
 
@@ -118,8 +118,9 @@ export default function PublicationForm() {
         ].map(([name, label]) => (
           <div key={name}>
             <label htmlFor={name} className="mb-2 block font-medium">{label}</label>
-            <input id={name} {...register(name)} className={inputClass} />
-            <p className="text-sm text-red-600">{errors[name]?.message}</p>
+            <input id={name} {...register(name)} className={inputClass}
+              aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `${name}-error` : undefined} />
+            <p id={`${name}-error`} className="text-sm text-red-600">{errors[name]?.message}</p>
           </div>
         ))}
 
@@ -130,18 +131,20 @@ export default function PublicationForm() {
         ].map(([name, label, items]) => (
           <div key={name}>
             <label htmlFor={name} className="mb-2 block font-medium">{label}</label>
-            <select id={name} {...register(name)} className={inputClass}>
+            <select id={name} {...register(name)} className={inputClass}
+              aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `${name}-error` : undefined}>
               <option value="">Select {label}</option>
               {items?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
-            <p className="text-sm text-red-600">{errors[name]?.message}</p>
+            <p id={`${name}-error`} className="text-sm text-red-600">{errors[name]?.message}</p>
           </div>
         ))}
 
         <div>
           <label htmlFor="abstract" className="mb-2 block font-medium">Abstract / Summary</label>
-          <textarea id="abstract" {...register('abstract')} rows={5} className={inputClass} />
-          <p className="text-sm text-red-600">{errors.abstract?.message}</p>
+          <textarea id="abstract" {...register('abstract')} rows={5} className={inputClass}
+            aria-invalid={!!errors.abstract} aria-describedby={errors.abstract ? 'abstract-error' : undefined} />
+          <p id="abstract-error" className="text-sm text-red-600">{errors.abstract?.message}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-4">

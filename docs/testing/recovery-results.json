@@ -1,0 +1,73 @@
+{
+  "date": "2026-11-25T06:57:11.266Z",
+  "sourceDatabase": "cdrd_kms_qa",
+  "restoreDatabase": "cdrd_kms_qa_restore",
+  "backupFolder": "backups/qa-recovery-2026-11-25T06-57-11-265Z-e93999",
+  "scope": "QA-only MySQL dump, upload archive and isolated restore. No production data.",
+  "results": [
+    {
+      "check": "MySQL dump created",
+      "status": "Pass",
+      "details": {
+        "bytes": 267059
+      }
+    },
+    {
+      "check": "Upload archive extracted with matching hashes",
+      "status": "Pass",
+      "details": {
+        "files": 17
+      }
+    },
+    {
+      "check": "Stored attachment metadata matches original files",
+      "status": "Pass",
+      "details": {
+        "checked": 16,
+        "metadataOnlyDocuments": 4,
+        "youtubeLinks": 12
+      }
+    },
+    {
+      "check": "QA data and files stayed unchanged during backup",
+      "status": "Pass"
+    },
+    {
+      "check": "Database imported into separate restore schema",
+      "status": "Pass"
+    },
+    {
+      "check": "Every restored table matches row counts and hashes",
+      "status": "Pass",
+      "details": {
+        "tables": 18
+      }
+    },
+    {
+      "check": "Effective restored column definitions match",
+      "status": "Pass",
+      "details": {
+        "columns": 91
+      }
+    },
+    {
+      "check": "Restored migration history is complete",
+      "status": "Pass"
+    },
+    {
+      "check": "Restored API login and file recovery, start 1",
+      "status": "Pass"
+    },
+    {
+      "check": "Restored API login and file recovery, start 2",
+      "status": "Pass"
+    },
+    {
+      "check": "Source QA data unaffected by restore exercise",
+      "status": "Pass"
+    }
+  ],
+  "status": "Pass",
+  "commit": "49952125076fcca567cde020fc4e4f41f4e5cfba",
+  "schemaComparisonNote": "Normalises redundant column charset clauses; effective column types, defaults and collations verified separately."
+}

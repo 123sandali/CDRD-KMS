@@ -1,0 +1,107 @@
+{
+  "date": "2026-11-25T05:45:52.326Z",
+  "scope": "HTTP library, access and real PDF rendering in QA database",
+  "results": [
+    {
+      "check": "Library contains published work only",
+      "status": "Pass"
+    },
+    {
+      "check": "Author filter",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing filter",
+      "status": "Pass"
+    },
+    {
+      "check": "Category filter",
+      "status": "Pass"
+    },
+    {
+      "check": "Type filter",
+      "status": "Pass"
+    },
+    {
+      "check": "Year filter",
+      "status": "Pass"
+    },
+    {
+      "check": "Combined filter",
+      "status": "Pass"
+    },
+    {
+      "check": "Title and abstract search",
+      "status": "Pass"
+    },
+    {
+      "check": "Empty search results",
+      "status": "Pass"
+    },
+    {
+      "check": "Stable pagination without duplicate rows",
+      "status": "Pass"
+    },
+    {
+      "check": "Details include authors and abstract",
+      "status": "Pass"
+    },
+    {
+      "check": "Reject invalid query page=0",
+      "status": "Pass"
+    },
+    {
+      "check": "Reject invalid query year=1800",
+      "status": "Pass"
+    },
+    {
+      "check": "Reject invalid query wingId=abc",
+      "status": "Pass"
+    },
+    {
+      "check": "Reject invalid query limit=999",
+      "status": "Pass"
+    },
+    {
+      "check": "Original PDF response and download headers",
+      "status": "Pass"
+    },
+    {
+      "check": "Downloads off blocks original file",
+      "status": "Pass"
+    },
+    {
+      "check": "Restricted PDF preview renders PNG",
+      "status": "Pass"
+    },
+    {
+      "check": "Last-page response is clear",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing-only blocks other-wing direct links",
+      "status": "Pass"
+    },
+    {
+      "check": "Hide removes library and recent-list results",
+      "status": "Pass"
+    },
+    {
+      "check": "Hide blocks details, original file and cached preview",
+      "status": "Pass"
+    },
+    {
+      "check": "Hidden publication stays manageable",
+      "status": "Pass"
+    },
+    {
+      "check": "Show restores reader access",
+      "status": "Pass"
+    },
+    {
+      "check": "Anonymous direct access is denied",
+      "status": "Pass"
+    }
+  ],
+  "commit": "433c70fa09425a8507329a54cd6c74c5004478e2"
+}

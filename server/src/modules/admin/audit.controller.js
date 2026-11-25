@@ -5,6 +5,8 @@ export async function getHistory(req, res) {
   const query = z.object({
     action: z.string().trim().min(1).max(100).optional(),
 
+    user: z.string().trim().min(1).max(100).optional(),
+
     userId: z.coerce.number()
       .int()
       .positive()

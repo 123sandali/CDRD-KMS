@@ -15,7 +15,7 @@ function AccessForm({ publication }) {
     try {
       const { data } = await api.put(
         `/admin/publication-access/${publication.id}`,
-        { visibility, allowDownload }
+        { visibility, allowDownload, isShown }
       );
       setVisibility(data.visibility);
       setAllowDownload(data.allowDownload);
@@ -49,7 +49,7 @@ function AccessForm({ publication }) {
             Allow downloads
           </label>
           <button type="submit" className="cdrd-button">
-            {saving ? 'Saving…' : 'Save access'}
+            {saving ? 'Saving…' : 'Save settings'}
           </button>
         </fieldset>
       </form>
@@ -91,9 +91,9 @@ export default function PublicationAccess() {
   return (
     <div>
       <AdminNavigation />
-      <h1 className="cdrd-page-title">Publication Access</h1>
+      <h1 className="cdrd-page-title">Publication Settings</h1>
       <p className="mt-2 text-cdrd-secondary-text">
-        Set the audience and download permission for approved and published work.
+        Manage appearance, audience, and downloads for approved and published work. Changes apply when saved.
       </p>
 
       <form onSubmit={searchPublications} className="mt-6 flex flex-wrap items-end gap-3">

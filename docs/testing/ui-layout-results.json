@@ -1,0 +1,157 @@
+{
+  "date": "2026-11-25T08:41:43.886Z",
+  "browser": "Chrome",
+  "environment": "localhost:5174 frontend; localhost:5001 API; cdrd_kms_qa",
+  "scope": "Six core pages at three widths; point-in-time layout and broken-image checks",
+  "observations": [
+    {
+      "brokenImages": 0,
+      "path": "/dashboard",
+      "scrollWidth": 320,
+      "width": 320
+    },
+    {
+      "brokenImages": 0,
+      "path": "/publications/new",
+      "scrollWidth": 320,
+      "width": 320
+    },
+    {
+      "brokenImages": 0,
+      "path": "/admin",
+      "scrollWidth": 320,
+      "width": 320
+    },
+    {
+      "brokenImages": 0,
+      "path": "/admin/activity",
+      "scrollWidth": 320,
+      "width": 320
+    },
+    {
+      "brokenImages": 0,
+      "path": "/admin/publication-access",
+      "scrollWidth": 320,
+      "width": 320
+    },
+    {
+      "brokenImages": 0,
+      "path": "/admin",
+      "scrollWidth": 753,
+      "width": 768
+    },
+    {
+      "brokenImages": 0,
+      "path": "/admin/activity",
+      "scrollWidth": 753,
+      "width": 768
+    },
+    {
+      "brokenImages": 0,
+      "path": "/dashboard",
+      "scrollWidth": 753,
+      "width": 768
+    },
+    {
+      "brokenImages": 0,
+      "path": "/publications/new",
+      "scrollWidth": 753,
+      "width": 768
+    },
+    {
+      "brokenImages": 0,
+      "path": "/library",
+      "scrollWidth": 768,
+      "width": 768
+    },
+    {
+      "brokenImages": 0,
+      "path": "/library",
+      "scrollWidth": 1425,
+      "width": 1440
+    },
+    {
+      "brokenImages": 0,
+      "path": "/dashboard",
+      "scrollWidth": 1425,
+      "width": 1440
+    },
+    {
+      "brokenImages": 0,
+      "path": "/publications/new",
+      "scrollWidth": 1425,
+      "width": 1440
+    },
+    {
+      "brokenImages": 0,
+      "path": "/admin",
+      "scrollWidth": 1425,
+      "width": 1440
+    },
+    {
+      "brokenImages": 0,
+      "path": "/admin/activity",
+      "scrollWidth": 1425,
+      "width": 1440
+    },
+    {
+      "brokenImages": 0,
+      "path": "/admin/publication-access",
+      "scrollWidth": 1425,
+      "width": 1440
+    },
+    {
+      "brokenImages": 0,
+      "path": "/admin/publication-access",
+      "scrollWidth": 753,
+      "width": 768
+    },
+    {
+      "brokenImages": 0,
+      "path": "/library",
+      "scrollWidth": 320,
+      "width": 320
+    }
+  ],
+  "commit": "485d7154e92d83d3112bf7122d9da63212b27f98",
+  "workingTreeFixes": [
+    "client/src/features/publications/PublicationForm.jsx",
+    "client/src/features/admin/ActivityHistory.jsx",
+    "client/src/features/admin/UserManagement.jsx"
+  ],
+  "interactionChecks": [
+    {
+      "check": "320px login keyboard order: username to password",
+      "status": "Pass"
+    },
+    {
+      "check": "Mobile menu closes after navigation",
+      "status": "Pass"
+    },
+    {
+      "check": "Publication validation messages and field error links",
+      "status": "Pass"
+    },
+    {
+      "check": "Reset Password opens field in view and focuses it",
+      "status": "Pass"
+    },
+    {
+      "check": "Whitespace-only activity filter returns results without error",
+      "status": "Pass"
+    },
+    {
+      "check": "Appearance switch toggles with Space and restores original unsaved value",
+      "status": "Pass"
+    },
+    {
+      "check": "Mobile library search, combined year filter and clear",
+      "status": "Pass"
+    },
+    {
+      "check": "Captured browser error logs during this session",
+      "status": "Pass",
+      "details": "No error entries captured"
+    }
+  ]
+}

@@ -191,6 +191,7 @@ model AccessRule {
   publicationId Int         @unique
   visibility    String      @default("ALL_STAFF")
   allowDownload Boolean     @default(true)
+  isShown       Boolean     @default(true)
   publication   Publication @relation(fields: [publicationId], references: [id])
 }
 

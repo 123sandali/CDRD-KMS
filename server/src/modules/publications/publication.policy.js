@@ -7,14 +7,14 @@ export function getLibraryAccessWhere(user) {
   // A publication without a custom rule is visible to staff with read access.
   const visibilityRules = [
     { accessRule: { is: null } },
-    { accessRule: { is: { visibility: 'ALL_STAFF' } } }
+    { accessRule: { is: { visibility: 'ALL_STAFF', isShown: true } } }
   ];
 
   if (user.wingId != null) {
     visibilityRules.push({
       wingId: user.wingId,
       accessRule: {
-        is: { visibility: 'WING_ONLY' }
+        is: { visibility: 'WING_ONLY', isShown: true }
       }
     });
   }
@@ -28,6 +28,7 @@ export function getLibraryAccessWhere(user) {
 export function canReadPublished(user, publication) {
   if (
     publication.status !== 'PUBLISHED' ||
+    publication.accessRule?.isShown === false ||
     !user.permissions.includes('publication:read')
   ) {
     return false;

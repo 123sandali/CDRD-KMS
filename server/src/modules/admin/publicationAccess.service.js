@@ -18,7 +18,7 @@ export async function getPublications({ search, page, limit }) {
         status: true,
         wing: { select: { name: true } },
         accessRule: {
-          select: { visibility: true, allowDownload: true }
+          select: { visibility: true, allowDownload: true, isShown: true }
         }
       },
       orderBy: { id: 'desc' },
@@ -52,7 +52,7 @@ export async function saveAccessRule(publicationId, data, adminId) {
       where: { publicationId },
       create: { publicationId, ...data },
       update: data,
-      select: { publicationId: true, visibility: true, allowDownload: true }
+      select: { publicationId: true, visibility: true, allowDownload: true, isShown: true }
     });
 
     await tx.auditEvent.create({
