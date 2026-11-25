@@ -183,6 +183,24 @@ The PDF fixture is synthetic. No real research document was used.
 
 ## Execution totals
 
+## Security and integrity API run
+
+18 targeted checks passed. See security-results.json.
+Run from server with node qa/security-checks.mjs.
+
+Covered forged/malformed tokens, credential-field exposure, invalid JSON, body limits,
+owner/status injection, invalid IDs, SQL-like searches, plain-text markup in JSON,
+failed-insert rollback, anonymous writes, CORS origin restrictions, file traversal
+and basic response headers.
+
+The first file-path check used a promise assertion for a synchronous error.
+Corrected the test; the rerun passed. No application change was required.
+
+Pending: rendered XSS checks in every UI, cross-site browser write attempts,
+dependency review, logout-token replay policy, production cookie/HTTPS configuration,
+upload parser fuzzing and transaction failure injection.
+These results cover the listed checks only.
+
 | Total | Pass | Fail | Blocked | Not run |
 |---|---|---|---|---|
 | 66 | 0 | 0 | 0 | 66 |

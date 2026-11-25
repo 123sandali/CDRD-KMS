@@ -1,0 +1,79 @@
+{
+  "date": "2026-11-25T06:07:02.309Z",
+  "scope": "Targeted HTTP and database regression checks; not a penetration-test certification",
+  "results": [
+    {
+      "check": "Forged token rejected",
+      "status": "Pass"
+    },
+    {
+      "check": "Malformed token rejected",
+      "status": "Pass"
+    },
+    {
+      "check": "Profile does not expose credential fields",
+      "status": "Pass"
+    },
+    {
+      "check": "Malformed JSON returns safe error",
+      "status": "Pass"
+    },
+    {
+      "check": "Oversized JSON is rejected",
+      "status": "Pass"
+    },
+    {
+      "check": "Client cannot set status or owner",
+      "status": "Pass"
+    },
+    {
+      "check": "Invalid draft ID abc",
+      "status": "Pass"
+    },
+    {
+      "check": "Invalid draft ID -1",
+      "status": "Pass"
+    },
+    {
+      "check": "Invalid draft ID 0",
+      "status": "Pass"
+    },
+    {
+      "check": "Invalid draft ID 2147483648",
+      "status": "Pass"
+    },
+    {
+      "check": "Invalid draft ID 999999999999999999999999",
+      "status": "Pass"
+    },
+    {
+      "check": "SQL-like search cannot widen results",
+      "status": "Pass"
+    },
+    {
+      "check": "Markup stays plain JSON text",
+      "status": "Pass"
+    },
+    {
+      "check": "Failed draft insert leaves no author or audit rows",
+      "status": "Pass"
+    },
+    {
+      "check": "Anonymous write cannot create record",
+      "status": "Pass"
+    },
+    {
+      "check": "Untrusted origin is not allowed by CORS",
+      "status": "Pass"
+    },
+    {
+      "check": "File traversal key rejected",
+      "status": "Pass"
+    },
+    {
+      "check": "Response has basic security headers",
+      "status": "Pass"
+    }
+  ],
+  "commit": "8361ee3d10b0ec32ef0da37d9110c66d80f6c388"
+}
