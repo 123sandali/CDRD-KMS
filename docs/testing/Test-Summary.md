@@ -5,7 +5,7 @@ Prepared on 25 November 2026.
 ## Current status
 
 - 66 test cases prepared across 9 workbook tabs.
-- All cases are Not run. This document is not a test pass report.
+- Workbook status: 1 Pass and 65 Not run. API and partial browser results are recorded below.
 - Baseline commit: 502c6f133bec3a779d52be823ed7ac63bade49d2.
 - Record the actual tested commit and any local changes before each run.
 - QA database cdrd_kms_qa is migrated. Isolated role accounts are prepared.
@@ -26,7 +26,7 @@ See auth-results.json for individual results.
 
 14 Chrome desktop browser checks passed for Intern and Super Admin. See browser-auth-results.md.
 Other roles, mobile layouts, keyboard focus and browser password submission still need testing.
-The workbook cases remain Not run until their full UI and API steps are complete.
+Workbook cases remain Not run until their full steps are complete. RECO-002 is now Pass.
 The API runner uses the migration connection for isolated QA access. Least-privilege app-account testing is pending.
 
 Run again from server with node qa/auth-checks.mjs.
@@ -185,13 +185,16 @@ The PDF fixture is synthetic. No real research document was used.
 
 ## Backup and recovery progress
 
-Four backup checks passed: MySQL dump, upload archive round-trip,
-stored attachment hashes/sizes and unchanged source data during backup.
-13 archived files match. 12 attachments have stored files.
+11 recovery checks passed. A real QA database dump was imported into a separate schema.
+18 tables match in row content and normalised schema. All 91 column definitions match.
+17 archived files match. 16 attachments have stored files.
+All five migrations are present.
 
-Database restore is blocked because cdrd_migrate lacks table access on
-cdrd_kms_qa_restore. Import, restored login, migrations and file recovery
-remain pending. See recovery-summary.md and recovery-results.json.
+Restored login, library, YouTube link, PDF bytes and preview worked after two API starts.
+A temporarily missing restored file returned a clear 404 and worked after recovery.
+Original QA records and files remained unchanged during the restore.
+See recovery-summary.md and recovery-results.json.
+Production and least-privilege restore checks remain pending.
 
 ## Performance baseline
 
@@ -224,4 +227,4 @@ These results cover the listed checks only.
 
 | Total | Pass | Fail | Blocked | Not run |
 |---|---|---|---|---|
-| 66 | 0 | 0 | 0 | 66 |
+| 66 | 1 | 0 | 0 | 65 |

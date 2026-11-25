@@ -52,13 +52,23 @@ async function databaseManifest(client) {
     assert(/^[A-Za-z0-9_]+$/.test(table), 'Unexpected table name.');
     const rows = await client.$queryRawUnsafe('SELECT * FROM `' + table + '`');
     const definition = await client.$queryRawUnsafe('SHOW CREATE TABLE `' + table + '`');
+    // Prisma can return SHOW columns as f0/f1 instead of their MySQL display names.
+    const createTable = Object.values(definition[0]).find(value =>
+      typeof value === 'string' && value.startsWith('CREATE TABLE ')
+    );
+    assert(createTable, 'Table definition was not returned.');
     const serialised = rows.map(row => JSON.stringify(row, (_, value) =>
       typeof value === 'bigint' ? value.toString() : value
     )).sort();
+    // MySQL may spell out a column charset that already matches the table default.
+    const tableCharset = createTable.match(/DEFAULT CHARSET=([A-Za-z0-9_]+)/)?.[1];
+    const normalisedDefinition = tableCharset
+      ? createTable.replaceAll(' CHARACTER SET ' + tableCharset + ' ', ' ')
+      : createTable;
     manifest[table] = {
       rows: rows.length,
       sha256: hash(serialised.join('\n')),
-      schemaSha256: hash(definition[0]['Create Table'])
+      schemaSha256: hash(normalisedDefinition)
     };
   }
   return manifest;
@@ -241,6 +251,18 @@ if (process.argv.includes('--verify-api')) {
       await verify('Every restored table matches row counts and hashes', async () => {
         assert.deepEqual(await databaseManifest(restore), databaseBefore);
         return { tables: Object.keys(databaseBefore).length };
+      });
+      await verify('Effective restored column definitions match', async () => {
+        const columns = client => client.$queryRaw`
+          SELECT TABLE_NAME, COLUMN_NAME, ORDINAL_POSITION, COLUMN_TYPE,
+                 IS_NULLABLE, COLUMN_DEFAULT, EXTRA, CHARACTER_SET_NAME, COLLATION_NAME
+          FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = DATABASE()
+          ORDER BY TABLE_NAME, ORDINAL_POSITION
+        `;
+        const [original, recovered] = await Promise.all([columns(source), columns(restore)]);
+        assert.deepEqual(recovered, original);
+        return { columns: original.length };
       });
       await verify('Restored migration history is complete', async () => {
         const migrations = await restore.$queryRawUnsafe('SELECT migration_name, finished_at, rolled_back_at FROM _prisma_migrations');
