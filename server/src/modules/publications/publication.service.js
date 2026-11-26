@@ -88,6 +88,14 @@ export async function update(id, data, userId) {
 
 export async function remove(id, userId) {
   const { storageKeys } = await prisma.$transaction(async tx => {
+    // Serialize deletion with submission before checking status or removing attachments.
+    const [locked] = await tx.$queryRaw`
+      SELECT id FROM Publication
+      WHERE id = ${id} AND ownerId = ${userId}
+      FOR UPDATE
+    `;
+    if (!locked) fail('Publication not found', 404);
+
     const publication = await tx.publication.findFirst({
       where: { id, ownerId: userId },
       include: {

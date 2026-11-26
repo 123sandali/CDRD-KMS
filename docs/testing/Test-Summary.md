@@ -4,6 +4,10 @@ Prepared on 25 November 2026.
 
 ## Current status
 
+Portal settings: 18 checks passed. Last-admin safeguard tests remain Blocked by
+disposable-schema table permissions. See admin-guard-summary.md. The original QA
+setting was restored after testing.
+
 Assessment edge run: 33 checks passed across nine roles and concurrent publication
 writes. Fixed an edit/submission race that could lose abstract changes while saving
 authors. See assessment-edge-summary.md and assessment-edge-results.json.
