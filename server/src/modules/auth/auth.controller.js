@@ -29,7 +29,8 @@ export async function login(req, res) {
   });
 }
 
-export function logout(req, res) {
+export async function logout(req, res) {
+  await auth.logout(req.cookies?.token);
   res.clearCookie('token', cookieOptions);
   res.json({ message: 'Logged out' });
 }

@@ -29,6 +29,20 @@ export async function login(username, password) {
   return { token, mustChangePassword: user.mustChangePassword };
 }
 
+// Revoke existing account sessions; stale cookies cannot revoke a newer session.
+export async function logout(token) {
+  let session;
+  try { session = jwt.verify(token, env.JWT_SECRET); }
+  catch { return; }
+  if (!Number.isInteger(session.id) || !Number.isInteger(session.sessionVersion)) return;
+  const user = await prisma.user.findUnique({ where: { id: session.id } });
+  if (!user || passwordVersion(user.passwordHash) !== session.passwordVersion) return;
+  await prisma.user.updateMany({
+    where: { id: user.id, passwordHash: user.passwordHash, sessionVersion: session.sessionVersion },
+    data: { sessionVersion: { increment: 1 } }
+  });
+}
+
 export async function changePassword(user, currentPassword, newPassword) {
   if (!(await bcrypt.compare(currentPassword, user.passwordHash)))
     fail('Current password is incorrect');
