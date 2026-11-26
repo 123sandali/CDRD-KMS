@@ -56,28 +56,28 @@ export async function update(id, data, userId) {
   const { authors, ...fields } = data;
 
   return prisma.$transaction(async tx => {
-    // Recheck edit access in the write in case the draft was just submitted.
-    const updated = await tx.publication.update({
+    // Lock the editable row before changing authors so submission cannot split the save.
+    const updated = await tx.publication.updateMany({
       where: {
         id,
         ownerId: userId,
         status: { in: ['DRAFT', 'CHANGES_REQUESTED'] }
       },
-      data: {
-        ...fields,
-        ...(authors && {
-          authors: {
-            deleteMany: {},
-            create: authors.map(name => ({ name }))
-          }
-        })
-      },
-      include: { authors: true }
+      data: { ...fields, updatedAt: new Date() }
     });
+    if (updated.count !== 1)
+      fail('The publication changed and can no longer be edited.', 409);
+
+    if (authors) {
+      await tx.publicationAuthor.deleteMany({ where: { publicationId: id } });
+      await tx.publicationAuthor.createMany({
+        data: authors.map(name => ({ publicationId: id, name }))
+      });
+    }
     await tx.auditEvent.create({
       data: { userId, action: 'PUBLICATION_UPDATED', details: { publicationId: id } }
     });
-    return updated;
+    return tx.publication.findUnique({ where: { id }, include: { authors: true } });
   }).catch(error => {
     if (error.code === 'P2025') {
       fail('The publication changed and can no longer be edited.', 409);
@@ -88,6 +88,14 @@ export async function update(id, data, userId) {
 
 export async function remove(id, userId) {
   const { storageKeys } = await prisma.$transaction(async tx => {
+    // Serialize deletion with submission before checking status or removing attachments.
+    const [locked] = await tx.$queryRaw`
+      SELECT id FROM Publication
+      WHERE id = ${id} AND ownerId = ${userId}
+      FOR UPDATE
+    `;
+    if (!locked) fail('Publication not found', 404);
+
     const publication = await tx.publication.findFirst({
       where: { id, ownerId: userId },
       include: {

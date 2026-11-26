@@ -58,8 +58,15 @@ try {
     assert.equal((await request('/assessments/'+pending.id+'/claim',user,{})).status,403);
   });
   await check('Own-wing queue includes submission',async()=>{
-    const data=await(await request('/assessments/queue?limit=50',officer)).json();
-    assert(data.publications.some(p=>p.id===pending.id));
+    // Earlier QA runs can fill page one; search the whole queue for this fixture.
+    let page=1,totalPages=1,found=false;
+    do {
+      const response=await request('/assessments/queue?limit=50&page='+page,officer);
+      assert.equal(response.status,200);
+      const data=await response.json();totalPages=data.totalPages;
+      found=data.publications.some(p=>p.id===pending.id);page++;
+    } while(!found&&page<=totalPages);
+    assert(found);
   });
   await check('Other-wing officer cannot open or claim',async()=>{
     assert.equal((await request('/assessments/'+pending.id,outsider)).status,404);

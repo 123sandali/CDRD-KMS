@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-25T05:40:15.072Z",
+  "date": "2026-11-26T06:02:55.699Z",
   "scope": "HTTP workflow checks in isolated QA database; metadata-only document fixtures",
   "results": [
     {
@@ -78,6 +78,5 @@
       "check": "Final decision cannot be overwritten",
       "status": "Pass"
     }
-  ],
-  "commit": "652093996e28cb51f7ed91f6eb863a3b0fa72ee3"
+  ]
 }

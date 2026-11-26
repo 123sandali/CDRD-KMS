@@ -1,0 +1,138 @@
+{
+  "date": "2026-11-26T06:00:55.860Z",
+  "scope": "QA HTTP role/wing matrix and publication write races; document metadata fixtures only.",
+  "results": [
+    {
+      "check": "Chief Controller: own wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Chief Controller: other wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Chief Controller: cannot review or claim own submission",
+      "status": "Pass"
+    },
+    {
+      "check": "Deputy Director: own wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Deputy Director: other wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Deputy Director: cannot review or claim own submission",
+      "status": "Pass"
+    },
+    {
+      "check": "Director General: own wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Director General: other wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Director General: cannot review or claim own submission",
+      "status": "Pass"
+    },
+    {
+      "check": "Intern: own wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Intern: other wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Intern: cannot review or claim own submission",
+      "status": "Pass"
+    },
+    {
+      "check": "Research Officer: own wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Research Officer: other wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Research Officer: cannot review or claim own submission",
+      "status": "Pass"
+    },
+    {
+      "check": "Staff Officer I (SO I): own wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Staff Officer I (SO I): other wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Staff Officer I (SO I): cannot review or claim own submission",
+      "status": "Pass"
+    },
+    {
+      "check": "Super Admin: own wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Super Admin: other wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Super Admin: cannot review or claim own submission",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing Head: own wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing Head: other wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing Head: cannot review or claim own submission",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing Officer: own wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing Officer: other wing review and claim",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing Officer: cannot review or claim own submission",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing Officer: unassigned wing cannot open, claim or list submissions",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing Head: unassigned wing cannot open, claim or list submissions",
+      "status": "Pass"
+    },
+    {
+      "check": "Concurrent submission records one transition",
+      "status": "Pass"
+    },
+    {
+      "check": "Authors-only save preserves metadata and returns updated authors",
+      "status": "Pass"
+    },
+    {
+      "check": "Concurrent edit and submission preserve the final author data",
+      "status": "Pass"
+    },
+    {
+      "check": "Conflicting simultaneous decisions save one decision and matching history",
+      "status": "Pass"
+    }
+  ]
+}

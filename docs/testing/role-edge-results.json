@@ -1,0 +1,154 @@
+{
+  "date": "2026-11-26T05:41:57.211Z",
+  "scope": "QA HTTP role boundaries, designation mapping and concurrent account writes. Last-active-admin race remains pending.",
+  "results": [
+    {
+      "check": "Chief Controller cannot write /admin/users",
+      "status": "Pass"
+    },
+    {
+      "check": "Chief Controller cannot write /admin/users/51/status",
+      "status": "Pass"
+    },
+    {
+      "check": "Chief Controller cannot write /admin/organization/wings",
+      "status": "Pass"
+    },
+    {
+      "check": "Deputy Director cannot write /admin/users",
+      "status": "Pass"
+    },
+    {
+      "check": "Deputy Director cannot write /admin/users/51/status",
+      "status": "Pass"
+    },
+    {
+      "check": "Deputy Director cannot write /admin/organization/wings",
+      "status": "Pass"
+    },
+    {
+      "check": "Director General cannot write /admin/users",
+      "status": "Pass"
+    },
+    {
+      "check": "Director General cannot write /admin/users/51/status",
+      "status": "Pass"
+    },
+    {
+      "check": "Director General cannot write /admin/organization/wings",
+      "status": "Pass"
+    },
+    {
+      "check": "Intern cannot write /admin/users",
+      "status": "Pass"
+    },
+    {
+      "check": "Intern cannot write /admin/users/51/status",
+      "status": "Pass"
+    },
+    {
+      "check": "Intern cannot write /admin/organization/wings",
+      "status": "Pass"
+    },
+    {
+      "check": "Research Officer cannot write /admin/users",
+      "status": "Pass"
+    },
+    {
+      "check": "Research Officer cannot write /admin/users/51/status",
+      "status": "Pass"
+    },
+    {
+      "check": "Research Officer cannot write /admin/organization/wings",
+      "status": "Pass"
+    },
+    {
+      "check": "Staff Officer I (SO I) cannot write /admin/users",
+      "status": "Pass"
+    },
+    {
+      "check": "Staff Officer I (SO I) cannot write /admin/users/51/status",
+      "status": "Pass"
+    },
+    {
+      "check": "Staff Officer I (SO I) cannot write /admin/organization/wings",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing Head cannot write /admin/users",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing Head cannot write /admin/users/51/status",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing Head cannot write /admin/organization/wings",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing Officer cannot write /admin/users",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing Officer cannot write /admin/users/51/status",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing Officer cannot write /admin/organization/wings",
+      "status": "Pass"
+    },
+    {
+      "check": "Create and edit map designation Chief Controller to its role",
+      "status": "Pass"
+    },
+    {
+      "check": "Create and edit map designation Deputy Director to its role",
+      "status": "Pass"
+    },
+    {
+      "check": "Create and edit map designation Director General to its role",
+      "status": "Pass"
+    },
+    {
+      "check": "Create and edit map designation Intern to its role",
+      "status": "Pass"
+    },
+    {
+      "check": "Create and edit map designation Research Officer to its role",
+      "status": "Pass"
+    },
+    {
+      "check": "Create and edit map designation Staff Officer I (SO I) to its role",
+      "status": "Pass"
+    },
+    {
+      "check": "Create and edit map designation Wing Head to its role",
+      "status": "Pass"
+    },
+    {
+      "check": "Create and edit map designation Wing Officer to its role",
+      "status": "Pass"
+    },
+    {
+      "check": "Inactive wing cannot be assigned and failed edit preserves the account",
+      "status": "Pass"
+    },
+    {
+      "check": "Duplicate wings name is rejected without duplicate rows",
+      "status": "Pass"
+    },
+    {
+      "check": "Duplicate categories name is rejected without duplicate rows",
+      "status": "Pass"
+    },
+    {
+      "check": "Concurrent account edits keep designation and role consistent",
+      "status": "Pass"
+    },
+    {
+      "check": "Repeated disable requests invalidate sessions without duplicate disable events",
+      "status": "Pass"
+    }
+  ]
+}

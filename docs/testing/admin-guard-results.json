@@ -1,0 +1,83 @@
+{
+  "date": "2026-11-26T06:24:02.535Z",
+  "scope": "Existing QA schema; settings restored, fixtures retired, last-admin checks blocked.",
+  "results": [
+    {
+      "check": "Disposable last-admin environment",
+      "status": "Blocked",
+      "details": "The migration account needs full privileges on the disposable schema. Last-admin checks were not run."
+    },
+    {
+      "check": "Chief Controller cannot change portal settings",
+      "status": "Pass"
+    },
+    {
+      "check": "Deputy Director cannot change portal settings",
+      "status": "Pass"
+    },
+    {
+      "check": "Director General cannot change portal settings",
+      "status": "Pass"
+    },
+    {
+      "check": "Intern cannot change portal settings",
+      "status": "Pass"
+    },
+    {
+      "check": "Research Officer cannot change portal settings",
+      "status": "Pass"
+    },
+    {
+      "check": "Staff Officer I (SO I) cannot change portal settings",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing Head cannot change portal settings",
+      "status": "Pass"
+    },
+    {
+      "check": "Wing Officer cannot change portal settings",
+      "status": "Pass"
+    },
+    {
+      "check": "Anonymous settings write is denied",
+      "status": "Pass"
+    },
+    {
+      "check": "Invalid setting payload rejected: {}",
+      "status": "Pass"
+    },
+    {
+      "check": "Invalid setting payload rejected: {\"requireReleaseAuthorization\":\"false\"}",
+      "status": "Pass"
+    },
+    {
+      "check": "Invalid setting payload rejected: {\"requireReleaseAuthorization\":0}",
+      "status": "Pass"
+    },
+    {
+      "check": "Invalid setting payload rejected: {\"requireReleaseAuthorization\":null}",
+      "status": "Pass"
+    },
+    {
+      "check": "Invalid setting payload rejected: {\"requireReleaseAuthorization\":[]}",
+      "status": "Pass"
+    },
+    {
+      "check": "Invalid setting payload rejected: {\"requireReleaseAuthorization\":true,\"unexpected\":true}",
+      "status": "Pass"
+    },
+    {
+      "check": "Save and reload release authorization false",
+      "status": "Pass"
+    },
+    {
+      "check": "Save and reload release authorization true",
+      "status": "Pass"
+    },
+    {
+      "check": "Concurrent settings writes remain consistent with the audit",
+      "status": "Pass"
+    }
+  ]
+}

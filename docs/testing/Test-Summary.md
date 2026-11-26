@@ -4,6 +4,18 @@ Prepared on 25 November 2026.
 
 ## Current status
 
+Portal settings: 18 checks passed. Last-admin safeguard tests remain Blocked by
+disposable-schema table permissions. See admin-guard-summary.md. The original QA
+setting was restored after testing.
+
+Assessment edge run: 33 checks passed across nine roles and concurrent publication
+writes. Fixed an edit/submission race that could lose abstract changes while saving
+authors. See assessment-edge-summary.md and assessment-edge-results.json.
+
+Role/account edge run: 37 checks passed, including eight staff roles, eight
+designation mappings and concurrent account updates. See role-edge-summary.md.
+Browser workflow is excluded from the current testing scope at the owner's request.
+
 Backend smoke checks passed: 53 JavaScript syntax checks, Prisma schema validation,
 QA API health and frontend HTTP availability. See backend-smoke-summary.md.
 
