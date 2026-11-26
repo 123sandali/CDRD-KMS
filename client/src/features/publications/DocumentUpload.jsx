@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import { useNavigate } from 'react-router-dom';
+import { useToast } from '../../context/useToast';
 import AttachmentActions from './AttachmentActions';
 
 const documentTypes = [
@@ -28,6 +29,8 @@ function UploadPicker({ id, title, label, accept, count, ready, disabled, onChan
 }
 
 export default function DocumentUpload({ publicationId, saving, hasUnsavedChanges, onBusyChange }) {
+  const navigate = useNavigate();
+  const { showToast, confirmAction } = useToast();
   const [files, setFiles] = useState([]);
   const [progress, setProgress] = useState(0);
   const [uploadingName, setUploadingName] = useState('');
@@ -39,7 +42,6 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
   const [videoUrl, setVideoUrl] = useState('');
   const [videoTitle, setVideoTitle] = useState('');
   const busy = action !== null;
-  // Only saved PDF and Word files count toward the submission requirement.
   const documentCount = files.filter(file => documentTypes.includes(file.mimeType)).length;
   const imageCount = files.filter(file => file.mimeType.startsWith('image/')).length;
   const hasDocument = documentCount > 0;
@@ -48,22 +50,31 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
     let active = true;
     api.get(`/publications/${publicationId}/attachments`)
       .then(({ data }) => {
-        // Keep recent uploads if the attachment list was fetched before they finished.
         if (active) setFiles(previous => [...data, ...previous.filter(file => !data.some(item => item.id === file.id))]);
       })
       .catch(err => {
-        if (active) setLoadError(err.response?.data?.message || 'Unable to load attachments. Check that the server is running.');
+        if (!active) return;
+        const message = err.response?.data?.message
+          || 'Unable to load attachments. Check that the server is running.';
+        setLoadError(message);
+        showToast(message, 'error');
       })
       .finally(() => {
         if (active) setLoadingFiles(false);
       });
     return () => { active = false; };
-  }, [publicationId, retryLoad]);
-
-  const navigate = useNavigate();
+  }, [publicationId, retryLoad, showToast]);
 
   async function submitPublication() {
-    if (!window.confirm('Submit this publication for assessment?')) return;
+    const ok = await confirmAction({
+      message: 'Submit this publication for assessment?',
+      confirmLabel: 'Submit',
+      danger: false
+    });
+    if (!ok) {
+      showToast('Submission cancelled.', 'info');
+      return;
+    }
 
     setError('');
     setAction('submit');
@@ -76,7 +87,9 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
         state: { message: 'Publication submitted successfully for review!' }
       });
     } catch (err) {
-      setError(err.response?.data?.message || 'Submission failed');
+      const message = err.response?.data?.message || 'Submission failed';
+      setError(message);
+      showToast(message, 'error');
     } finally {
       setAction(null);
       onBusyChange(false);
@@ -84,9 +97,15 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
   }
 
   async function deletePublication() {
-    if (!window.confirm(
-      'Delete this draft?\n\nThis will permanently remove the draft and any uploaded files. This cannot be undone.'
-    )) return;
+    const ok = await confirmAction({
+      message: 'Delete this draft? This will permanently remove the draft and any uploaded files. This cannot be undone.',
+      confirmLabel: 'Delete draft',
+      danger: true
+    });
+    if (!ok) {
+      showToast('Draft deletion cancelled.', 'info');
+      return;
+    }
 
     setError('');
     setAction('delete');
@@ -99,7 +118,9 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
         state: { message: 'Draft deleted.' }
       });
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to delete the draft.');
+      const message = err.response?.data?.message || 'Unable to delete the draft.';
+      setError(message);
+      showToast(message, 'error');
       setAction(null);
       onBusyChange(false);
     }
@@ -112,7 +133,9 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
     setError('');
 
     if (!/\.(pdf|doc|docx|jpe?g|png|webp)$/i.test(file.name) || file.size > 25 * 1024 * 1024) {
-      setError('Select a PDF, DOC, DOCX, JPG, PNG, or WebP file up to 25 MB.');
+      const message = 'Select a PDF, DOC, DOCX, JPG, PNG, or WebP file up to 25 MB.';
+      setError(message);
+      showToast(message, 'error');
       e.target.value = '';
       return;
     }
@@ -138,8 +161,11 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
       );
 
       setFiles(previous => [...previous, data]);
+      showToast(`"${data.fileName}" uploaded.`, 'success');
     } catch (err) {
-      setError(err.response?.data?.message || 'Upload failed.');
+      const message = err.response?.data?.message || 'Upload failed.';
+      setError(message);
+      showToast(message, 'error');
     } finally {
       setAction(null);
       onBusyChange(false);
@@ -161,8 +187,11 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
       setFiles(previous => [...previous, data]);
       setVideoUrl('');
       setVideoTitle('');
+      showToast('YouTube link added.', 'success');
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to add the YouTube link.');
+      const message = err.response?.data?.message || 'Unable to add the YouTube link.';
+      setError(message);
+      showToast(message, 'error');
     } finally {
       setAction(null);
       onBusyChange(false);
@@ -171,9 +200,7 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
 
   return (
     <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6">
-      <h2 className="mb-4 text-lg font-bold text-cdrd-navy">
-        Attachments
-      </h2>
+      <h2 className="mb-4 text-lg font-bold text-cdrd-navy">Attachments</h2>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <UploadPicker id="publication-document" title="Document (required)" label="Upload document"

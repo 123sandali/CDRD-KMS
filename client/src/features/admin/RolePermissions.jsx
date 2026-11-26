@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import AdminNavigation from './AdminNavigation';
+import { useToast } from '../../context/useToast';
 
 const labels = {
   'publication:read': 'Read published work',
@@ -13,13 +14,12 @@ const labels = {
 };
 
 function PermissionForm({ role, editablePermissions, onSaved }) {
+  const { showToast } = useToast();
   const [selected, setSelected] = useState(
     role.permissions.filter(key => editablePermissions.includes(key))
   );
   const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useState(null);
 
-  // Display permissions that this form cannot edit.
   const fixed = role.permissions.filter(key => !editablePermissions.includes(key));
   const changed = editablePermissions.some(
     key => selected.includes(key) !== role.permissions.includes(key)
@@ -28,21 +28,15 @@ function PermissionForm({ role, editablePermissions, onSaved }) {
   async function save(event) {
     event.preventDefault();
     setSaving(true);
-    setFeedback(null);
-
     try {
       const { data } = await api.put(`/admin/role-permissions/${role.id}`, {
         permissions: selected
       });
-
       setSelected(data.permissions);
       onSaved(role.id, [...fixed, ...data.permissions]);
-      setFeedback({ message: 'Permissions saved.' });
+      showToast('Permissions saved.', 'success');
     } catch (error) {
-      setFeedback({
-        error: true,
-        message: error.response?.data?.message || 'Unable to save permissions.'
-      });
+      showToast(error.response?.data?.message || 'Unable to save permissions.', 'error');
     } finally {
       setSaving(false);
     }
@@ -65,7 +59,6 @@ function PermissionForm({ role, editablePermissions, onSaved }) {
                 setSelected(current => checked
                   ? [...current, key]
                   : current.filter(permission => permission !== key));
-                setFeedback(null);
               }}
             />
             {labels[key] || key}
@@ -84,28 +77,16 @@ function PermissionForm({ role, editablePermissions, onSaved }) {
           Super Admin permissions are locked.
         </p>
       ) : (
-        <button
-          type="submit"
-          disabled={saving || !changed}
-          className="mt-5 cdrd-button"
-        >
+        <button type="submit" disabled={saving || !changed} className="mt-5 cdrd-button">
           {saving ? 'Saving…' : 'Save permissions'}
         </button>
-      )}
-
-      {feedback && (
-        <p
-          role={feedback.error ? 'alert' : 'status'}
-          className={feedback.error ? 'mt-3 text-red-600' : 'mt-3 text-green-700'}
-        >
-          {feedback.message}
-        </p>
       )}
     </form>
   );
 }
 
 export default function RolePermissions() {
+  const { showToast } = useToast();
   const [data, setData] = useState(null);
   const [roleId, setRoleId] = useState('');
   const [error, setError] = useState('');
@@ -119,13 +100,15 @@ export default function RolePermissions() {
       })
       .catch(err => {
         if (controller.signal.aborted) return;
-        setError(err.response?.status === 403
+        const message = err.response?.status === 403
           ? 'Super Admin access is required.'
-          : 'Unable to load roles. Refresh the page to try again.');
+          : 'Unable to load roles. Refresh the page to try again.';
+        setError(message);
+        showToast(message, 'error');
       });
 
     return () => controller.abort();
-  }, []);
+  }, [showToast]);
 
   const role = data?.roles.find(item => String(item.id) === roleId);
 
