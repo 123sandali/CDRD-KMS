@@ -4,28 +4,46 @@ import { useAuth } from './context/useAuth.js';
 import ProtectedRoute from './components/ProtectedRoute';
 import AppLayout from './components/layout/AppLayout';
 import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
+const Dashboard = lazy(() => import('./pages/Dashboard'));
 import ChangePassword from './pages/ChangePassword';
-import Help from './pages/Help';
-import Profile from './pages/Profile';
+const Help = lazy(() => import('./pages/Help'));
+const Profile = lazy(() => import('./pages/Profile'));
 import Unauthorized from './pages/Unauthorized';
-import PublicationForm from './features/publications/PublicationForm.jsx';
-import MyPublications from './features/publications/MyPublications';
-import SubmissionHistory from './features/publications/SubmissionHistory';
-import AssessmentQueue from './features/assessments/AssessmentQueue';
-import AssessmentReview from './features/assessments/AssessmentReview';
-import ReleasePublications from './features/publications/ReleasePublications';
-import KnowledgeLibrary from './features/publications/KnowledgeLibrary';
-import PublicationDetails from './features/publications/PublicationDetails';
-import PublicationReader from './features/publications/PublicationReader';
-import UserManagement from './features/admin/UserManagement';
-import CreateUser from './features/admin/CreateUser';
-import EditUser from './features/admin/EditUser';
-import OrganizationManagement from './features/admin/OrganizationManagement';
-import ActivityHistory from './features/admin/ActivityHistory';
-import PublicationAccess from './features/admin/PublicationAccess';
-import PortalSettings from './features/admin/PortalSettings';
-import RolePermissions from './features/admin/RolePermissions';
+// Load screen code only when its route is opened.
+const PublicationForm = lazy(() => import('./features/publications/PublicationForm.jsx'));
+const MyPublications = lazy(() => import('./features/publications/MyPublications'));
+const SubmissionHistory = lazy(() => import('./features/publications/SubmissionHistory'));
+const AssessmentQueue = lazy(() => import('./features/assessments/AssessmentQueue'));
+const AssessmentReview = lazy(() => import('./features/assessments/AssessmentReview'));
+const ReleasePublications = lazy(() => import('./features/publications/ReleasePublications'));
+const KnowledgeLibrary = lazy(() => import('./features/publications/KnowledgeLibrary'));
+const PublicationDetails = lazy(() => import('./features/publications/PublicationDetails'));
+const PublicationReader = lazy(() => import('./features/publications/PublicationReader'));
+const UserManagement = lazy(() => import('./features/admin/UserManagement'));
+const CreateUser = lazy(() => import('./features/admin/CreateUser'));
+const EditUser = lazy(() => import('./features/admin/EditUser'));
+const OrganizationManagement = lazy(() => import('./features/admin/OrganizationManagement'));
+const ActivityHistory = lazy(() => import('./features/admin/ActivityHistory'));
+const PublicationAccess = lazy(() => import('./features/admin/PublicationAccess'));
+const PortalSettings = lazy(() => import('./features/admin/PortalSettings'));
+const RolePermissions = lazy(() => import('./features/admin/RolePermissions'));
+
+// A failed screen download should offer recovery instead of leaving a blank page.
+class PageBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (this.state.failed) return (
+      <main className="p-8">
+        <p role="alert">Unable to open this page. Check your connection and reload.</p>
+        <button type="button" className="cdrd-button mt-4" onClick={() => window.location.reload()}>
+          Reload page
+        </button>
+      </main>
+    );
+    return this.props.children;
+  }
+}
 
 // Users with temporary passwords need this route before they can enter the portal.
 function PasswordRoute() {
@@ -41,6 +59,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <PageBoundary>
+        <Suspense fallback={<p role="status" className="p-8">Loading page...</p>}>
         <Routes>
           {/* Sign-in, password change, and access denied. */}
           <Route path="/login" element={<Login />} />
@@ -140,7 +160,10 @@ export default function App() {
           {/* Send unknown URLs through the dashboard sign-in check. */}
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
+        </Suspense>
+        </PageBoundary>
       </AuthProvider>
     </BrowserRouter>
   );
 }
+import { Component, lazy, Suspense } from 'react';
