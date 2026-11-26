@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-25T10:25:14.769Z",
+  "scope": "QA HTTP session and CORS checks. Does not simulate browser cookie enforcement.",
+  "results": [
+    {
+      "check": "Session cookie is HttpOnly, Strict and API scoped",
+      "status": "Pass"
+    },
+    {
+      "check": "Authenticated profile works before logout",
+      "status": "Pass"
+    },
+    {
+      "check": "Logout expires the API cookie",
+      "status": "Pass"
+    },
+    {
+      "check": "Profile rejects requests without a cookie after logout",
+      "status": "Pass"
+    },
+    {
+      "check": "Copied session cookie cannot be replayed after logout",
+      "status": "Pass"
+    },
+    {
+      "check": "CORS preflight selects only the configured origin (http://localhost:5174)",
+      "status": "Pass"
+    },
+    {
+      "check": "CORS preflight selects only the configured origin (https://untrusted.example)",
+      "status": "Pass"
+    }
+  ]
+}
