@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import api from '../../api/axios';
+import { useToast } from '../../context/ToastContext';
 import DocumentUpload from './DocumentUpload';
 
 const schema = z.object({
@@ -19,6 +20,7 @@ const schema = z.object({
 export default function PublicationForm() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [options, setOptions] = useState({});
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(!!id);
@@ -55,13 +57,15 @@ export default function PublicationForm() {
           setLoadedDraftId(id);
         }
       } catch (err) {
-        setError(err.response?.data?.message || err.message);
+        const message = err.response?.data?.message || err.message;
+        setError(message);
+        showToast(message, 'error');
       } finally {
         setLoading(false);
       }
     }
     load();
-  }, [id, reset]);
+  }, [id, reset, showToast]);
 
   const save = async values => {
     setError('');
@@ -74,14 +78,20 @@ export default function PublicationForm() {
     try {
       if (id) {
         await api.patch(`/publications/${id}`, data);
-        navigate('/my-publications', { replace: true });
+        navigate('/my-publications', {
+          replace: true,
+          state: { message: 'Publication updated successfully.' }
+        });
       } else {
         // Save first so uploads have a publication ID to attach to.
         const { data: draft } = await api.post('/publications', data);
+        showToast('Draft created. You can now upload files and submit for review.', 'success');
         navigate(`/publications/${draft.id}/edit`, { replace: true });
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to save publication');
+      const message = err.response?.data?.message || 'Unable to save publication';
+      setError(message);
+      showToast(message, 'error');
     }
   };
 
@@ -144,7 +154,8 @@ export default function PublicationForm() {
         {error && <p role="alert" className="text-red-600">{error}</p>}
 
         <div className="flex flex-wrap items-center gap-4">
-          <button disabled={isSubmitting || attachmentBusy} className="rounded-lg bg-cdrd-orange px-6 py-3 font-semibold text-white disabled:opacity-50">
+          <button disabled={isSubmitting || attachmentBusy}
+            className="rounded-lg bg-cdrd-orange px-6 py-3 font-semibold text-white disabled:opacity-50">
             {isSubmitting ? 'Saving...' : 'Save Draft'}
           </button>
           <Link to="/my-publications" className="font-semibold text-cdrd-navy">

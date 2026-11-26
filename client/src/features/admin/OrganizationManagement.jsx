@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import AdminNavigation from './AdminNavigation';
+import { useToast } from '../../context/ToastContext';
 
 const emptyForm = { name: '', isActive: true };
 
 function OrganizationItems({ kind, label, onSavingChange }) {
+  const { showToast, confirmAction } = useToast();
   const [items, setItems] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
@@ -12,7 +14,6 @@ function OrganizationItems({ kind, label, onSavingChange }) {
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [saveError, setSaveError] = useState('');
-  const [message, setMessage] = useState('');
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
@@ -20,12 +21,16 @@ function OrganizationItems({ kind, label, onSavingChange }) {
     api.get(`/admin/organization/${kind}`)
       .then(({ data }) => { if (active) setItems(data); })
       .catch(err => {
-        if (active) setLoadError(err.response?.status === 403
-          ? 'Super Admin access is required.' : 'Unable to load items. Please try again.');
+        if (!active) return;
+        const message = err.response?.status === 403
+          ? 'Super Admin access is required.'
+          : 'Unable to load items. Please try again.';
+        setLoadError(message);
+        showToast(message, 'error');
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [kind, retry]);
+  }, [kind, retry, showToast]);
 
   function clearForm() {
     setEditingId(null);
@@ -36,15 +41,29 @@ function OrganizationItems({ kind, label, onSavingChange }) {
   async function save(event) {
     event.preventDefault();
     const name = form.name.trim();
-    if (name.length < 2) return setSaveError('Enter a name with at least two characters.');
+    if (name.length < 2) {
+      const message = 'Enter a name with at least two characters.';
+      setSaveError(message);
+      showToast(message, 'error');
+      return;
+    }
+
     const previous = items.find(item => item.id === editingId);
-    if (previous?.isActive && !form.isActive &&
-        !window.confirm('Deactivate this item? Existing publications will retain it.')) return;
+    if (previous?.isActive && !form.isActive) {
+      const ok = await confirmAction({
+        message: `Deactivate "${previous.name}"? Existing publications will retain it.`,
+        confirmLabel: 'Deactivate',
+        danger: true
+      });
+      if (!ok) {
+        showToast('Deactivation cancelled.', 'info');
+        return;
+      }
+    }
 
     setSaving(true);
     onSavingChange(true);
     setSaveError('');
-    setMessage('');
     try {
       const url = `/admin/organization/${kind}`;
       const payload = { name, isActive: form.isActive };
@@ -55,10 +74,13 @@ function OrganizationItems({ kind, label, onSavingChange }) {
       setItems(current => [...current.filter(item => item.id !== data.id), data]
         .sort((a, b) => a.name.localeCompare(b.name)));
       clearForm();
-      setMessage(`${label} saved successfully.`);
+      showToast(`${label} saved successfully.`, 'success');
     } catch (err) {
-      setSaveError(err.response?.status === 409 ? 'An item with that name already exists.'
-        : err.response?.data?.message || 'Unable to save. Check the name and try again.');
+      const message = err.response?.status === 409
+        ? 'An item with that name already exists.'
+        : err.response?.data?.message || 'Unable to save. Check the name and try again.';
+      setSaveError(message);
+      showToast(message, 'error');
     } finally {
       setSaving(false);
       onSavingChange(false);
@@ -91,31 +113,37 @@ function OrganizationItems({ kind, label, onSavingChange }) {
       </form>
 
       <section aria-label={`${label} list`} aria-busy={loading} className="cdrd-card">
-        {message && <p role="status" className="mb-4 text-green-700">{message}</p>}
         {loading && <p role="status">Loading items...</p>}
-        {!loading && loadError && <div role="alert">
-          <p className="text-red-600">{loadError}</p>
-          <button onClick={() => { setLoading(true); setLoadError(''); setRetry(value => value + 1); }} className="mt-3 cdrd-button cdrd-button--secondary">Try Again</button>
-        </div>}
-        {!loading && !loadError && <>
-          <p className="mb-4 text-sm text-cdrd-secondary-text">{items.length} items · {items.filter(item => item.isActive).length} active</p>
-          {items.length === 0 && <p>No items yet. Add one using the form.</p>}
-          {items.map(item => <article key={item.id} className="flex items-center justify-between gap-4 border-b border-cdrd-line py-4 last:border-0">
-            <div>
-              <h2 className="break-words font-semibold text-cdrd-navy">{item.name}</h2>
-              <span className={`cdrd-status mt-1 ${item.isActive ? 'cdrd-status--success' : 'cdrd-status--error'}`}>
-                {item.isActive ? 'Active' : 'Inactive'}
-              </span>
-            </div>
-            <button disabled={saving} onClick={() => {
-              setEditingId(item.id);
-              setForm({ name: item.name, isActive: item.isActive });
-              setSaveError('');
-              setMessage('');
-              document.getElementById('organization-name')?.focus();
-            }} aria-label={`Edit ${item.name}`} className="font-semibold text-cdrd-orange disabled:opacity-40">Edit</button>
-          </article>)}
-        </>}
+        {!loading && loadError && (
+          <div role="alert">
+            <p className="text-red-600">{loadError}</p>
+            <button onClick={() => { setLoading(true); setLoadError(''); setRetry(value => value + 1); }} className="mt-3 cdrd-button cdrd-button--secondary">Try Again</button>
+          </div>
+        )}
+        {!loading && !loadError && (
+          <>
+            <p className="mb-4 text-sm text-cdrd-secondary-text">
+              {items.length} items · {items.filter(item => item.isActive).length} active
+            </p>
+            {items.length === 0 && <p>No items yet. Add one using the form.</p>}
+            {items.map(item => (
+              <article key={item.id} className="flex items-center justify-between gap-4 border-b border-cdrd-line py-4 last:border-0">
+                <div>
+                  <h2 className="break-words font-semibold text-cdrd-navy">{item.name}</h2>
+                  <span className={`cdrd-status mt-1 ${item.isActive ? 'cdrd-status--success' : 'cdrd-status--error'}`}>
+                    {item.isActive ? 'Active' : 'Inactive'}
+                  </span>
+                </div>
+                <button disabled={saving} onClick={() => {
+                  setEditingId(item.id);
+                  setForm({ name: item.name, isActive: item.isActive });
+                  setSaveError('');
+                  document.getElementById('organization-name')?.focus();
+                }} aria-label={`Edit ${item.name}`} className="font-semibold text-cdrd-orange disabled:opacity-40">Edit</button>
+              </article>
+            ))}
+          </>
+        )}
       </section>
     </div>
   );
@@ -131,11 +159,13 @@ export default function OrganizationManagement() {
       <h1 className="cdrd-page-title">Wings & Categories</h1>
       <p className="mt-2 text-cdrd-secondary-text">Maintain publication wings and research categories.</p>
       <nav aria-label="Organization lists" className="mt-6 flex gap-3">
-        {['wings', 'categories'].map(value => <button key={value} aria-pressed={kind === value}
-          onClick={() => setKind(value)} disabled={savingTab}
-          className={`rounded-lg border px-4 py-2 font-semibold ${kind === value ? 'bg-cdrd-navy text-white' : 'bg-white text-cdrd-navy'}`}>
-          {value === 'wings' ? 'Wings' : 'Categories'}
-        </button>)}
+        {['wings', 'categories'].map(value => (
+          <button key={value} aria-pressed={kind === value}
+            onClick={() => setKind(value)} disabled={savingTab}
+            className={`rounded-lg border px-4 py-2 font-semibold ${kind === value ? 'bg-cdrd-navy text-white' : 'bg-white text-cdrd-navy'}`}>
+            {value === 'wings' ? 'Wings' : 'Categories'}
+          </button>
+        ))}
       </nav>
       <OrganizationItems key={kind} kind={kind} label={kind === 'wings' ? 'Wing' : 'Category'} onSavingChange={setSavingTab} />
     </div>
