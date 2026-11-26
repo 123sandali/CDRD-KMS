@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import api from '../../api/axios';
+import { useToast } from '../../context/ToastContext';
 
 export default function PublicationReader({ assessment = false }) {
   const { id, fileId } = useParams();
@@ -11,6 +12,7 @@ export default function PublicationReader({ assessment = false }) {
 }
 
 function PdfReader({ back, fileId, fileName }) {
+  const { showToast } = useToast();
   const [pages, setPages] = useState([]);
   const [error, setError] = useState('');
   const [finished, setFinished] = useState(false);
@@ -72,20 +74,20 @@ function PdfReader({ back, fileId, fileName }) {
         }
         if (controller.signal.aborted) return;
 
-        // This specific API response marks the end once at least one page loaded.
         if (err.response?.status === 404 && message === 'This PDF has no such page.' && nextPage.current > 1) {
           setFinished(true);
         } else {
-          setError(err.response?.status === 401
+          const finalMessage = err.response?.status === 401
             ? 'Your session expired. Sign in again to preview this file.'
-            : message);
+            : message;
+          setError(finalMessage);
+          showToast(finalMessage, 'error');
         }
       } finally {
         loading = false;
       }
     }
 
-    // Fetch the next page as the reader approaches the bottom.
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) void loadPage();
     }, { rootMargin: '1200px 0px' });
@@ -98,7 +100,7 @@ function PdfReader({ back, fileId, fileName }) {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [fileId, retry]);
+  }, [fileId, retry, showToast]);
 
   return (
     <main className="min-h-dvh bg-cdrd-background">

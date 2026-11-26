@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import AdminNavigation from './AdminNavigation';
+import { useToast } from '../../context/ToastContext';
 
 function AccessForm({ publication }) {
+  const { showToast } = useToast();
   const [visibility, setVisibility] = useState(
     publication.accessRule?.visibility ?? 'ALL_STAFF'
   );
@@ -11,28 +13,21 @@ function AccessForm({ publication }) {
   );
   const [isShown, setIsShown] = useState(publication.accessRule?.isShown ?? true);
   const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useState(null);
 
   async function save(event) {
     event.preventDefault();
     setSaving(true);
-    setFeedback(null);
-
     try {
       const { data } = await api.put(
         `/admin/publication-access/${publication.id}`,
         { visibility, allowDownload, isShown }
       );
-
       setIsShown(data.isShown);
       setVisibility(data.visibility);
       setAllowDownload(data.allowDownload);
-      setFeedback({ message: 'Access settings saved.' });
+      showToast(`Access settings saved for "${publication.title}".`, 'success');
     } catch (error) {
-      setFeedback({
-        error: true,
-        message: error.response?.data?.message || 'Unable to save access settings.'
-      });
+      showToast(error.response?.data?.message || 'Unable to save access settings.', 'error');
     } finally {
       setSaving(false);
     }
@@ -53,10 +48,7 @@ function AccessForm({ publication }) {
             Visibility
             <select
               value={visibility}
-              onChange={event => {
-                setVisibility(event.target.value);
-                setFeedback(null);
-              }}
+              onChange={event => setVisibility(event.target.value)}
               className="cdrd-control"
             >
               <option value="ALL_STAFF">All staff</option>
@@ -68,10 +60,7 @@ function AccessForm({ publication }) {
             <input
               type="checkbox"
               checked={allowDownload}
-              onChange={event => {
-                setAllowDownload(event.target.checked);
-                setFeedback(null);
-              }}
+              onChange={event => setAllowDownload(event.target.checked)}
             />
             Allow downloads
           </label>
@@ -80,7 +69,7 @@ function AccessForm({ publication }) {
             <span>Appearance</span>
             <button type="button" role="switch" aria-checked={isShown}
               aria-label={`Show ${publication.title}`}
-              onClick={() => { setIsShown(current => !current); setFeedback(null); }}
+              onClick={() => setIsShown(current => !current)}
               className={`flex h-7 w-20 items-center justify-between rounded-full px-1.5 text-[11px] font-bold text-white focus-visible:outline-2 focus-visible:outline-cdrd-blue ${isShown ? 'bg-cdrd-orange' : 'bg-slate-600'}`}>
               <span className={`size-4 rounded-full bg-white ${isShown ? 'order-2' : ''}`} />
               {isShown ? 'SHOW' : 'HIDE'}
@@ -92,20 +81,12 @@ function AccessForm({ publication }) {
           </button>
         </fieldset>
       </form>
-
-      {feedback && (
-        <p
-          role={feedback.error ? 'alert' : 'status'}
-          className={feedback.error ? 'mt-2 text-red-600' : 'mt-2 text-green-700'}
-        >
-          {feedback.message}
-        </p>
-      )}
     </article>
   );
 }
 
 export default function PublicationAccess() {
+  const { showToast } = useToast();
   const [search, setSearch] = useState('');
   const [request, setRequest] = useState({ page: 1 });
   const [result, setResult] = useState(null);
@@ -113,25 +94,19 @@ export default function PublicationAccess() {
   useEffect(() => {
     let active = true;
 
-    api.get('/admin/publication-access', {
-      params: { ...request, limit: 20 }
-    })
-      .then(({ data }) => {
-        if (active) setResult({ request, data });
-      })
+    api.get('/admin/publication-access', { params: { ...request, limit: 20 } })
+      .then(({ data }) => { if (active) setResult({ request, data }); })
       .catch(error => {
         if (!active) return;
-
-        setResult({
-          request,
-          error: error.response?.status === 403
-            ? 'Super Admin access is required.'
-            : 'Unable to load publications.'
-        });
+        const message = error.response?.status === 403
+          ? 'Super Admin access is required.'
+          : 'Unable to load publications.';
+        setResult({ request, error: message });
+        showToast(message, 'error');
       });
 
     return () => { active = false; };
-  }, [request]);
+  }, [request, showToast]);
 
   const current = result?.request === request ? result : null;
   const data = current?.data;
@@ -160,9 +135,7 @@ export default function PublicationAccess() {
             className="cdrd-control"
           />
         </label>
-        <button type="submit" className="cdrd-button">
-          Search
-        </button>
+        <button type="submit" className="cdrd-button">Search</button>
       </form>
 
       <section aria-label="Publication access rules" aria-busy={!current} className="mt-6 cdrd-card">
