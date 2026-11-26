@@ -15,7 +15,7 @@ const loginLimiter = rateLimit({
 });
 
 router.post('/login', loginLimiter, wrap(auth.login));
-router.post('/logout', auth.logout);
+router.post('/logout', wrap(auth.logout));
 // Keep these routes open to signed-in users who still need to change a temporary password.
 router.get('/me', requireAuth, auth.me);
 router.post('/change-password', requireAuth, wrap(auth.changePassword));

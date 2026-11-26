@@ -4,6 +4,9 @@ Prepared on 25 November 2026.
 
 ## Current status
 
+Backend smoke checks passed: 53 JavaScript syntax checks, Prisma schema validation,
+QA API health and frontend HTTP availability. See backend-smoke-summary.md.
+
 Dependency/build review: lint and build pass. Package advisories need follow-up;
 see dependency-build-summary.md. Browser approval confirmation was skipped at the
 owner's request; its remaining workflow checks are still pending.
