@@ -7,7 +7,12 @@ import { useAuth } from '../../context/useAuth';
 import { useNavigate } from 'react-router-dom';
 
 export default function AssessmentReview() {
-    const { id } = useParams();
+  const { id } = useParams();
+  // Never carry a previous submission's claim, comments or decision into another review.
+  return <SubmissionReview key={id} id={id} />;
+}
+
+function SubmissionReview({ id }) {
     const [publication, setPublication] = useState(null);
     const [error, setError] = useState('');
     const navigate = useNavigate();

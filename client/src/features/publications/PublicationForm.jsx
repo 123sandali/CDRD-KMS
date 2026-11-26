@@ -18,6 +18,11 @@ const schema = z.object({
 
 export default function PublicationForm() {
   const { id } = useParams();
+  // Each draft gets its own form state, including when switching back to a new draft.
+  return <PublicationEditor key={id || 'new'} id={id} />;
+}
+
+function PublicationEditor({ id }) {
   const navigate = useNavigate();
   const [options, setOptions] = useState({});
   const [error, setError] = useState('');
@@ -29,13 +34,15 @@ export default function PublicationForm() {
     useForm({ resolver: zodResolver(schema), defaultValues: { year: new Date().getFullYear() } });
 
   useEffect(() => {
+    const controller = new AbortController();
     async function load() {
       try {
         const [wings, categories, types] = await Promise.all([
-          api.get('/wings'),
-          api.get('/categories'),
-          api.get('/publication-types')
+          api.get('/wings', { signal: controller.signal }),
+          api.get('/categories', { signal: controller.signal }),
+          api.get('/publication-types', { signal: controller.signal })
         ]);
+        if (controller.signal.aborted) return;
 
         setOptions({
           wings: wings.data,
@@ -44,7 +51,8 @@ export default function PublicationForm() {
         });
 
         if (id) {
-          const { data } = await api.get(`/publications/${id}`);
+          const { data } = await api.get(`/publications/${id}`, { signal: controller.signal });
+          if (controller.signal.aborted) return;
           if (!['DRAFT', 'CHANGES_REQUESTED'].includes(data.status))
             throw new Error('This publication cannot be edited');
 
@@ -55,12 +63,14 @@ export default function PublicationForm() {
           setLoadedDraftId(id);
         }
       } catch (err) {
+        if (controller.signal.aborted) return;
         setError(err.response?.data?.message || err.message);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }
     load();
+    return () => controller.abort();
   }, [id, reset]);
 
   const save = async values => {

@@ -57,8 +57,12 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               {/* Authors use the same form for new and existing drafts. */}
-              <Route path="/publications/new" element={<PublicationForm />} />
-              <Route path="/publications/:id/edit" element={<PublicationForm />} />
+              <Route element={<ProtectedRoute permission="publication:create" />}>
+                <Route path="/publications/new" element={<PublicationForm />} />
+              </Route>
+              <Route element={<ProtectedRoute permission="publication:update" />}>
+                <Route path="/publications/:id/edit" element={<PublicationForm />} />
+              </Route>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/help" element={<Help />} />
               <Route path="/profile" element={<Profile />} />
@@ -68,8 +72,10 @@ export default function App() {
                 <Route path="/library/:id" element={<PublicationDetails />} />
               </Route>
               {/* Author dashboard and submission timeline. */}
-              <Route path="/my-publications" element={<MyPublications />} />
-              <Route path="/publications/:id/history" element={<SubmissionHistory />}/>
+              <Route element={<ProtectedRoute permission="publication:create" />}>
+                <Route path="/my-publications" element={<MyPublications />} />
+                <Route path="/publications/:id/history" element={<SubmissionHistory />}/>
+              </Route>
             </Route>
           </Route>
 
@@ -82,7 +88,7 @@ export default function App() {
 
               <Route
                 path="/assessments/:id"
-                element={<AssessmentReview key={window.location.pathname} />}
+                element={<AssessmentReview />}
               />
             </Route>
           </Route>
