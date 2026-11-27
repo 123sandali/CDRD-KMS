@@ -63,8 +63,13 @@ export default function SubmissionHistory() {
             </h2>
 
             <p className="mt-2 text-cdrd-muted">
-              Current status: <PublicationStatus status={current.publication.status} />
+              Current status: <PublicationStatus status={current.publication.status} isShown={current.publication.accessRule?.isShown} />
             </p>
+            {current.publication.status === 'PUBLISHED' && current.publication.accessRule?.isShown === false && (
+              <p className="mt-2 text-sm text-cdrd-muted">
+                An administrator has temporarily hidden this publication from the Knowledge Library.
+              </p>
+            )}
 
             {current.publication.status === 'CHANGES_REQUESTED' && (
               <Link to={`/publications/${id}/edit`}

@@ -7,7 +7,10 @@ const statuses = {
   PUBLISHED: ['Published', 'bg-teal-100 text-teal-900']
 };
 
-export default function PublicationStatus({ status, className = '' }) {
-  const [label, color] = statuses[status] || ['Unknown status', ''];
+export default function PublicationStatus({ status, isShown = true, className = '' }) {
+  // Hiding changes the current appearance, not the recorded publication workflow.
+  const [label, color] = status === 'PUBLISHED' && isShown === false
+    ? ['Temporarily hidden', 'bg-amber-100 text-amber-900']
+    : statuses[status] || ['Unknown status', ''];
   return <span className={`cdrd-status ${color} ${className}`}>{label}</span>;
 }

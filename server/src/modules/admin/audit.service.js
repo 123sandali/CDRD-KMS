@@ -1,6 +1,31 @@
 import { prisma } from '../../config/database.js';
+import { Prisma } from '@prisma/client';
 
-export async function getEvents({ action, userId, user, page, limit }) {
+// Match current titles and titles retained in deletion events without loading all IDs.
+async function searchPublicationEvents({ publicationTitle, action, userId, user, page, limit }) {
+  const from = Prisma.sql`
+    FROM AuditEvent a
+    LEFT JOIN Publication p ON p.id = CAST(JSON_UNQUOTE(JSON_EXTRACT(a.details, '$.publicationId')) AS UNSIGNED)
+    LEFT JOIN User u ON u.id = a.userId
+    WHERE (LOCATE(LOWER(${publicationTitle}), LOWER(p.title)) > 0
+      OR LOCATE(LOWER(${publicationTitle}), LOWER(JSON_UNQUOTE(JSON_EXTRACT(a.details, '$.title')))) > 0)
+    ${action ? Prisma.sql`AND LOCATE(${action}, a.action) > 0` : Prisma.empty}
+    ${userId ? Prisma.sql`AND a.userId = ${userId}` : Prisma.empty}
+    ${user ? Prisma.sql`AND (LOCATE(${user}, u.name) > 0 OR LOCATE(${user}, u.username) > 0)` : Prisma.empty}
+  `;
+  const [rows, counts] = await prisma.$transaction([
+    prisma.$queryRaw(Prisma.sql`
+      SELECT a.id, a.action, a.details, a.createdAt, u.id AS actorId, u.name AS actorName, u.username AS actorUsername
+      ${from} ORDER BY a.createdAt DESC, a.id DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}
+    `),
+    prisma.$queryRaw(Prisma.sql`SELECT COUNT(*) AS total ${from}`)
+  ]);
+  return [rows.map(({ actorId, actorName, actorUsername, ...event }) => ({
+    ...event, user: actorId == null ? null : { id: actorId, name: actorName, username: actorUsername }
+  })), Number(counts[0].total)];
+}
+
+export async function getEvents({ publicationTitle, action, userId, user, page, limit }) {
   const where = {
     ...(action && { action: { contains: action } }),
     ...(userId && { userId }),
@@ -9,7 +34,9 @@ export async function getEvents({ action, userId, user, page, limit }) {
     ] } } })
   };
 
-  const [events, total] = await prisma.$transaction([
+  const [events, total] = publicationTitle
+    ? await searchPublicationEvents({ publicationTitle, action, userId, user, page, limit })
+    : await prisma.$transaction([
     prisma.auditEvent.findMany({
       where,
       select: {

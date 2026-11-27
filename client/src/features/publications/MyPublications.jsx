@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import api from '../../api/axios';
 import { useToast } from '../../context/useToast';
+import PublicationStatus from './PublicationStatus';
 
 const statuses = [
   ['DRAFT', 'Drafts'],
@@ -138,9 +139,7 @@ export default function MyPublications() {
               <p className="mt-1 text-sm text-cdrd-muted">
                 {p.wing.name} · {p.type.name} · {p.year}
               </p>
-              <span className="mt-2 inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-cdrd-navy">
-                {p.status.replaceAll('_', ' ')}
-              </span>
+              <PublicationStatus status={p.status} isShown={p.accessRule?.isShown} className="mt-2" />
             </div>
 
             <div className="flex items-center gap-4">

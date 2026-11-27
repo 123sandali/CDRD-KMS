@@ -156,7 +156,8 @@ export async function getMyPublications(userId, { status, page, limit }) {
       include: {
         wing: { select: { name: true } },
         category: { select: { name: true } },
-        type: { select: { name: true } }
+        type: { select: { name: true } },
+        accessRule: { select: { isShown: true } }
       },
       orderBy: { createdAt: 'desc' },
       skip,
@@ -260,6 +261,7 @@ export async function getFeedback(id, userId) {
       id: true,
       title: true,
       status: true,
+      accessRule: { select: { isShown: true } },
       assessments: {
         select: {
           id: true,

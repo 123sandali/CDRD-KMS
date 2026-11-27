@@ -9,6 +9,14 @@ const labels = {
   createdUserId: 'Account reference', requireReleaseAuthorization: 'Manual release required'
 };
 
+const activityTypes = [
+  ['PUBLICATION', 'Publication changes'], ['ASSESSMENT_RECORDED', 'Assessment decisions'],
+  ['PUBLICATION_ACCESS_UPDATED', 'Publication settings changed'], ['PUBLICATION_PUBLISHED', 'Publications released'],
+  ['ATTACHMENT_UPLOADED', 'Files uploaded'], ['YOUTUBE_LINK_ADDED', 'YouTube links added'],
+  ['USER', 'Account changes'], ['ORGANIZATION_ITEM', 'Wing and category changes'],
+  ['ROLE_PERMISSIONS_UPDATED', 'Role permissions changed'], ['RELEASE_SETTING_UPDATED', 'Portal settings changed']
+];
+
 function readable(value) {
   const text = String(value).replaceAll('_', ' ').toLowerCase();
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -27,7 +35,7 @@ function displayValue(key, value) {
 
 export default function ActivityHistory() {
   const { showToast } = useToast();
-  const [filters, setFilters] = useState({ action: '', user: '' });
+  const [filters, setFilters] = useState({ publicationTitle: '', action: '', user: '' });
   const [request, setRequest] = useState({ page: 1 });
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -62,6 +70,7 @@ export default function ActivityHistory() {
 
     load({
       page: 1,
+      ...(filters.publicationTitle.trim() && { publicationTitle: filters.publicationTitle.trim() }),
       ...(filters.action.trim() && { action: filters.action.trim() }),
       ...(filters.user.trim() && { user: filters.user.trim() })
     });
@@ -75,15 +84,26 @@ export default function ActivityHistory() {
 
       <form onSubmit={search} className="mt-6 flex flex-wrap items-end gap-4">
         <div>
-          <label htmlFor="activity-action" className="block font-medium">Action</label>
+          <label htmlFor="activity-title" className="block font-medium">Publication title</label>
           <input
-            id="activity-action"
-            value={filters.action}
-            onChange={event => setFilters(current => ({ ...current, action: event.target.value }))}
-            maxLength={100}
-            placeholder="e.g. USER or PUBLICATION"
+            id="activity-title"
+            type="search"
+            value={filters.publicationTitle}
+            onChange={event => setFilters(current => ({ ...current, publicationTitle: event.target.value }))}
+            maxLength={255}
+            placeholder="Enter a publication title"
             className="mt-2 cdrd-control"
           />
+        </div>
+
+        <div>
+          <label htmlFor="activity-action" className="block font-medium">Activity type</label>
+          <select id="activity-action" value={filters.action}
+            onChange={event => setFilters(current => ({ ...current, action: event.target.value }))}
+            className="mt-2 cdrd-control">
+            <option value="">All activity</option>
+            {activityTypes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
         </div>
 
         <div>
@@ -104,7 +124,7 @@ export default function ActivityHistory() {
         <button
           type="button"
           onClick={() => {
-            setFilters({ action: '', user: '' });
+            setFilters({ publicationTitle: '', action: '', user: '' });
             load({ page: 1 });
           }}
           className="cdrd-button cdrd-button--secondary"
@@ -129,23 +149,34 @@ export default function ActivityHistory() {
           <>
             <p role="status" className="mb-4 text-sm text-cdrd-secondary-text">
               {result.total} event{result.total === 1 ? '' : 's'} found
+              {request.action && (
+                <span className="ml-2 rounded-full bg-blue-50 px-3 py-1 font-medium text-cdrd-navy">
+                  {activityTypes.find(([value]) => value === request.action)?.[1] || readable(request.action)}
+                </span>
+              )}
             </p>
 
             {result.events.length === 0 && (
               <p className="py-6 text-cdrd-secondary-text">No activity matches these filters.</p>
             )}
 
-            {result.events.map(event =>(
+            {result.events.map(event => {
+              const subject = event.publication?.title || event.details?.title || event.account?.name;
+              // A specific applied filter already explains the activity for every row.
+              const showActivity = subject && event.action !== request.action;
+              return (
               <article key={event.id} className="border-b border-cdrd-line py-4 last:border-0">
-                <h2 className="font-semibold text-cdrd-navy">{readable(event.action)}</h2>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <h2 className="min-w-0 break-words font-semibold text-cdrd-navy">{subject || readable(event.action)}</h2>
+                  {showActivity && <span className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs text-cdrd-secondary-text">{readable(event.action)}</span>}
+                </div>
 
-                <p className="mt-2 text-sm text-cdrd-secondary-text">
-                  {event.user ? `${event.user.name} (@${event.user.username})` : 'No user recorded'}
-                </p>
-
-                <time dateTime={event.createdAt} className="mt-1 block text-sm text-cdrd-secondary-text">
-                  {new Date(event.createdAt).toLocaleString('en-LK', { timeZone: 'Asia/Colombo' })}
-                </time>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-cdrd-secondary-text">
+                  <p>{event.user ? `${event.user.name} (@${event.user.username})` : 'No user recorded'}</p>
+                  <time dateTime={event.createdAt}>
+                    {new Date(event.createdAt).toLocaleString('en-LK', { timeZone: 'Asia/Colombo' })}
+                  </time>
+                </div>
 
                 {event.details != null && (
                   <details className="mt-3">
@@ -167,7 +198,8 @@ export default function ActivityHistory() {
                   </details>
                 )}
               </article>
-            ))}
+              );
+            })}
 
             {result.totalPages > 1 && (
               <nav aria-label="Activity pages" className="mt-6 flex items-center justify-center gap-4">

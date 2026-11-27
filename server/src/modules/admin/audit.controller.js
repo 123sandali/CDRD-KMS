@@ -3,6 +3,7 @@ import { getEvents } from './audit.service.js';
 
 export async function getHistory(req, res) {
   const query = z.object({
+    publicationTitle: z.string().trim().min(1).max(255).optional(),
     action: z.string().trim().min(1).max(100).optional(),
 
     user: z.string().trim().min(1).max(100).optional(),

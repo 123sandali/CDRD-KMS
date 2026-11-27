@@ -25,7 +25,6 @@ export async function login(username, password) {
     env.JWT_SECRET,
     { expiresIn: '30m' }
   );
-
   return { token, mustChangePassword: user.mustChangePassword };
 }
 
