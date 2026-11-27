@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth.js';
 import cdrdLogo from '../assets/cdrd-logo.png';
-import authBg from '../assets/background.jfif';
+import authBg from '../assets/image.png';
 
 export default function Login() {
   const { login } = useAuth();
@@ -42,7 +42,7 @@ export default function Login() {
       <main className="relative z-10 flex flex-1 items-center justify-between px-6 py-12 lg:px-20 max-w-7xl mx-auto w-full">
 
         {/* LEFT Side — Big Catchy Text (Hidden on smaller screens) */}
-        <div className="hidden lg:flex flex-col max-w-xl text-white">
+        <div className="hidden lg:flex flex-col max-w-xl text-white -translate-y-12">
           <p className="text-sm font-semibold tracking-widest text-cdrd-orange uppercase mb-4">
             Secure Knowledge Repository
           </p>
