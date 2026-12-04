@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import bcrypt from 'bcryptjs';
 import AdmZip from 'adm-zip';
@@ -58,6 +59,18 @@ try {
     return request(path + '/attachments', cookie, 'POST', form);
   }
   const list = async () => (await request(path + '/attachments', cookies[0])).json();
+  const png = await readFile('../client/src/assets/sidebar-logo.png');
+  check((await upload('SUPPORTING', undefined, cookies[0], 'figure.png', png)).status, 400);
+  check((await upload('IMAGE', undefined, cookies[0], 'figure.png', png)).status, 400);
+  check((await upload('MAIN', 'Figure', cookies[0], 'figure.png', png)).status, 400);
+  const imageResponse = await upload('SUPPORTING', 'Research diagram', cookies[0], 'figure.png', png);
+  check(imageResponse.status, 201);
+  const image = await imageResponse.json();
+  check(image.title, 'Research diagram'); check(image.mimeType, 'image/png'); check(image.isMainPaper, false);
+  const imageContent = await request(`/attachments/${image.id}/content`, cookies[0]);
+  check(imageContent.status, 200);
+  assert.deepEqual(Buffer.from(await imageContent.arrayBuffer()), png); checks++;
+  check((await request(`/attachments/${image.id}/content`, cookies[1])).status, 404);
   check((await upload('SUPPORTING')).status, 400);
   check((await upload('SUPPORTING', '   ')).status, 400);
   check((await upload('SUPPORTING', 'x'.repeat(192))).status, 400);
@@ -85,7 +98,7 @@ try {
   const concurrent = await Promise.all([upload('MAIN'), upload('MAIN')]);
   for (const result of concurrent) check(result.status, 201);
   const current = await list(); check(current.filter(file => file.isMainPaper).length, 1);
-  check(current.filter(file => !file.isMainPaper).length, 2);
+  check(current.filter(file => !file.isMainPaper).length, 3);
   check((await upload(undefined)).status, 201); // Previous clients also replace, rather than add, a main paper.
   check((await list()).filter(file => file.isMainPaper).length, 1);
   const content = await request(`/attachments/${support.id}/content`, cookies[0]);
@@ -100,8 +113,10 @@ try {
   check(library.attachments.find(file => file.id === support.id).title, 'Experiment results');
   check(library.attachments.filter(file => file.isMainPaper).length, 1);
   check(library.attachments.some(file => file.id === supportPdf.id), true);
+  check(library.attachments.find(file => file.id === image.id).title, 'Research diagram');
   await prisma.accessRule.create({ data: { publicationId, allowDownload: false } });
   check((await request(`/attachments/${support.id}/content`, cookies[1])).status, 403);
+  check((await request(`/attachments/${image.id}/content`, cookies[1])).status, 403);
   console.log(`${checks} main-paper, supporting-title, replacement and permission checks passed.`);
 } finally {
   if (publicationId) {

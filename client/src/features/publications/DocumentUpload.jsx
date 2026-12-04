@@ -79,7 +79,6 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
   const [supportingTitle, setSupportingTitle] = useState('');
   const busy = action !== null;
   const mainPaper = files.find(file => file.isMainPaper);
-  const imageCount = files.filter(file => file.mimeType.startsWith('image/')).length;
   // Supporting files do not replace the main paper required for assessment.
   const hasDocument = !!mainPaper;
 
@@ -282,33 +281,30 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
     <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6">
       <h2 className="mb-4 text-lg font-bold text-cdrd-navy">Attachments</h2>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div>
         <UploadPicker id="publication-document" title="Main paper (one PDF or Word document)" label={mainPaper ? 'Replace main paper' : 'Upload main paper'}
           accept=".pdf,.doc,.docx" count={mainPaper ? 1 : 0} ready={!loadingFiles && !loadError}
           disabled={busy || saving || loadingFiles || !!loadError} onChange={event => upload(event, 'MAIN')} />
-        <UploadPicker id="publication-image" title="Image (optional)" label="Upload image"
-          accept=".jpg,.jpeg,.png,.webp" count={imageCount} ready={!loadingFiles && !loadError}
-          disabled={busy || saving || loadingFiles || !!loadError} onChange={event => upload(event, 'IMAGE')} />
       </div>
       <p className="mt-2 text-sm text-cdrd-muted">One main paper is required. Uploading a replacement changes only the main paper.</p>
 
       <form onSubmit={addSupportingDocument} className="mt-5 border-t border-slate-200 pt-4">
-        <h3 className="mb-3 text-sm font-semibold text-cdrd-navy">Supporting documents (optional)</h3>
+        <h3 className="mb-3 text-sm font-semibold text-cdrd-navy">Supporting documents and images (optional)</h3>
         <fieldset disabled={busy || saving || loadingFiles || !!loadError} className="flex flex-wrap items-end gap-3">
           <label className="grid min-w-0 flex-1 gap-2 text-sm font-medium">
-            Document
-            <input type="file" required accept=".pdf,.doc,.docx,.txt,.odt,.xlsx,.csv,.pptx"
+            Document or image
+            <input type="file" required accept=".pdf,.doc,.docx,.txt,.odt,.xlsx,.csv,.pptx,.jpg,.jpeg,.png,.webp"
               onChange={event => setSupportingFile(event.target.files[0] || null)}
               className="min-w-0 rounded-lg border p-2 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:font-semibold file:text-cdrd-navy" />
           </label>
           <label className="grid min-w-0 flex-1 gap-2 text-sm font-medium">
-            Document title
+            Title
             <input required maxLength={191} value={supportingTitle} onChange={event => setSupportingTitle(event.target.value)}
               placeholder="e.g. Experiment results" className="min-w-0 rounded-lg border p-3" />
           </label>
-          <button type="submit" className="rounded-lg border px-4 py-3 font-semibold text-cdrd-navy disabled:opacity-50">Add document</button>
+          <button type="submit" className="rounded-lg border px-4 py-3 font-semibold text-cdrd-navy disabled:opacity-50">Add file</button>
         </fieldset>
-        <p className="mt-2 text-sm text-cdrd-muted">PDF, Word, TXT, ODT, XLSX, CSV or PPTX. Up to 25 MB each. TXT and CSV must use UTF-8. The title is shown alongside the original filename.</p>
+        <p className="mt-2 text-sm text-cdrd-muted">PDF, Word, TXT, ODT, XLSX, CSV, PPTX, JPG, PNG or WebP. Up to 25 MB each. TXT and CSV must use UTF-8. The title is shown alongside the original filename.</p>
       </form>
 
       <form onSubmit={addVideo} className="mt-4">

@@ -66,11 +66,10 @@ export async function upload(publicationId, userId, file, { kind, title } = {}) 
   if (file.originalname.length > 191) fail('Rename the file to use 191 characters or fewer.');
 
   // Older clients still upload their PDF/Word file as the main paper.
-  kind ??= imageTypes.includes(mimeType) ? 'IMAGE' : documentTypes.includes(mimeType) ? 'MAIN' : 'SUPPORTING';
+  kind ??= documentTypes.includes(mimeType) ? 'MAIN' : 'SUPPORTING';
   if (kind === 'MAIN' && !documentTypes.includes(mimeType)) fail('The main paper must be a PDF or Word document.');
   if (kind === 'IMAGE' && !imageTypes.includes(mimeType)) fail('Select a JPG, PNG or WebP image.');
-  if (kind === 'SUPPORTING' && imageTypes.includes(mimeType)) fail('Use Upload image for image attachments.');
-  if (kind === 'SUPPORTING' && !title) fail('Enter a title for the supporting document.');
+  if (['SUPPORTING', 'IMAGE'].includes(kind) && !title) fail('Enter a title for the supporting document or image.');
 
   const storageKey = await saveFile(file.buffer);
 
