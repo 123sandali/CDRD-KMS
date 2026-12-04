@@ -29,7 +29,7 @@ export default function AttachmentActions({ file, canDownload = true, previewPat
 
   if (!canDownload) {
     if (pdf && previewPath) {
-      return <Link to={previewPath} state={{ fileName: file.fileName }} className={linkStyle}>Preview PDF</Link>;
+      return <Link to={previewPath} state={{ fileName: file.title || file.fileName }} className={linkStyle}>Preview PDF</Link>;
     }
     return <span className="text-sm text-cdrd-muted">File access restricted</span>;
   }

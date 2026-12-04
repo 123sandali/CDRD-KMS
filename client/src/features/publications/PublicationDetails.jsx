@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import api from '../../api/axios';
 import { useToast } from '../../context/useToast';
 import AttachmentActions from './AttachmentActions';
+import AttachmentInfo from './AttachmentInfo';
 
 export default function PublicationDetails() {
   const { id } = useParams();
@@ -72,14 +73,7 @@ export default function PublicationDetails() {
             {publication.attachments.map(file => (
               <div key={file.id} className="border-b border-cdrd-line py-4 last:border-0 last:pb-0">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="break-words font-semibold text-cdrd-navy">{file.fileName}</p>
-                    <p className="mt-1 text-sm text-cdrd-secondary-text">
-                      {file.externalUrl
-                        ? (file.mimeType === 'application/vnd.cdrd.github' ? 'Source code (GitHub)' : 'External link')
-                        : file.youtubeVideoId ? 'YouTube video' : ((file.size / 1024 / 1024).toFixed(2) + ' MB')}
-                    </p>
-                  </div>
+                  <AttachmentInfo file={file} />
                   <AttachmentActions
                     file={file}
                     canDownload={publication.canDownload}

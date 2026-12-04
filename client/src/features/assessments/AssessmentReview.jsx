@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import PublicationStatus from '../publications/PublicationStatus';
 import AttachmentActions from '../publications/AttachmentActions';
+import AttachmentInfo from '../publications/AttachmentInfo';
 import { useAuth } from '../../context/useAuth';
 import { useToast } from '../../context/useToast';
 
@@ -187,16 +188,7 @@ function SubmissionReview({ id }) {
                 key={file.id}
                 className="flex flex-wrap items-center justify-between gap-3 border-b py-4 last:border-0"
               >
-                <div>
-                  <p className="font-medium text-cdrd-navy">{file.fileName}</p>
-                  <p className="mt-1 text-sm text-cdrd-muted">
-                    {file.externalUrl
-                      ? (file.mimeType === 'application/vnd.cdrd.github' ? 'Source code (GitHub)' : 'External link')
-                      : file.youtubeVideoId
-                      ? 'YouTube video'
-                      : ((file.size / 1024 / 1024).toFixed(2) + ' MB')}
-                  </p>
-                </div>
+                <AttachmentInfo file={file} />
 
                 <AttachmentActions
                   file={file}

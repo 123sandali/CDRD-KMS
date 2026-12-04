@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
-import { extname } from 'node:path';
-import AdmZip from 'adm-zip';
-import { attachmentSelect } from './attachment.types.js';
+import { getFileType } from './fileValidation.js';
+import { attachmentSelect, documentTypes, imageTypes } from './attachment.types.js';
 import { prisma } from '../../config/database.js';
 import { saveFile, readStoredFile, removeStoredFile } from './storage.service.js';
 import {
@@ -15,39 +14,6 @@ import {
 const fail = (message, status = 400) => {
   throw Object.assign(new Error(message), { status });
 };
-
-// Check file signatures because the filename and declared MIME type come from the client.
-function getFileType(file) {
-  const ext = extname(file.originalname).toLowerCase();
-  const b = file.buffer;
-
-  if (ext === '.png' && b.subarray(0, 8).toString('hex') === '89504e470d0a1a0a' &&
-      b.subarray(12, 16).toString() === 'IHDR') return 'image/png';
-  if (['.jpg', '.jpeg'].includes(ext) && b.subarray(0, 3).toString('hex') === 'ffd8ff')
-    return 'image/jpeg';
-  if (ext === '.webp' && b.subarray(0, 4).toString() === 'RIFF' &&
-      b.subarray(8, 12).toString() === 'WEBP' &&
-      ['VP8 ', 'VP8L', 'VP8X'].includes(b.subarray(12, 16).toString())) return 'image/webp';
-
-  if (ext === '.pdf' && b.subarray(0, 5).toString() === '%PDF-')
-    return 'application/pdf';
-
-  if (ext === '.doc' && b.subarray(0, 8).toString('hex') === 'd0cf11e0a1b11ae1')
-    return 'application/msword';
-
-  if (ext === '.docx' && b.subarray(0, 4).toString('hex') === '504b0304') {
-    try {
-      const zip = new AdmZip(b);
-      const entries = zip.getEntries().map(entry => entry.entryName);
-      if (entries.includes('word/document.xml') && entries.includes('[Content_Types].xml'))
-        return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-    } catch {
-      return null;
-    }
-  }
-
-  return null;
-}
 
 // Check ownership and status before doing upload work.
 async function requireEditablePublication(publicationId, userId) {
@@ -72,6 +38,13 @@ async function saveAttachment(publicationId, userId, fields, action) {
     if (!locked || !['DRAFT', 'CHANGES_REQUESTED'].includes(locked.status)) {
       fail('The publication changed and can no longer accept attachments.', 409);
     }
+    // Replacing the main paper is atomic; retain the old file for the existing audit trail.
+    if (fields.isMainPaper) {
+      await tx.attachment.updateMany({
+        where: { publicationId, isMainPaper: true, isSuperseded: false },
+        data: { isSuperseded: true }
+      });
+    }
     const attachment = await tx.attachment.create({
       data: { publicationId, ...fields },
       select: attachmentSelect
@@ -83,21 +56,29 @@ async function saveAttachment(publicationId, userId, fields, action) {
   });
 }
 
-export async function upload(publicationId, userId, file) {
+export async function upload(publicationId, userId, file, { kind, title } = {}) {
   await requireEditablePublication(publicationId, userId);
 
   if (!file) fail('Please select a file');
 
   const mimeType = getFileType(file);
-  if (!mimeType) fail('Select a valid PDF, DOC, DOCX, JPG, PNG, or WebP file.');
+  if (!mimeType) fail('Select a valid PDF, DOC, DOCX, TXT, ODT, XLSX, CSV, PPTX, JPG, PNG, or WebP file. Text files must use UTF-8. Macro-enabled packages are not supported.');
   if (file.originalname.length > 191) fail('Rename the file to use 191 characters or fewer.');
+
+  // Older clients still upload their PDF/Word file as the main paper.
+  kind ??= imageTypes.includes(mimeType) ? 'IMAGE' : documentTypes.includes(mimeType) ? 'MAIN' : 'SUPPORTING';
+  if (kind === 'MAIN' && !documentTypes.includes(mimeType)) fail('The main paper must be a PDF or Word document.');
+  if (kind === 'IMAGE' && !imageTypes.includes(mimeType)) fail('Select a JPG, PNG or WebP image.');
+  if (kind === 'SUPPORTING' && imageTypes.includes(mimeType)) fail('Use Upload image for image attachments.');
+  if (kind === 'SUPPORTING' && !title) fail('Enter a title for the supporting document.');
 
   const storageKey = await saveFile(file.buffer);
 
   try {
     const sha256 = createHash('sha256').update(file.buffer).digest('hex');
     return await saveAttachment(publicationId, userId, {
-      fileName: file.originalname, storageKey, mimeType, size: file.size, sha256
+      fileName: file.originalname, title: title || null, isMainPaper: kind === 'MAIN',
+      storageKey, mimeType, size: file.size, sha256
     }, 'ATTACHMENT_UPLOADED');
   } catch (error) {
     // The database rollback cannot remove the file already written to disk.

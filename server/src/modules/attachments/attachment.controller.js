@@ -9,7 +9,11 @@ export async function upload(req, res) {
   if (!Number.isSafeInteger(id) || id <= 0)
     return res.status(400).json({ message: 'Invalid publication ID' });
 
-  const attachment = await service.upload(id, req.user.id, req.file);
+  const input = z.object({
+    kind: z.enum(['MAIN', 'SUPPORTING', 'IMAGE']).optional(),
+    title: z.string().trim().min(1).max(191).optional()
+  }).strict().parse(req.body);
+  const attachment = await service.upload(id, req.user.id, req.file, input);
 
   res.status(201).json(attachment);
 }

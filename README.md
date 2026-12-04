@@ -86,7 +86,7 @@ npm --prefix server run dev
 npm --prefix client run dev
 ```
 
-Check [API health](http://localhost:5000/api/health) and open the [portal](http://localhost:5173). Sign in, save a draft, and upload a fictional PDF. The draft accepts optional JPG, PNG, or WebP images, YouTube links, GitHub source-code links, and additional HTTPS links with titles. A PDF or Word document is required for submission.
+Check [API health](http://localhost:5000/api/health) and open the [portal](http://localhost:5173). Sign in, save a draft, and upload one PDF or Word main paper. Replace main paper changes that document without affecting supporting files. Add supporting PDF, Word, TXT, ODT, XLSX, CSV or PPTX documents with a title; original filenames are retained. Optional images, YouTube videos, GitHub source code and titled HTTPS links are also supported. Files are limited to 25 MB each. TXT/CSV must use UTF-8. Only PDFs and images have browser previews. Other files download when access permits.
 
 Before opening a pull request, run:
 

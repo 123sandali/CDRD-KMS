@@ -3,12 +3,7 @@ import api from '../../api/axios';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../context/useToast';
 import AttachmentActions from './AttachmentActions';
-
-const documentTypes = [
-  'application/pdf',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-];
+import AttachmentInfo from './AttachmentInfo';
 
 function UploadPicker({ id, title, label, accept, count, ready, disabled, onChange }) {
   return (
@@ -80,10 +75,13 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
   const [action, setAction] = useState(null);
   const [videoUrl, setVideoUrl] = useState('');
   const [videoTitle, setVideoTitle] = useState('');
+  const [supportingFile, setSupportingFile] = useState(null);
+  const [supportingTitle, setSupportingTitle] = useState('');
   const busy = action !== null;
-  const documentCount = files.filter(file => documentTypes.includes(file.mimeType)).length;
+  const mainPaper = files.find(file => file.isMainPaper);
   const imageCount = files.filter(file => file.mimeType.startsWith('image/')).length;
-  const hasDocument = documentCount > 0;
+  // Supporting files do not replace the main paper required for assessment.
+  const hasDocument = !!mainPaper;
 
   useEffect(() => {
     let active = true;
@@ -165,22 +163,21 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
     }
   }
 
-  async function upload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-
+  async function uploadFile(file, kind, title) {
+    if (!file || busy || saving) return false;
     setError('');
 
-    if (!/\.(pdf|doc|docx|jpe?g|png|webp)$/i.test(file.name) || file.size > 25 * 1024 * 1024) {
-      const message = 'Select a PDF, DOC, DOCX, JPG, PNG, or WebP file up to 25 MB.';
+    if (!/\.(pdf|doc|docx|txt|odt|xlsx|csv|pptx|jpe?g|png|webp)$/i.test(file.name) || file.size > 25 * 1024 * 1024) {
+      const message = 'Select a PDF, Word, TXT, ODT, XLSX, CSV, PPTX, JPG, PNG, or WebP file up to 25 MB.';
       setError(message);
       showToast(message, 'error');
-      e.target.value = '';
-      return;
+      return false;
     }
 
     const form = new FormData();
     form.append('file', file);
+    form.append('kind', kind);
+    if (title) form.append('title', title);
 
     setAction('upload');
     setUploadingName(file.name);
@@ -199,16 +196,39 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
         }
       );
 
-      setFiles(previous => [...previous, data]);
-      showToast(`"${data.fileName}" uploaded.`, 'success');
+      setFiles(previous => [...previous.filter(item => !data.isMainPaper || !item.isMainPaper), data]);
+      showToast(data.isMainPaper ? 'Main paper saved.' : `"${data.title || data.fileName}" uploaded.`, 'success');
+      return true;
     } catch (err) {
       const message = err.response?.data?.message || 'Upload failed.';
       setError(message);
       showToast(message, 'error');
+      return false;
     } finally {
       setAction(null);
       onBusyChange(false);
-      e.target.value = '';
+    }
+  }
+
+  async function upload(event, kind) {
+    const input = event.target;
+    const file = input.files[0];
+    if (!file) return;
+    if (kind === 'MAIN' && mainPaper) {
+      const ok = await confirmAction({ message: 'Replace the current main paper? Supporting documents will stay unchanged.', confirmLabel: 'Replace', danger: false });
+      if (!ok) { input.value = ''; return; }
+    }
+    await uploadFile(file, kind);
+    input.value = '';
+  }
+
+  async function addSupportingDocument(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (await uploadFile(supportingFile, 'SUPPORTING', supportingTitle)) {
+      setSupportingFile(null);
+      setSupportingTitle('');
+      form.reset();
     }
   }
 
@@ -263,13 +283,33 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
       <h2 className="mb-4 text-lg font-bold text-cdrd-navy">Attachments</h2>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <UploadPicker id="publication-document" title="Document (required)" label="Upload document"
-          accept=".pdf,.doc,.docx" count={documentCount} ready={!loadingFiles && !loadError}
-          disabled={busy || saving} onChange={upload} />
+        <UploadPicker id="publication-document" title="Main paper (one PDF or Word document)" label={mainPaper ? 'Replace main paper' : 'Upload main paper'}
+          accept=".pdf,.doc,.docx" count={mainPaper ? 1 : 0} ready={!loadingFiles && !loadError}
+          disabled={busy || saving || loadingFiles || !!loadError} onChange={event => upload(event, 'MAIN')} />
         <UploadPicker id="publication-image" title="Image (optional)" label="Upload image"
           accept=".jpg,.jpeg,.png,.webp" count={imageCount} ready={!loadingFiles && !loadError}
-          disabled={busy || saving} onChange={upload} />
+          disabled={busy || saving || loadingFiles || !!loadError} onChange={event => upload(event, 'IMAGE')} />
       </div>
+      <p className="mt-2 text-sm text-cdrd-muted">One main paper is required. Uploading a replacement changes only the main paper.</p>
+
+      <form onSubmit={addSupportingDocument} className="mt-5 border-t border-slate-200 pt-4">
+        <h3 className="mb-3 text-sm font-semibold text-cdrd-navy">Supporting documents (optional)</h3>
+        <fieldset disabled={busy || saving || loadingFiles || !!loadError} className="flex flex-wrap items-end gap-3">
+          <label className="grid min-w-0 flex-1 gap-2 text-sm font-medium">
+            Document
+            <input type="file" required accept=".pdf,.doc,.docx,.txt,.odt,.xlsx,.csv,.pptx"
+              onChange={event => setSupportingFile(event.target.files[0] || null)}
+              className="min-w-0 rounded-lg border p-2 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:font-semibold file:text-cdrd-navy" />
+          </label>
+          <label className="grid min-w-0 flex-1 gap-2 text-sm font-medium">
+            Document title
+            <input required maxLength={191} value={supportingTitle} onChange={event => setSupportingTitle(event.target.value)}
+              placeholder="e.g. Experiment results" className="min-w-0 rounded-lg border p-3" />
+          </label>
+          <button type="submit" className="rounded-lg border px-4 py-3 font-semibold text-cdrd-navy disabled:opacity-50">Add document</button>
+        </fieldset>
+        <p className="mt-2 text-sm text-cdrd-muted">PDF, Word, TXT, ODT, XLSX, CSV or PPTX. Up to 25 MB each. TXT and CSV must use UTF-8. The title is shown alongside the original filename.</p>
+      </form>
 
       <form onSubmit={addVideo} className="mt-4">
         <fieldset disabled={busy || saving} className="flex flex-wrap items-end gap-3">
@@ -315,9 +355,9 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
         <div className="mt-5">
           <h3 className="text-sm font-semibold text-cdrd-navy">Saved attachments</h3>
           <ul className="mt-2 space-y-2">
-            {files.map(file => (
+            {[...files].sort((a, b) => Number(b.isMainPaper) - Number(a.isMainPaper)).map(file => (
               <li key={file.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 p-3">
-                <span className="min-w-0 break-all text-sm">{file.fileName}</span>
+                <AttachmentInfo file={file} />
                 <AttachmentActions file={file} />
               </li>
             ))}

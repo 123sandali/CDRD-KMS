@@ -149,6 +149,8 @@ model Attachment {
   id            Int         @id @default(autoincrement())
   publicationId Int
   fileName      String
+  title         String?     @db.VarChar(191)
+  isMainPaper   Boolean     @default(false)
   // Link attachments have a URL or video ID instead of a stored file.
   storageKey    String?     @unique
   mimeType      String

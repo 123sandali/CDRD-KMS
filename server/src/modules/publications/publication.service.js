@@ -187,9 +187,11 @@ export async function getStatusCounts(userId) {
 // Move a draft or revision into review once it has a current document.
 export async function submit(id, userId) {
   return prisma.$transaction(async tx => {
+    // Use the same lock as uploads so replacing a paper cannot race submission.
+    await tx.$queryRaw`SELECT id FROM Publication WHERE id = ${id} AND ownerId = ${userId} FOR UPDATE`;
     const publication = await tx.publication.findFirst({
       where: { id, ownerId: userId },
-      include: { attachments: { where: { isSuperseded: false, mimeType: { in: documentTypes } } } }
+      include: { attachments: { where: { isSuperseded: false, isMainPaper: true, mimeType: { in: documentTypes } } } }
     });
 
     if (!publication) fail('Publication not found', 404);
@@ -197,9 +199,9 @@ export async function submit(id, userId) {
     if (!['DRAFT', 'CHANGES_REQUESTED'].includes(publication.status))
       fail('Publication cannot be submitted in its current status', 403);
 
-    // Images and YouTube links are optional and cannot replace the required document.
-    if (!publication.attachments.length)
-      fail('Upload at least one document before submitting');
+    // Supporting PDFs and Word documents do not replace the required main paper.
+    if (publication.attachments.length !== 1)
+      fail('Upload one main paper (PDF or Word) before submitting');
 
     // Only the first request can move this draft into review.
     const result = await tx.publication.updateMany({
