@@ -12,5 +12,6 @@ export const attachmentSelect = {
   fileName: true,
   mimeType: true,
   size: true,
-  youtubeVideoId: true
+  youtubeVideoId: true,
+  externalUrl: true
 };

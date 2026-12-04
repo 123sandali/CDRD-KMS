@@ -28,6 +28,45 @@ function UploadPicker({ id, title, label, accept, count, ready, disabled, onChan
   );
 }
 
+function ResourceLinkForm({ kind, disabled, adding, onAdd }) {
+  const [url, setUrl] = useState('');
+  const [title, setTitle] = useState('');
+  const sourceCode = kind === 'GITHUB';
+
+  async function submit(event) {
+    event.preventDefault();
+    if (disabled) return;
+    if (await onAdd({ kind, url, title })) {
+      setUrl('');
+      setTitle('');
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-5 border-t border-slate-200 pt-4">
+      <fieldset disabled={disabled} className="flex flex-wrap items-end gap-3">
+        <label className="grid min-w-0 flex-1 gap-2 text-sm font-medium">
+          {sourceCode ? 'Source code URL (GitHub, optional)' : 'Additional link URL (optional)'}
+          <input type="url" required maxLength={2048} value={url}
+            onChange={event => setUrl(event.target.value)}
+            placeholder={sourceCode ? 'https://github.com/owner/project' : 'https://example.org/resource'}
+            className="min-w-0 rounded-lg border p-3" />
+        </label>
+        <label className="grid min-w-0 gap-2 text-sm font-medium">
+          {sourceCode ? 'Source code title (optional)' : 'Link title'}
+          <input required={!sourceCode} maxLength={191} value={title}
+            onChange={event => setTitle(event.target.value)}
+            placeholder={sourceCode ? 'Source code' : 'e.g. Project website'}
+            className="min-w-0 rounded-lg border p-3" />
+        </label>
+        <button type="submit" className="rounded-lg border px-4 py-3 font-semibold text-cdrd-navy disabled:opacity-50">
+          {adding ? 'Adding…' : sourceCode ? 'Add source code' : 'Add link'}
+        </button>
+      </fieldset>
+    </form>
+  );
+}
+
 export default function DocumentUpload({ publicationId, saving, hasUnsavedChanges, onBusyChange }) {
   const navigate = useNavigate();
   const { showToast, confirmAction } = useToast();
@@ -198,6 +237,27 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
     }
   }
 
+  async function addResourceLink(input) {
+    if (busy || saving) return false;
+    setError('');
+    setAction(input.kind);
+    onBusyChange(true);
+    try {
+      const { data } = await api.post(`/publications/${publicationId}/attachments/links`, input);
+      setFiles(previous => [...previous, data]);
+      showToast(input.kind === 'GITHUB' ? 'Source code link added.' : 'Additional link added.', 'success');
+      return true;
+    } catch (err) {
+      const message = err.response?.data?.message || 'Unable to add the link.';
+      setError(message);
+      showToast(message, 'error');
+      return false;
+    } finally {
+      setAction(null);
+      onBusyChange(false);
+    }
+  }
+
   return (
     <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6">
       <h2 className="mb-4 text-lg font-bold text-cdrd-navy">Attachments</h2>
@@ -231,6 +291,9 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
           </button>
         </fieldset>
       </form>
+
+      <ResourceLinkForm kind="GITHUB" disabled={busy || saving} adding={action === 'GITHUB'} onAdd={addResourceLink} />
+      <ResourceLinkForm kind="LINK" disabled={busy || saving} adding={action === 'LINK'} onAdd={addResourceLink} />
 
       {action === 'upload' && (
         <p role="status" className="mt-2 break-words text-sm">Uploading {uploadingName}… {progress}%</p>

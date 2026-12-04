@@ -120,6 +120,28 @@ export async function addYouTubeLink(publicationId, userId, { url, title }) {
   }, 'YOUTUBE_LINK_ADDED');
 }
 
+// Store links only; the server never fetches an author-supplied URL.
+export async function addExternalLink(publicationId, userId, { kind, url, title }) {
+  await requireEditablePublication(publicationId, userId);
+  const parsed = URL.parse(url);
+  if (!parsed || parsed.protocol !== 'https:' || parsed.username || parsed.password ||
+      /[\u0000-\u001f\u007f]/.test(url) || parsed.href.length > 2048) {
+    fail('Enter a valid HTTPS link without a username or password.');
+  }
+  if (kind === 'GITHUB' && (parsed.hostname !== 'github.com' || parsed.port ||
+      parsed.pathname.split('/').filter(Boolean).length < 2)) {
+    fail('Enter a GitHub repository link, such as https://github.com/owner/project.');
+  }
+  if (kind === 'LINK' && !title) fail('Enter a title for the additional link.');
+
+  return saveAttachment(publicationId, userId, {
+    externalUrl: parsed.href,
+    fileName: title || 'Source code (GitHub)',
+    mimeType: kind === 'GITHUB' ? 'application/vnd.cdrd.github' : 'application/vnd.cdrd.link',
+    size: 0
+  }, 'EXTERNAL_LINK_ADDED');
+}
+
 // Accept known YouTube URL formats and extract the video ID.
 function getYouTubeId(value) {
   const url = URL.parse(value);

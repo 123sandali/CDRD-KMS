@@ -46,6 +46,16 @@ export async function addYouTubeLink(req, res) {
   res.status(201).json(await service.addYouTubeLink(id, req.user.id, input));
 }
 
+export async function addExternalLink(req, res) {
+  const id = z.coerce.number().int().positive().max(2147483647).parse(req.params.id);
+  const input = z.object({
+    kind: z.enum(['GITHUB', 'LINK']),
+    url: z.string().trim().min(1).max(2048),
+    title: z.string().trim().max(191).optional()
+  }).strict().parse(req.body);
+  res.status(201).json(await service.addExternalLink(id, req.user.id, input));
+}
+
 export async function getPreview(req, res) {
   const id = Number(req.params.id);
   const page = Number(req.query.page ?? 1);

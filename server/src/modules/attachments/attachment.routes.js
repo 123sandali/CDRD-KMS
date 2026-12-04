@@ -43,6 +43,14 @@ router.get(
   requirePasswordChange,
   controller.getPreview
 );
+// Optional external resources follow the same author and draft restrictions as uploads.
+router.post(
+  '/:id/attachments/links',
+  requireAuth,
+  requirePasswordChange,
+  requirePermission('publication:update'),
+  controller.addExternalLink
+);
 router.get(
   '/:id/attachments',
   requireAuth,

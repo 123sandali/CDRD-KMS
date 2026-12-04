@@ -190,7 +190,9 @@ function SubmissionReview({ id }) {
                 <div>
                   <p className="font-medium text-cdrd-navy">{file.fileName}</p>
                   <p className="mt-1 text-sm text-cdrd-muted">
-                    {file.youtubeVideoId
+                    {file.externalUrl
+                      ? (file.mimeType === 'application/vnd.cdrd.github' ? 'Source code (GitHub)' : 'External link')
+                      : file.youtubeVideoId
                       ? 'YouTube video'
                       : ((file.size / 1024 / 1024).toFixed(2) + ' MB')}
                   </p>
