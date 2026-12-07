@@ -27,6 +27,7 @@ function ResourceLinkForm({ kind, disabled, adding, onAdd }) {
   const [url, setUrl] = useState('');
   const [title, setTitle] = useState('');
   const sourceCode = kind === 'GITHUB';
+  const dataset = kind === 'DATASET';
 
   async function submit(event) {
     event.preventDefault();
@@ -41,23 +42,24 @@ function ResourceLinkForm({ kind, disabled, adding, onAdd }) {
     <form onSubmit={submit} className="mt-5 border-t border-slate-200 pt-4">
       <fieldset disabled={disabled} className="flex flex-wrap items-end gap-3">
         <label className="grid min-w-0 flex-1 gap-2 text-sm font-medium">
-          {sourceCode ? 'Source code URL (GitHub, optional)' : 'Additional link URL (optional)'}
-          <input type="url" required maxLength={2048} value={url}
+          {dataset ? 'Dataset location (server / VM, optional)' : sourceCode ? 'Source code URL (GitHub, optional)' : 'Additional link URL (optional)'}
+          <input type={dataset ? 'text' : 'url'} required maxLength={2048} value={url}
             onChange={event => setUrl(event.target.value)}
-            placeholder={sourceCode ? 'https://github.com/owner/project' : 'https://example.org/resource'}
+            placeholder={dataset ? 'research-vm:/srv/datasets/project' : sourceCode ? 'https://github.com/owner/project' : 'https://example.org/resource'}
             className="min-w-0 rounded-lg border p-3" />
         </label>
         <label className="grid min-w-0 gap-2 text-sm font-medium">
-          {sourceCode ? 'Source code title (optional)' : 'Link title'}
-          <input required={!sourceCode} maxLength={191} value={title}
+          {dataset ? 'Dataset title (optional)' : sourceCode ? 'Source code title (optional)' : 'Link title'}
+          <input required={!sourceCode && !dataset} maxLength={191} value={title}
             onChange={event => setTitle(event.target.value)}
-            placeholder={sourceCode ? 'Source code' : 'e.g. Project website'}
+            placeholder={dataset ? 'e.g. Training dataset' : sourceCode ? 'Source code' : 'e.g. Project website'}
             className="min-w-0 rounded-lg border p-3" />
         </label>
         <button type="submit" className="rounded-lg border px-4 py-3 font-semibold text-cdrd-navy disabled:opacity-50">
-          {adding ? 'Adding…' : sourceCode ? 'Add source code' : 'Add link'}
+          {adding ? 'Adding…' : dataset ? 'Add dataset location' : sourceCode ? 'Add source code' : 'Add link'}
         </button>
       </fieldset>
+      {dataset && <p className="mt-2 text-sm text-cdrd-muted">Include the server or VM name and the dataset path. This saves a location reference, not the dataset itself.</p>}
     </form>
   );
 }
@@ -262,12 +264,16 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
     setAction(input.kind);
     onBusyChange(true);
     try {
-      const { data } = await api.post(`/publications/${publicationId}/attachments/links`, input);
+      const dataset = input.kind === 'DATASET';
+      const { data } = await api.post(
+        `/publications/${publicationId}/attachments/${dataset ? 'datasets' : 'links'}`,
+        dataset ? { path: input.url, title: input.title } : input
+      );
       setFiles(previous => [...previous, data]);
-      showToast(input.kind === 'GITHUB' ? 'Source code link added.' : 'Additional link added.', 'success');
+      showToast(dataset ? 'Dataset location added.' : input.kind === 'GITHUB' ? 'Source code link added.' : 'Additional link added.', 'success');
       return true;
     } catch (err) {
-      const message = err.response?.data?.message || 'Unable to add the link.';
+      const message = err.response?.data?.message || (input.kind === 'DATASET' ? 'Unable to add the dataset location.' : 'Unable to add the link.');
       setError(message);
       showToast(message, 'error');
       return false;
@@ -330,6 +336,7 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
 
       <ResourceLinkForm kind="GITHUB" disabled={busy || saving} adding={action === 'GITHUB'} onAdd={addResourceLink} />
       <ResourceLinkForm kind="LINK" disabled={busy || saving} adding={action === 'LINK'} onAdd={addResourceLink} />
+      <ResourceLinkForm kind="DATASET" disabled={busy || saving} adding={action === 'DATASET'} onAdd={addResourceLink} />
 
       {action === 'upload' && (
         <p role="status" className="mt-2 break-words text-sm">Uploading {uploadingName}… {progress}%</p>

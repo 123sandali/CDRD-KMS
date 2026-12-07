@@ -14,6 +14,7 @@ const activityTypes = [
   ['PUBLICATION_ACCESS_UPDATED', 'Publication settings changed'], ['PUBLICATION_PUBLISHED', 'Publications released'],
   ['ATTACHMENT_UPLOADED', 'Files uploaded'], ['YOUTUBE_LINK_ADDED', 'YouTube links added'],
   ['EXTERNAL_LINK_ADDED', 'Source code and additional links added'],
+    ['DATASET_LOCATION_ADDED', 'Dataset locations added'],
   ['USER', 'Account changes'], ['ORGANIZATION_ITEM', 'Wing and category changes'],
   ['ROLE_PERMISSIONS_UPDATED', 'Role permissions changed'], ['RELEASE_SETTING_UPDATED', 'Portal settings changed']
 ];

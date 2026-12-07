@@ -122,6 +122,17 @@ export async function addExternalLink(publicationId, userId, { kind, url, title 
   }, 'EXTERNAL_LINK_ADDED');
 }
 
+// Store a location reference only. Never resolve, read or fetch the supplied path.
+export async function addDatasetLocation(publicationId, userId, { path, title }) {
+  await requireEditablePublication(publicationId, userId);
+  return saveAttachment(publicationId, userId, {
+    datasetPath: path,
+    fileName: title || 'Dataset location',
+    mimeType: 'application/vnd.cdrd.dataset',
+    size: 0
+  }, 'DATASET_LOCATION_ADDED');
+}
+
 // Accept known YouTube URL formats and extract the video ID.
 function getYouTubeId(value) {
   const url = URL.parse(value);

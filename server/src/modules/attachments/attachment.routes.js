@@ -51,6 +51,14 @@ router.post(
   requirePermission('publication:update'),
   controller.addExternalLink
 );
+// Dataset locations are references, with the same author and draft checks as other attachments.
+router.post(
+  '/:id/attachments/datasets',
+  requireAuth,
+  requirePasswordChange,
+  requirePermission('publication:update'),
+  controller.addDatasetLocation
+);
 router.get(
   '/:id/attachments',
   requireAuth,

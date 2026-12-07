@@ -158,6 +158,7 @@ model Attachment {
   sha256        String?
   youtubeVideoId String?    @db.VarChar(11)
   externalUrl   String?     @db.VarChar(2048)
+  datasetPath   String?     @db.VarChar(2048)
   uploadedAt    DateTime    @default(now())
   isSuperseded  Boolean     @default(false)
   publication   Publication @relation(fields: [publicationId], references: [id])

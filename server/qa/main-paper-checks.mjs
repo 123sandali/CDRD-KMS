@@ -59,6 +59,27 @@ try {
     return request(path + '/attachments', cookie, 'POST', form);
   }
   const list = async () => (await request(path + '/attachments', cookies[0])).json();
+  const datasetEndpoint = path + '/attachments/datasets';
+  const datasetPath = 'research-vm:/srv/datasets/project with spaces';
+  check((await request(datasetEndpoint, '', 'POST', { path: datasetPath })).status, 401);
+  check((await request(datasetEndpoint, cookies[1], 'POST', { path: datasetPath })).status, 404);
+  for (const invalid of [
+    { path: '' }, { path: '   ' }, { path: 'a'.repeat(2049) }, { path: 'server:/data\n/private' },
+    { path: 'server:/data\0' }, { path: datasetPath, title: 'x'.repeat(192) },
+    { path: datasetPath, storageKey: 'not-allowed' }
+  ]) check((await request(datasetEndpoint, cookies[0], 'POST', invalid)).status, 400);
+  const datasetResponse = await request(datasetEndpoint, cookies[0], 'POST', { path: ` ${datasetPath} `, title: ' Training dataset ' });
+  check(datasetResponse.status, 201);
+  const dataset = await datasetResponse.json();
+  check(dataset.datasetPath, datasetPath); check(dataset.fileName, 'Training dataset'); check(dataset.isMainPaper, false);
+  check('storageKey' in dataset, false);
+  check((await request(`/attachments/${dataset.id}/content`, cookies[0])).status, 404);
+  const windowsPath = String.raw`\\research-vm\datasets\project`;
+  const windowsResponse = await request(datasetEndpoint, cookies[0], 'POST', { path: windowsPath });
+  check(windowsResponse.status, 201);
+  const windowsDataset = await windowsResponse.json();
+  check(windowsDataset.datasetPath, windowsPath); check(windowsDataset.fileName, 'Dataset location');
+  check((await list()).find(file => file.id === dataset.id).datasetPath, datasetPath);
   const png = await readFile('../client/src/assets/sidebar-logo.png');
   check((await upload('SUPPORTING', undefined, cookies[0], 'figure.png', png)).status, 400);
   check((await upload('IMAGE', undefined, cookies[0], 'figure.png', png)).status, 400);
@@ -98,7 +119,7 @@ try {
   const concurrent = await Promise.all([upload('MAIN'), upload('MAIN')]);
   for (const result of concurrent) check(result.status, 201);
   const current = await list(); check(current.filter(file => file.isMainPaper).length, 1);
-  check(current.filter(file => !file.isMainPaper).length, 3);
+  check(current.filter(file => !file.isMainPaper).length, 5);
   check((await upload(undefined)).status, 201); // Previous clients also replace, rather than add, a main paper.
   check((await list()).filter(file => file.isMainPaper).length, 1);
   const content = await request(`/attachments/${support.id}/content`, cookies[0]);
@@ -107,6 +128,7 @@ try {
   check((await request(path + '/submit', cookies[0], 'POST', {})).status, 200);
   check((await upload('MAIN')).status, 403);
   check((await upload('SUPPORTING', 'Late attachment')).status, 403);
+  check((await request(datasetEndpoint, cookies[0], 'POST', { path: datasetPath })).status, 403);
   await prisma.publication.update({ where: { id: publicationId }, data: { status: 'PUBLISHED' } });
   const reader = await request(`/publications/library/${publicationId}`, cookies[1]); check(reader.status, 200);
   const library = await reader.json();
@@ -114,9 +136,12 @@ try {
   check(library.attachments.filter(file => file.isMainPaper).length, 1);
   check(library.attachments.some(file => file.id === supportPdf.id), true);
   check(library.attachments.find(file => file.id === image.id).title, 'Research diagram');
+  check(library.attachments.find(file => file.id === dataset.id).datasetPath, datasetPath);
   await prisma.accessRule.create({ data: { publicationId, allowDownload: false } });
   check((await request(`/attachments/${support.id}/content`, cookies[1])).status, 403);
   check((await request(`/attachments/${image.id}/content`, cookies[1])).status, 403);
+  await prisma.accessRule.update({ where: { publicationId }, data: { isShown: false } });
+  check((await request(`/publications/library/${publicationId}`, cookies[1])).status, 404);
   console.log(`${checks} main-paper, supporting-title, replacement and permission checks passed.`);
 } finally {
   if (publicationId) {

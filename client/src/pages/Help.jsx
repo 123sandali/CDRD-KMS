@@ -12,7 +12,7 @@ const topics = [
   {
     permission: 'publication:create',
     title: 'Submit and revise your work',
-    steps: 'Save a draft and upload one PDF or Word main paper. Use Replace main paper to change it. Add titled supporting documents, images, YouTube videos, GitHub source code or links if needed. Submit for review, then check My Publications for feedback.',
+    steps: 'Save a draft and upload one PDF or Word main paper. Use Replace main paper to change it. Add supporting documents, images, videos, source code, links or dataset locations if needed. Dataset locations record a server or VM path. Submit for review, then check My Publications for feedback.',
     link: '/my-publications',
     label: 'Open My Publications'
   },

@@ -60,6 +60,15 @@ export async function addExternalLink(req, res) {
   res.status(201).json(await service.addExternalLink(id, req.user.id, input));
 }
 
+export async function addDatasetLocation(req, res) {
+  const id = z.coerce.number().int().positive().max(2147483647).parse(req.params.id);
+  const input = z.object({
+    path: z.string().trim().min(1).max(2048).regex(/^[^\u0000-\u001f\u007f]+$/, 'Enter a path on one line without control characters.'),
+    title: z.string().trim().max(191).optional()
+  }).strict().parse(req.body);
+  res.status(201).json(await service.addDatasetLocation(id, req.user.id, input));
+}
+
 export async function getPreview(req, res) {
   const id = Number(req.params.id);
   const page = Number(req.query.page ?? 1);

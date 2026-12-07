@@ -1,9 +1,24 @@
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
+import { useToast } from '../../context/useToast';
 
 const linkStyle = 'text-sm font-semibold text-cdrd-navy underline-offset-4 hover:underline';
 
+function CopyDatasetPath({ path }) {
+  const { showToast } = useToast();
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(path);
+      showToast('Dataset path copied.', 'success');
+    } catch {
+      showToast('Select and copy the dataset path manually.', 'info');
+    }
+  }
+  return <button type="button" onClick={copy} className={linkStyle}>Copy path</button>;
+}
+
 export default function AttachmentActions({ file, canDownload = true, previewPath, showDownload = false }) {
+  if (file.datasetPath) return <CopyDatasetPath path={file.datasetPath} />;
   if (file.externalUrl) {
     let url;
     try { url = new URL(file.externalUrl); } catch { /* Show a safe fallback for invalid stored links. */ }
