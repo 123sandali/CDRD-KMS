@@ -149,12 +149,16 @@ model Attachment {
   id            Int         @id @default(autoincrement())
   publicationId Int
   fileName      String
-  // YouTube attachments have a video ID and no stored file.
+  title         String?     @db.VarChar(191)
+  isMainPaper   Boolean     @default(false)
+  // Link attachments have a URL or video ID instead of a stored file.
   storageKey    String?     @unique
   mimeType      String
   size          Int
   sha256        String?
   youtubeVideoId String?    @db.VarChar(11)
+  externalUrl   String?     @db.VarChar(2048)
+  datasetPath   String?     @db.VarChar(2048)
   uploadedAt    DateTime    @default(now())
   isSuperseded  Boolean     @default(false)
   publication   Publication @relation(fields: [publicationId], references: [id])

@@ -10,7 +10,11 @@ export const imageTypes = ['image/jpeg', 'image/png', 'image/webp'];
 export const attachmentSelect = {
   id: true,
   fileName: true,
+  title: true,
+  isMainPaper: true,
   mimeType: true,
   size: true,
-  youtubeVideoId: true
+  youtubeVideoId: true,
+  externalUrl: true,
+  datasetPath: true
 };

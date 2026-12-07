@@ -9,7 +9,11 @@ export async function upload(req, res) {
   if (!Number.isSafeInteger(id) || id <= 0)
     return res.status(400).json({ message: 'Invalid publication ID' });
 
-  const attachment = await service.upload(id, req.user.id, req.file);
+  const input = z.object({
+    kind: z.enum(['MAIN', 'SUPPORTING', 'IMAGE']).optional(),
+    title: z.string().trim().min(1).max(191).optional()
+  }).strict().parse(req.body);
+  const attachment = await service.upload(id, req.user.id, req.file, input);
 
   res.status(201).json(attachment);
 }
@@ -44,6 +48,25 @@ export async function addYouTubeLink(req, res) {
     title: z.string().trim().max(191).optional()
   }).strict().parse(req.body);
   res.status(201).json(await service.addYouTubeLink(id, req.user.id, input));
+}
+
+export async function addExternalLink(req, res) {
+  const id = z.coerce.number().int().positive().max(2147483647).parse(req.params.id);
+  const input = z.object({
+    kind: z.enum(['GITHUB', 'LINK']),
+    url: z.string().trim().min(1).max(2048),
+    title: z.string().trim().max(191).optional()
+  }).strict().parse(req.body);
+  res.status(201).json(await service.addExternalLink(id, req.user.id, input));
+}
+
+export async function addDatasetLocation(req, res) {
+  const id = z.coerce.number().int().positive().max(2147483647).parse(req.params.id);
+  const input = z.object({
+    path: z.string().trim().min(1).max(2048).regex(/^[^\u0000-\u001f\u007f]+$/, 'Enter a path on one line without control characters.'),
+    title: z.string().trim().max(191).optional()
+  }).strict().parse(req.body);
+  res.status(201).json(await service.addDatasetLocation(id, req.user.id, input));
 }
 
 export async function getPreview(req, res) {

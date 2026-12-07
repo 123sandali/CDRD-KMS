@@ -43,6 +43,22 @@ router.get(
   requirePasswordChange,
   controller.getPreview
 );
+// Optional external resources follow the same author and draft restrictions as uploads.
+router.post(
+  '/:id/attachments/links',
+  requireAuth,
+  requirePasswordChange,
+  requirePermission('publication:update'),
+  controller.addExternalLink
+);
+// Dataset locations are references, with the same author and draft checks as other attachments.
+router.post(
+  '/:id/attachments/datasets',
+  requireAuth,
+  requirePasswordChange,
+  requirePermission('publication:update'),
+  controller.addDatasetLocation
+);
 router.get(
   '/:id/attachments',
   requireAuth,

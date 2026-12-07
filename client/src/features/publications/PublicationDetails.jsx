@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import api from '../../api/axios';
 import { useToast } from '../../context/useToast';
 import AttachmentActions from './AttachmentActions';
+import AttachmentInfo from './AttachmentInfo';
+import MainPaperActions from './MainPaperActions';
 
 export default function PublicationDetails() {
   const { id } = useParams();
@@ -30,6 +32,8 @@ export default function PublicationDetails() {
 
   const current = result?.id === id ? result : null;
   const publication = current?.publication;
+  const mainPaper = publication?.attachments.find(file => file.isMainPaper);
+  const supportingAttachments = publication?.attachments.filter(file => !file.isMainPaper) || [];
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -56,28 +60,23 @@ export default function PublicationDetails() {
               {publication.authors.map(author => author.name).join(', ')}
             </p>
 
+            {mainPaper && <div className="mt-6">
+              <MainPaperActions file={mainPaper} canDownload={publication.canDownload} publicationId={id} />
+            </div>}
+
             <h2 className="mt-5 font-semibold text-cdrd-navy">Abstract / Summary</h2>
             <p className="mt-2 break-words whitespace-pre-wrap leading-relaxed">
               {publication.abstract}
             </p>
           </section>
 
-          <section className="cdrd-card">
-            <h2 className="text-lg font-bold text-cdrd-navy">Attachments</h2>
+          {supportingAttachments.length > 0 && <section className="cdrd-card">
+            <h2 className="text-lg font-bold text-cdrd-navy">Supporting attachments</h2>
 
-            {publication.attachments.length === 0 && (
-              <p className="mt-4 text-cdrd-muted">No attachments available.</p>
-            )}
-
-            {publication.attachments.map(file => (
+            {supportingAttachments.map(file => (
               <div key={file.id} className="border-b border-cdrd-line py-4 last:border-0 last:pb-0">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="break-words font-semibold text-cdrd-navy">{file.fileName}</p>
-                    <p className="mt-1 text-sm text-cdrd-secondary-text">
-                      {file.youtubeVideoId ? 'YouTube video' : ((file.size / 1024 / 1024).toFixed(2) + ' MB')}
-                    </p>
-                  </div>
+                  <AttachmentInfo file={file} />
                   <AttachmentActions
                     file={file}
                     canDownload={publication.canDownload}
@@ -87,7 +86,7 @@ export default function PublicationDetails() {
                 </div>
               </div>
             ))}
-          </section>
+          </section>}
         </div>
       )}
     </div>

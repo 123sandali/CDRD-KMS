@@ -1,0 +1,1 @@
+ALTER TABLE `Attachment` ADD COLUMN `externalUrl` VARCHAR(2048) NULL;

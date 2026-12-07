@@ -3,12 +3,7 @@ import api from '../../api/axios';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../context/useToast';
 import AttachmentActions from './AttachmentActions';
-
-const documentTypes = [
-  'application/pdf',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-];
+import AttachmentInfo from './AttachmentInfo';
 
 function UploadPicker({ id, title, label, accept, count, ready, disabled, onChange }) {
   return (
@@ -28,6 +23,47 @@ function UploadPicker({ id, title, label, accept, count, ready, disabled, onChan
   );
 }
 
+function ResourceLinkForm({ kind, disabled, adding, onAdd }) {
+  const [url, setUrl] = useState('');
+  const [title, setTitle] = useState('');
+  const sourceCode = kind === 'GITHUB';
+  const dataset = kind === 'DATASET';
+
+  async function submit(event) {
+    event.preventDefault();
+    if (disabled) return;
+    if (await onAdd({ kind, url, title })) {
+      setUrl('');
+      setTitle('');
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-5 border-t border-slate-200 pt-4">
+      <fieldset disabled={disabled} className="flex flex-wrap items-end gap-3">
+        <label className="grid min-w-0 flex-1 gap-2 text-sm font-medium">
+          {dataset ? 'Dataset location (server / VM, optional)' : sourceCode ? 'Source code URL (GitHub, optional)' : 'Additional link URL (optional)'}
+          <input type={dataset ? 'text' : 'url'} required maxLength={2048} value={url}
+            onChange={event => setUrl(event.target.value)}
+            placeholder={dataset ? 'research-vm:/srv/datasets/project' : sourceCode ? 'https://github.com/owner/project' : 'https://example.org/resource'}
+            className="min-w-0 rounded-lg border p-3" />
+        </label>
+        <label className="grid min-w-0 gap-2 text-sm font-medium">
+          {dataset ? 'Dataset title (optional)' : sourceCode ? 'Source code title (optional)' : 'Link title'}
+          <input required={!sourceCode && !dataset} maxLength={191} value={title}
+            onChange={event => setTitle(event.target.value)}
+            placeholder={dataset ? 'e.g. Training dataset' : sourceCode ? 'Source code' : 'e.g. Project website'}
+            className="min-w-0 rounded-lg border p-3" />
+        </label>
+        <button type="submit" className="rounded-lg border px-4 py-3 font-semibold text-cdrd-navy disabled:opacity-50">
+          {adding ? 'Adding…' : dataset ? 'Add dataset location' : sourceCode ? 'Add source code' : 'Add link'}
+        </button>
+      </fieldset>
+      {dataset && <p className="mt-2 text-sm text-cdrd-muted">Include the server or VM name and the dataset path. This saves a location reference, not the dataset itself.</p>}
+    </form>
+  );
+}
+
 export default function DocumentUpload({ publicationId, saving, hasUnsavedChanges, onBusyChange }) {
   const navigate = useNavigate();
   const { showToast, confirmAction } = useToast();
@@ -41,10 +77,12 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
   const [action, setAction] = useState(null);
   const [videoUrl, setVideoUrl] = useState('');
   const [videoTitle, setVideoTitle] = useState('');
+  const [supportingFile, setSupportingFile] = useState(null);
+  const [supportingTitle, setSupportingTitle] = useState('');
   const busy = action !== null;
-  const documentCount = files.filter(file => documentTypes.includes(file.mimeType)).length;
-  const imageCount = files.filter(file => file.mimeType.startsWith('image/')).length;
-  const hasDocument = documentCount > 0;
+  const mainPaper = files.find(file => file.isMainPaper);
+  // Supporting files do not replace the main paper required for assessment.
+  const hasDocument = !!mainPaper;
 
   useEffect(() => {
     let active = true;
@@ -126,22 +164,21 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
     }
   }
 
-  async function upload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-
+  async function uploadFile(file, kind, title) {
+    if (!file || busy || saving) return false;
     setError('');
 
-    if (!/\.(pdf|doc|docx|jpe?g|png|webp)$/i.test(file.name) || file.size > 25 * 1024 * 1024) {
-      const message = 'Select a PDF, DOC, DOCX, JPG, PNG, or WebP file up to 25 MB.';
+    if (!/\.(pdf|doc|docx|txt|odt|xlsx|csv|pptx|jpe?g|png|webp)$/i.test(file.name) || file.size > 25 * 1024 * 1024) {
+      const message = 'Select a PDF, Word, TXT, ODT, XLSX, CSV, PPTX, JPG, PNG, or WebP file up to 25 MB.';
       setError(message);
       showToast(message, 'error');
-      e.target.value = '';
-      return;
+      return false;
     }
 
     const form = new FormData();
     form.append('file', file);
+    form.append('kind', kind);
+    if (title) form.append('title', title);
 
     setAction('upload');
     setUploadingName(file.name);
@@ -160,16 +197,39 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
         }
       );
 
-      setFiles(previous => [...previous, data]);
-      showToast(`"${data.fileName}" uploaded.`, 'success');
+      setFiles(previous => [...previous.filter(item => !data.isMainPaper || !item.isMainPaper), data]);
+      showToast(data.isMainPaper ? 'Main paper saved.' : `"${data.title || data.fileName}" uploaded.`, 'success');
+      return true;
     } catch (err) {
       const message = err.response?.data?.message || 'Upload failed.';
       setError(message);
       showToast(message, 'error');
+      return false;
     } finally {
       setAction(null);
       onBusyChange(false);
-      e.target.value = '';
+    }
+  }
+
+  async function upload(event, kind) {
+    const input = event.target;
+    const file = input.files[0];
+    if (!file) return;
+    if (kind === 'MAIN' && mainPaper) {
+      const ok = await confirmAction({ message: 'Replace the current main paper? Supporting documents will stay unchanged.', confirmLabel: 'Replace', danger: false });
+      if (!ok) { input.value = ''; return; }
+    }
+    await uploadFile(file, kind);
+    input.value = '';
+  }
+
+  async function addSupportingDocument(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (await uploadFile(supportingFile, 'SUPPORTING', supportingTitle)) {
+      setSupportingFile(null);
+      setSupportingTitle('');
+      form.reset();
     }
   }
 
@@ -198,18 +258,60 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
     }
   }
 
+  async function addResourceLink(input) {
+    if (busy || saving) return false;
+    setError('');
+    setAction(input.kind);
+    onBusyChange(true);
+    try {
+      const dataset = input.kind === 'DATASET';
+      const { data } = await api.post(
+        `/publications/${publicationId}/attachments/${dataset ? 'datasets' : 'links'}`,
+        dataset ? { path: input.url, title: input.title } : input
+      );
+      setFiles(previous => [...previous, data]);
+      showToast(dataset ? 'Dataset location added.' : input.kind === 'GITHUB' ? 'Source code link added.' : 'Additional link added.', 'success');
+      return true;
+    } catch (err) {
+      const message = err.response?.data?.message || (input.kind === 'DATASET' ? 'Unable to add the dataset location.' : 'Unable to add the link.');
+      setError(message);
+      showToast(message, 'error');
+      return false;
+    } finally {
+      setAction(null);
+      onBusyChange(false);
+    }
+  }
+
   return (
     <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6">
       <h2 className="mb-4 text-lg font-bold text-cdrd-navy">Attachments</h2>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <UploadPicker id="publication-document" title="Document (required)" label="Upload document"
-          accept=".pdf,.doc,.docx" count={documentCount} ready={!loadingFiles && !loadError}
-          disabled={busy || saving} onChange={upload} />
-        <UploadPicker id="publication-image" title="Image (optional)" label="Upload image"
-          accept=".jpg,.jpeg,.png,.webp" count={imageCount} ready={!loadingFiles && !loadError}
-          disabled={busy || saving} onChange={upload} />
+      <div>
+        <UploadPicker id="publication-document" title="Main paper (one PDF or Word document)" label={mainPaper ? 'Replace main paper' : 'Upload main paper'}
+          accept=".pdf,.doc,.docx" count={mainPaper ? 1 : 0} ready={!loadingFiles && !loadError}
+          disabled={busy || saving || loadingFiles || !!loadError} onChange={event => upload(event, 'MAIN')} />
       </div>
+      <p className="mt-2 text-sm text-cdrd-muted">One main paper is required. Uploading a replacement changes only the main paper.</p>
+
+      <form onSubmit={addSupportingDocument} className="mt-5 border-t border-slate-200 pt-4">
+        <h3 className="mb-3 text-sm font-semibold text-cdrd-navy">Supporting documents and images (optional)</h3>
+        <fieldset disabled={busy || saving || loadingFiles || !!loadError} className="flex flex-wrap items-end gap-3">
+          <label className="grid min-w-0 flex-1 gap-2 text-sm font-medium">
+            Document or image
+            <input type="file" required accept=".pdf,.doc,.docx,.txt,.odt,.xlsx,.csv,.pptx,.jpg,.jpeg,.png,.webp"
+              onChange={event => setSupportingFile(event.target.files[0] || null)}
+              className="min-w-0 rounded-lg border p-2 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:font-semibold file:text-cdrd-navy" />
+          </label>
+          <label className="grid min-w-0 flex-1 gap-2 text-sm font-medium">
+            Title
+            <input required maxLength={191} value={supportingTitle} onChange={event => setSupportingTitle(event.target.value)}
+              placeholder="e.g. Experiment results" className="min-w-0 rounded-lg border p-3" />
+          </label>
+          <button type="submit" className="rounded-lg border px-4 py-3 font-semibold text-cdrd-navy disabled:opacity-50">Add file</button>
+        </fieldset>
+        <p className="mt-2 text-sm text-cdrd-muted">PDF, Word, TXT, ODT, XLSX, CSV, PPTX, JPG, PNG or WebP. Up to 25 MB each. TXT and CSV must use UTF-8. The title is shown alongside the original filename.</p>
+      </form>
 
       <form onSubmit={addVideo} className="mt-4">
         <fieldset disabled={busy || saving} className="flex flex-wrap items-end gap-3">
@@ -232,6 +334,10 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
         </fieldset>
       </form>
 
+      <ResourceLinkForm kind="GITHUB" disabled={busy || saving} adding={action === 'GITHUB'} onAdd={addResourceLink} />
+      <ResourceLinkForm kind="LINK" disabled={busy || saving} adding={action === 'LINK'} onAdd={addResourceLink} />
+      <ResourceLinkForm kind="DATASET" disabled={busy || saving} adding={action === 'DATASET'} onAdd={addResourceLink} />
+
       {action === 'upload' && (
         <p role="status" className="mt-2 break-words text-sm">Uploading {uploadingName}… {progress}%</p>
       )}
@@ -252,9 +358,9 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
         <div className="mt-5">
           <h3 className="text-sm font-semibold text-cdrd-navy">Saved attachments</h3>
           <ul className="mt-2 space-y-2">
-            {files.map(file => (
+            {[...files].sort((a, b) => Number(b.isMainPaper) - Number(a.isMainPaper)).map(file => (
               <li key={file.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 p-3">
-                <span className="min-w-0 break-all text-sm">{file.fileName}</span>
+                <AttachmentInfo file={file} />
                 <AttachmentActions file={file} />
               </li>
             ))}
