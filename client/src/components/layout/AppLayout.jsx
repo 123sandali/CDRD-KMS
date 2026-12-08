@@ -34,23 +34,20 @@ function Navigation({ permissions, collapsed = false, onNavigate, isMobile = fal
             onClick={onNavigate}
             title={collapsed && !isMobile ? label : undefined}
             className={({ isActive }) =>
-              `group relative flex min-h-[3rem] items-center gap-3 rounded-2xl px-2 py-2 text-sm font-bold transition-all duration-300 ${sidebarFocus} ${
-                collapsed && !isMobile ? 'justify-center' : ''
-              } ${
-                isActive
-                  ? 'bg-white text-cdrd-navy shadow-md'
-                  : 'text-cdrd-navy hover:bg-white/40'
+              `group relative flex min-h-[3rem] items-center gap-3 rounded-2xl px-2 py-2 text-sm font-bold transition-all duration-300 ${sidebarFocus} ${collapsed && !isMobile ? 'justify-center' : ''
+              } ${isActive
+                ? 'bg-white text-cdrd-navy shadow-md'
+                : 'text-cdrd-navy hover:bg-white/40'
               }`
             }
           >
             {({ isActive }) => (
               <>
                 <span
-                  className={`grid size-9 shrink-0 place-items-center rounded-full transition-all duration-300 ${
-                    isActive
+                  className={`grid size-9 shrink-0 place-items-center rounded-full transition-all duration-300 ${isActive
                       ? 'bg-cdrd-blue/20 text-cdrd-blue'
                       : 'bg-transparent text-cdrd-navy group-hover:bg-white/50'
-                  }`}
+                    }`}
                 >
                   <Icon aria-hidden="true" size={18} strokeWidth={isActive ? 2.5 : 2} />
                 </span>
@@ -91,9 +88,8 @@ function SidebarLogout({ logout, collapsed = false, isMobile = false }) {
         title={collapsed && !isMobile ? 'Logout' : undefined}
         disabled={signingOut}
         onClick={signOut}
-        className={`group flex min-h-[3rem] w-full items-center gap-3 rounded-2xl bg-cdrd-orange/10 px-2 py-2 text-sm font-bold text-cdrd-orange transition-all duration-300 hover:bg-cdrd-orange hover:text-white hover:shadow-md disabled:opacity-55 ${sidebarFocus} ${
-          collapsed && !isMobile ? 'justify-center' : ''
-        }`}
+        className={`group flex min-h-[3rem] w-full items-center gap-3 rounded-2xl bg-cdrd-orange/10 px-2 py-2 text-sm font-bold text-cdrd-orange transition-all duration-300 hover:bg-cdrd-orange hover:text-white hover:shadow-md disabled:opacity-55 ${sidebarFocus} ${collapsed && !isMobile ? 'justify-center' : ''
+          }`}
       >
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-cdrd-orange/20 text-cdrd-orange transition-all duration-300 group-hover:bg-white/20 group-hover:text-white">
           <LogOut aria-hidden="true" size={18} strokeWidth={2} />
@@ -129,7 +125,7 @@ function MobileMenu({ user, logout }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="lg:hidden">
+    <div className="shrink-0 lg:hidden">
       <div className="flex items-center justify-between gap-3 border-b border-white/20 bg-white/30 px-4 py-3 text-cdrd-navy backdrop-blur-md">
         <span className="text-sm font-extrabold tracking-wide text-cdrd-navy drop-shadow-sm">
           CDRD Knowledge Hub
@@ -149,7 +145,7 @@ function MobileMenu({ user, logout }) {
       <div
         id="mobile-portal-navigation"
         hidden={!open}
-        className="flex flex-col gap-4 border-b border-white/20 bg-white/40 px-4 py-5 shadow-2xl backdrop-blur-xl"
+        className="flex max-h-[70dvh] flex-col gap-4 overflow-y-auto border-b border-white/20 bg-white/40 px-4 py-5 shadow-2xl backdrop-blur-xl"
       >
         <Navigation permissions={user.permissions ?? []} onNavigate={() => setOpen(false)} isMobile />
         <SidebarLogout logout={logout} isMobile />
@@ -199,7 +195,7 @@ export default function AppLayout() {
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   return (
-    <div className="flex min-h-dvh bg-cdrd-background relative overflow-hidden">
+    <div className="relative flex h-dvh overflow-hidden bg-cdrd-background">
       {/* Background Gradient Blobs - keeping them subtle so the glass reads well */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <div className="absolute -left-[10%] -top-[10%] h-[40rem] w-[40rem] rounded-full bg-gradient-to-br from-cdrd-navy/20 to-cdrd-blue/20 blur-3xl" />
@@ -210,11 +206,10 @@ export default function AppLayout() {
         Skip to content
       </a>
 
-      {/* ---------------------- DESKTOP GLASS SIDEBAR ---------------------- */}
+      {/* ---------------------- DESKTOP GLASS SIDEBAR (STATIC) ---------------------- */}
       <aside
-        className={`cdrd-desktop-sidebar relative z-10 my-4 ml-4 shrink-0 flex-col overflow-y-auto rounded-[2rem] border border-white/50 bg-white/30 shadow-xl backdrop-blur-2xl transition-all duration-300 ease-in-out lg:sticky lg:top-4 lg:h-[calc(100dvh-2rem)] ${
-          collapsed ? 'w-[5.5rem] px-3 py-5' : 'w-[17rem] px-4 py-5'
-        }`}
+        className={`cdrd-desktop-sidebar relative z-10 my-4 ml-4 flex shrink-0 flex-col overflow-y-auto rounded-[2rem] border border-white/50 bg-white/30 shadow-xl backdrop-blur-2xl transition-all duration-300 ease-in-out lg:h-[calc(100dvh-2rem)] ${collapsed ? 'w-[5.5rem] px-3 py-5' : 'w-[17rem] px-4 py-5'
+          }`}
       >
         <div className="flex w-full flex-col gap-6">
           {/* Top Row: Brand / Toggle */}
@@ -238,17 +233,17 @@ export default function AppLayout() {
 
           {/* Navigation directly follows the brand */}
           <Navigation permissions={user.permissions ?? []} collapsed={collapsed} />
-          
+
           <SidebarLogout logout={logout} collapsed={collapsed} />
         </div>
       </aside>
 
-      {/* ---------------------- MAIN COLUMN ---------------------- */}
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+      {/* ---------------------- MAIN COLUMN (only <main> scrolls) ---------------------- */}
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
         <MobileMenu key={location.pathname} user={user} logout={logout} />
 
-        {/* Top Header - Glassmorphic with slight orange tint */}
-        <header className="sticky top-0 z-20 border-b border-white/30 bg-gradient-to-r from-cdrd-orange/90 to-orange-500/90 shadow-sm backdrop-blur-xl">
+        {/* Top Header - STATIC (no sticky needed, column doesn't scroll) */}
+        <header className="z-20 shrink-0 border-b border-white/30 bg-gradient-to-r from-cdrd-orange/90 to-orange-500/90 shadow-sm backdrop-blur-xl">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:px-8">
             <div className="flex min-w-0 items-center gap-3 sm:gap-4">
               <NavLink
@@ -267,8 +262,8 @@ export default function AppLayout() {
                 </p>
               </NavLink>
             </div>
-            
-            {/* Floating Profile Card (Right side) - Removed email fallback */}
+
+            {/* Floating Profile Card (Right side) */}
             <NavLink
               to="/profile"
               aria-label={`Profile for ${user.name}`}
@@ -282,16 +277,15 @@ export default function AppLayout() {
                   {user.username || user.name}
                 </span>
               </div>
-            
             </NavLink>
           </div>
         </header>
 
-        {/* Main Content Area */}
+        {/* Main Content Area - THE ONLY SCROLLING REGION */}
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 pb-12 pt-6 sm:px-8 lg:pt-8"
+          className="mx-auto w-full min-w-0 max-w-7xl flex-1 overflow-y-auto px-4 pb-12 pt-6 sm:px-8 lg:pt-8"
         >
           {location.pathname !== '/dashboard' && !hasReturnLink && (
             <button
@@ -306,7 +300,8 @@ export default function AppLayout() {
           <Outlet />
         </main>
 
-        <footer className="border-t border-white/30 bg-white/40 text-xs font-semibold text-cdrd-navy/70 backdrop-blur-md">
+        {/* Footer - STATIC */}
+        <footer className="shrink-0 border-t border-white/30 bg-white/40 text-xs font-semibold text-cdrd-navy/70 backdrop-blur-md">
           <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2 px-4 py-4 sm:px-8">
             <span>CDRD · Publication Management &amp; Knowledge Sharing</span>
             <span>Internal use</span>
