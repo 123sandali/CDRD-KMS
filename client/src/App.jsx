@@ -25,6 +25,7 @@ const EditUser = lazy(() => import('./features/admin/EditUser'));
 const OrganizationManagement = lazy(() => import('./features/admin/OrganizationManagement'));
 const ActivityHistory = lazy(() => import('./features/admin/ActivityHistory'));
 const PublicationAccess = lazy(() => import('./features/admin/PublicationAccess'));
+const PublicationDataVisibility = lazy(() => import('./features/admin/PublicationDataVisibility'));
 const PortalSettings = lazy(() => import('./features/admin/PortalSettings'));
 const RolePermissions = lazy(() => import('./features/admin/RolePermissions'));
 
@@ -143,6 +144,8 @@ export default function App() {
           <Route element={<ProtectedRoute permission="admin:access" />}>
             <Route element={<AppLayout />}>
               <Route path="/admin/publication-access" element={<PublicationAccess />} />
+              {/* Supporting-item audiences are managed separately from the main paper. */}
+              <Route path="/admin/publication-data-visibility" element={<PublicationDataVisibility />} />
             </Route>
           </Route>
           {/* Portal settings, including release authorization. */}

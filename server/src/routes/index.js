@@ -10,6 +10,7 @@ import userRoutes from '../modules/admin/user.routes.js';
 import adminOrganizationRoutes from '../modules/admin/organization.routes.js';
 import auditRoutes from '../modules/admin/audit.routes.js';
 import publicationAccessRoutes from '../modules/admin/publicationAccess.routes.js';
+import publicationDataRoutes from '../modules/admin/publicationData.routes.js';
 import settingsRoutes from '../modules/admin/settings.routes.js';
 import rolePermissionsRoutes from '../modules/admin/rolePermissions.routes.js';
 
@@ -45,6 +46,7 @@ router.use('/admin/users', userRoutes);
 router.use('/admin/organization', adminOrganizationRoutes);
 router.use('/admin/activity', auditRoutes);
 router.use('/admin/publication-access', publicationAccessRoutes);
+router.use('/admin/publication-data-visibility', publicationDataRoutes);
 router.use('/admin/settings', settingsRoutes);
 router.use('/admin/role-permissions', rolePermissionsRoutes);
 

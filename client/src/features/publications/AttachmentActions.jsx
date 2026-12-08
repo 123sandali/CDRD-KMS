@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import api from '../../api/axios';
 import { useToast } from '../../context/useToast';
 
-const linkStyle = 'text-sm font-semibold text-cdrd-navy underline-offset-4 hover:underline';
+const linkStyle = 'whitespace-nowrap text-sm font-semibold text-cdrd-navy underline-offset-4 hover:underline';
 
 function CopyDatasetPath({ path }) {
   const { showToast } = useToast();
@@ -17,7 +17,7 @@ function CopyDatasetPath({ path }) {
   return <button type="button" onClick={copy} className={linkStyle}>Copy path</button>;
 }
 
-export default function AttachmentActions({ file, canDownload = true, previewPath, showDownload = false }) {
+export default function AttachmentActions({ file, canDownload = true, previewPath, showDownload = false, contentPath, compact = false }) {
   if (file.datasetPath) return <CopyDatasetPath path={file.datasetPath} />;
   if (file.externalUrl) {
     let url;
@@ -26,7 +26,7 @@ export default function AttachmentActions({ file, canDownload = true, previewPat
       return <span className="text-sm text-cdrd-muted">Link unavailable</span>;
     return (
       <a href={url.href} target="_blank" rel="noopener noreferrer" className={linkStyle} title={url.hostname}>
-        {file.mimeType === 'application/vnd.cdrd.github' ? 'View source code ↗' : 'Open link ↗'}
+        {compact ? 'Open ↗' : file.mimeType === 'application/vnd.cdrd.github' ? 'View source code ↗' : 'Open link ↗'}
       </a>
     );
   }
@@ -34,7 +34,7 @@ export default function AttachmentActions({ file, canDownload = true, previewPat
     return (
       <a href={`https://www.youtube.com/watch?v=${encodeURIComponent(file.youtubeVideoId)}`}
         target="_blank" rel="noopener noreferrer" className={linkStyle}>
-        Watch on YouTube ↗
+        {compact ? 'View ↗' : 'Watch on YouTube ↗'}
       </a>
     );
   }
@@ -44,18 +44,18 @@ export default function AttachmentActions({ file, canDownload = true, previewPat
 
   if (!canDownload) {
     if (pdf && previewPath) {
-      return <Link to={previewPath} state={{ fileName: file.title || file.fileName }} className={linkStyle}>Preview PDF</Link>;
+      return <Link to={previewPath} state={{ fileName: file.title || file.fileName }} className={linkStyle}>{compact ? 'View' : 'Preview PDF'}</Link>;
     }
     return <span className="text-sm text-cdrd-muted">File access restricted</span>;
   }
 
-  const url = api.getUri({ url: `/attachments/${file.id}/content` });
+  const url = api.getUri({ url: contentPath || `/attachments/${file.id}/content` });
 
   return (
     <div className="flex flex-wrap gap-4">
       {(pdf || image) && (
         <a href={url} target="_blank" rel="noopener noreferrer" className={linkStyle}>
-          {pdf ? 'Open PDF' : 'View image'}
+          {compact ? 'View' : pdf ? 'Open PDF' : 'View image'}
         </a>
       )}
       {(showDownload || (!pdf && !image)) && (

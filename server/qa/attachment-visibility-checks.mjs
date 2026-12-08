@@ -43,8 +43,9 @@ try {
   }
   const owner = await account('Intern'); const intern = await account('Intern');
   const ro = await account('Research Officer'); const officer = await account('Wing Officer'); const admin = await account('Super Admin');
+  const titleMarker = 'Audience QA ' + randomBytes(8).toString('hex');
   async function draft() {
-    const response = await request('/publications', owner, 'POST', { title: 'Attachment audience QA', abstract: 'Temporary isolated access checks.',
+    const response = await request('/publications', owner, 'POST', { title: titleMarker, abstract: 'Temporary isolated access checks.',
       year: 2026, wingId: wing.id, categoryId: category.id, typeId: type.id, authors: ['QA Author'] });
     check(response.status, 201); const data = await response.json(); publications.push(data.id); return data.id;
   }
@@ -101,12 +102,56 @@ try {
   const datasetResponse = await request(path + '/attachments/datasets', owner, 'POST', { path: 'vm:/data/project' }); check(datasetResponse.status, 201);
   const dataset = await datasetResponse.json();
   check((await request(patchPath(dataset.id), owner, 'PATCH', { visibility: 'ALL' })).status, 200);
+
+  const adminPath = `/admin/publication-data-visibility/${id}`;
+  const suggestionsPath = '/admin/publication-data-visibility/suggestions';
+  check((await request(suggestionsPath, null)).status, 401);
+  check((await request(suggestionsPath, intern)).status, 403);
+  check((await request(adminPath, intern)).status, 403);
+  const emptySuggestions = await request(suggestionsPath, admin); check(emptySuggestions.status, 200); check((await emptySuggestions.json()).length, 0);
+  check((await (await request(suggestionsPath + '?search=a', admin)).json()).length, 0);
+  const suggestionsResponse = await request(suggestionsPath + '?search=' + encodeURIComponent(titleMarker), admin); check(suggestionsResponse.status, 200);
+  const suggestions = await suggestionsResponse.json();
+  check(suggestions.some(item => item.id === id), true); check(suggestions.length <= 8, true);
+  check('attachments' in suggestions[0], false);
+  const selectedResponse = await request(adminPath, admin); check(selectedResponse.status, 200);
+  const selectedData = await selectedResponse.json();
+  check(selectedData.attachments.length, files.length + resources.length + 1);
+  check(selectedData.attachments.some(item => item.id === main.id), false);
+  check(selectedData.attachments.some(item => item.id === files[6].id), true);
+  check(selectedData.attachments.every(item => !('storageKey' in item)), true);
+  const adminContentPath = attachmentId => `${adminPath}/attachments/${attachmentId}/content`;
+  check((await request(adminContentPath(files[0].id), intern)).status, 403);
+  check((await request(adminContentPath(main.id), admin)).status, 404);
+  check((await request(`/admin/publication-data-visibility/${otherId}/attachments/${files[0].id}/content`, admin)).status, 404);
+  const draftContent = await request(adminContentPath(files[0].id), admin); check(draftContent.status, 200);
+  check(draftContent.headers.get('cache-control'), 'private, no-store'); check(draftContent.headers.get('x-content-type-options'), 'nosniff');
+  assert.deepEqual(Buffer.from(await draftContent.arrayBuffer()), pdf); checks++;
+  const adminSave = (items, user = admin) => request(adminPath, user, 'PUT', { items });
+  const change = (file, visibility, expectedVisibility = file.visibility) => ({ id: file.id, visibility, expectedVisibility });
+  check((await adminSave([change(files[0], 'ADMIN_ONLY')], intern)).status, 403);
+  check((await adminSave([change(main, 'ADMIN_ONLY')])).status, 400);
+  check((await adminSave([change(files[0], 'UNKNOWN')])).status, 400);
+  check((await adminSave([change(files[0], 'ADMIN_ONLY'), change(files[0], 'ADMIN_ONLY')])).status, 400);
+  check((await adminSave([])).status, 400);
+  const adminSaved = await adminSave([change(files[0], 'ADMIN_ONLY'), change(dataset, 'HIDE_INTERNS')]); check(adminSaved.status, 200);
+  check((await adminSaved.json()).find(item => item.id === files[0].id).visibility, 'ADMIN_ONLY');
+  check((await adminSave([change(files[0], 'HIDE_INTERNS')])).status, 409);
+  const beforeRollback = await prisma.auditEvent.count({ where: { userId: admin.id, action: 'ATTACHMENT_VISIBILITY_UPDATED' } });
+  check((await adminSave([change(files[1], 'ADMIN_ONLY'), change(files[0], 'ALL')])).status, 409);
+  check((await prisma.attachment.findUnique({ where: { id: files[1].id } })).visibility, 'ALL');
+  check(await prisma.auditEvent.count({ where: { userId: admin.id, action: 'ATTACHMENT_VISIBILITY_UPDATED' } }), beforeRollback);
+  check((await adminSave([change(files[0], 'ALL', 'ADMIN_ONLY'), change(dataset, 'ALL', 'HIDE_INTERNS')])).status, 200);
   check((await request(path + '/submit', owner, 'POST', {})).status, 200);
   check((await request(patchPath(files[0].id), owner, 'PATCH', { visibility: 'ADMIN_ONLY' })).status, 403);
   const review = await request(`/assessments/${id}`, officer); check(review.status, 200);
   check((await review.json()).attachments.length, files.length + resources.length + 2);
   check((await request(`/attachments/${files.at(-1).id}/content`, officer)).status, 200);
   await prisma.publication.update({ where: { id }, data: { status: 'PUBLISHED' } });
+  check((await adminSave([change(files[0], 'HIDE_INTERNS')])).status, 200);
+  check((await request(`/publications/library/${id}`, intern)).status, 200);
+  check((await (await request(`/publications/library/${id}`, intern)).json()).attachments.some(file => file.id === files[0].id), false);
+  check((await adminSave([change(files[0], 'ALL', 'HIDE_INTERNS')])).status, 200);
   const visible = (user, file) => user === owner || user === admin || file.visibility === 'ALL' ||
     (file.visibility === 'HIDE_INTERNS' && user !== intern) || (file.visibility === 'HIDE_INTERNS_AND_RO' && user === officer);
   for (const user of [owner, intern, ro, officer, admin]) {
@@ -134,6 +179,8 @@ try {
   check((await request(`/publications/library/${id}`, admin)).status, 404);
   check((await request(`/attachments/${files[6].id}/content`, admin)).status, 404);
   check((await request(`/attachments/${files[6].id}/preview?page=1`, admin)).status, 404);
+  check((await request(adminPath, admin)).status, 200);
+  check((await request(adminContentPath(files[6].id), admin)).status, 200);
   console.log(`${checks} supporting-file audience API, direct-access, preview and workflow checks passed.`);
 } finally {
   const attachments = await prisma.attachment.findMany({ where: { publicationId: { in: publications } } });

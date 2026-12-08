@@ -1,7 +1,8 @@
 import * as service from './attachment.service.js';
 import { renderPdfPage } from './pdfPreview.js';
 import { z } from 'zod';
-import { imageTypes, attachmentVisibilities } from './attachment.types.js';
+import { attachmentVisibilities } from './attachment.types.js';
+import { sendAttachment } from './attachment.response.js';
 
 export async function upload(req, res) {
   const id = Number(req.params.id);
@@ -34,19 +35,7 @@ export async function getContent(req, res) {
   const download = req.query.download === 'true';
   const { file, content } = await service.getAttachment(id, req.user);
 
-  const safeName = file.fileName.replace(/[\r\n"\\]/g, '_');
-  const inline = !download && (file.mimeType === 'application/pdf' || imageTypes.includes(file.mimeType));
-  res.attachment(safeName);
-  if (inline) res.set('Content-Disposition', res.get('Content-Disposition').replace(/^attachment/, 'inline'));
-
-  res.set({
-    'Content-Type': file.mimeType,
-    'Content-Length': content.length,
-    'Cache-Control': 'private, no-store',
-    'X-Content-Type-Options': 'nosniff'
-  });
-
-  res.send(content);
+  sendAttachment(res, file, content, download);
 }
 
 export async function addYouTubeLink(req, res) {
