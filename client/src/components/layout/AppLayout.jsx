@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, matchPath } from 'react-router-dom';
 import {
   House, Library, Files, ClipboardCheck, Send, Shield, CircleHelp,
-  LogOut, Menu, X, PanelLeftClose, PanelLeftOpen, UserRound, ArrowLeft, Star
+  LogOut, Menu, X, PanelLeftClose, PanelLeftOpen, UserRound, ArrowLeft
 } from 'lucide-react';
 import { useAuth } from '../../context/useAuth.js';
 import sidebarLogo from '../../assets/sidebar-logo.png';

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { getFileType } from './fileValidation.js';
 import { attachmentSelect, documentTypes, imageTypes } from './attachment.types.js';
+import { canSeeAttachment, isSupportingAttachment } from './attachment.policy.js';
 import { prisma } from '../../config/database.js';
 import { saveFile, readStoredFile, removeStoredFile } from './storage.service.js';
 import {
@@ -56,7 +57,7 @@ async function saveAttachment(publicationId, userId, fields, action) {
   });
 }
 
-export async function upload(publicationId, userId, file, { kind, title } = {}) {
+export async function upload(publicationId, userId, file, { kind, title, visibility = 'ALL' } = {}) {
   await requireEditablePublication(publicationId, userId);
 
   if (!file) fail('Please select a file');
@@ -67,6 +68,7 @@ export async function upload(publicationId, userId, file, { kind, title } = {}) 
 
   // Older clients still upload their PDF/Word file as the main paper.
   kind ??= documentTypes.includes(mimeType) ? 'MAIN' : 'SUPPORTING';
+  if (kind === 'MAIN' && visibility !== 'ALL') fail('Supporting-file visibility cannot be applied to the main paper.');
   if (kind === 'MAIN' && !documentTypes.includes(mimeType)) fail('The main paper must be a PDF or Word document.');
   if (kind === 'IMAGE' && !imageTypes.includes(mimeType)) fail('Select a JPG, PNG or WebP image.');
   if (['SUPPORTING', 'IMAGE'].includes(kind) && !title) fail('Enter a title for the supporting document or image.');
@@ -77,7 +79,7 @@ export async function upload(publicationId, userId, file, { kind, title } = {}) 
     const sha256 = createHash('sha256').update(file.buffer).digest('hex');
     return await saveAttachment(publicationId, userId, {
       fileName: file.originalname, title: title || null, isMainPaper: kind === 'MAIN',
-      storageKey, mimeType, size: file.size, sha256
+      storageKey, mimeType, size: file.size, sha256, visibility
     }, 'ATTACHMENT_UPLOADED');
   } catch (error) {
     // The database rollback cannot remove the file already written to disk.
@@ -86,7 +88,25 @@ export async function upload(publicationId, userId, file, { kind, title } = {}) 
   }
 }
 
-export async function addYouTubeLink(publicationId, userId, { url, title }) {
+export async function updateVisibility(publicationId, attachmentId, userId, visibility) {
+  return prisma.$transaction(async tx => {
+    // Share the publication lock with uploads and submission to protect the edit boundary.
+    const [publication] = await tx.$queryRaw`
+      SELECT status FROM Publication WHERE id = ${publicationId} AND ownerId = ${userId} FOR UPDATE
+    `;
+    if (!publication) fail('Publication not found', 404);
+    if (!['DRAFT', 'CHANGES_REQUESTED'].includes(publication.status)) fail('Publication cannot be modified', 403);
+    const file = await tx.attachment.findFirst({ where: { id: attachmentId, publicationId, isSuperseded: false } });
+    if (!file) fail('Attachment not found', 404);
+    if (!isSupportingAttachment(file)) fail('The main paper does not have a supporting-attachment visibility setting.');
+    const updated = await tx.attachment.update({ where: { id: attachmentId }, data: { visibility }, select: attachmentSelect });
+    await tx.auditEvent.create({ data: { userId, action: 'ATTACHMENT_VISIBILITY_UPDATED',
+      details: { publicationId, attachmentId, previousVisibility: file.visibility, visibility } } });
+    return updated;
+  });
+}
+
+export async function addYouTubeLink(publicationId, userId, { url, title, visibility = 'ALL' }) {
   await requireEditablePublication(publicationId, userId);
   // Store only the video ID so the UI can build a link to YouTube.
   const youtubeVideoId = getYouTubeId(url);
@@ -96,12 +116,13 @@ export async function addYouTubeLink(publicationId, userId, { url, title }) {
     fileName: title || 'YouTube video',
     mimeType: 'application/vnd.cdrd.youtube',
     size: 0,
-    youtubeVideoId
+    youtubeVideoId,
+    visibility
   }, 'YOUTUBE_LINK_ADDED');
 }
 
 // Store links only; the server never fetches an author-supplied URL.
-export async function addExternalLink(publicationId, userId, { kind, url, title }) {
+export async function addExternalLink(publicationId, userId, { kind, url, title, visibility = 'ALL' }) {
   await requireEditablePublication(publicationId, userId);
   const parsed = URL.parse(url);
   if (!parsed || parsed.protocol !== 'https:' || parsed.username || parsed.password ||
@@ -116,6 +137,7 @@ export async function addExternalLink(publicationId, userId, { kind, url, title 
 
   return saveAttachment(publicationId, userId, {
     externalUrl: parsed.href,
+    visibility,
     fileName: title || 'Source code (GitHub)',
     mimeType: kind === 'GITHUB' ? 'application/vnd.cdrd.github' : 'application/vnd.cdrd.link',
     size: 0
@@ -123,10 +145,11 @@ export async function addExternalLink(publicationId, userId, { kind, url, title 
 }
 
 // Store a location reference only. Never resolve, read or fetch the supplied path.
-export async function addDatasetLocation(publicationId, userId, { path, title }) {
+export async function addDatasetLocation(publicationId, userId, { path, title, visibility = 'ALL' }) {
   await requireEditablePublication(publicationId, userId);
   return saveAttachment(publicationId, userId, {
     datasetPath: path,
+    visibility,
     fileName: title || 'Dataset location',
     mimeType: 'application/vnd.cdrd.dataset',
     size: 0
@@ -165,6 +188,7 @@ export async function getAttachment(id, user, { preview = false } = {}) {
   }
 
   const publication = file.publication;
+  if (!canSeeAttachment(user, publication, file)) fail('Document not found', 404);
   const isOwner = publication.ownerId === user.id;
   const readContent = async () => {
     try {

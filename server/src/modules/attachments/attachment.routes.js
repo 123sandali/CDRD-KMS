@@ -22,6 +22,15 @@ router.post(
   controller.upload
 );
 
+// Authors can adjust supporting-file audiences while a draft or revision is editable.
+router.patch(
+  '/:publicationId/attachments/:attachmentId/visibility',
+  requireAuth,
+  requirePasswordChange,
+  requirePermission('publication:update'),
+  controller.updateVisibility
+);
+
 router.get(
   // Here :id is an attachment ID. The service checks access to the original file.
   '/:id/content',

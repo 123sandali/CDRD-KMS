@@ -4,6 +4,22 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../context/useToast';
 import AttachmentActions from './AttachmentActions';
 import AttachmentInfo from './AttachmentInfo';
+import { attachmentVisibilityOptions, isSupportingAttachment } from './attachmentVisibility';
+
+const addTextStyle = 'justify-self-end whitespace-nowrap px-2 py-3 font-bold text-cdrd-navy underline-offset-4 hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cdrd-blue disabled:cursor-not-allowed disabled:opacity-50';
+const entryRowStyle = 'grid items-end gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]';
+
+function VisibilitySelect({ value, disabled, onChange, label = 'Supporting attachment visibility' }) {
+  return (
+    <label className="grid min-w-0 gap-2 text-sm font-medium sm:w-64">
+      Visibility
+      <select aria-label={label} value={value} disabled={disabled} onChange={onChange}
+        className="min-w-0 rounded-lg border bg-white p-3 disabled:opacity-50">
+        {attachmentVisibilityOptions.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
+      </select>
+    </label>
+  );
+}
 
 function UploadPicker({ id, title, label, accept, count, ready, disabled, onChange }) {
   return (
@@ -40,7 +56,7 @@ function ResourceLinkForm({ kind, disabled, adding, onAdd }) {
 
   return (
     <form onSubmit={submit} className="mt-5 border-t border-slate-200 pt-4">
-      <fieldset disabled={disabled} className="flex flex-wrap items-end gap-3">
+      <fieldset disabled={disabled} className={entryRowStyle}>
         <label className="grid min-w-0 flex-1 gap-2 text-sm font-medium">
           {dataset ? 'Dataset location (server / VM, optional)' : sourceCode ? 'Source code URL (GitHub, optional)' : 'Additional link URL (optional)'}
           <input type={dataset ? 'text' : 'url'} required maxLength={2048} value={url}
@@ -55,8 +71,8 @@ function ResourceLinkForm({ kind, disabled, adding, onAdd }) {
             placeholder={dataset ? 'e.g. Training dataset' : sourceCode ? 'Source code' : 'e.g. Project website'}
             className="min-w-0 rounded-lg border p-3" />
         </label>
-        <button type="submit" className="rounded-lg border px-4 py-3 font-semibold text-cdrd-navy disabled:opacity-50">
-          {adding ? 'Adding…' : dataset ? 'Add dataset location' : sourceCode ? 'Add source code' : 'Add link'}
+        <button type="submit" aria-label={dataset ? 'Add dataset location' : sourceCode ? 'Add source code' : 'Add link'} className={addTextStyle}>
+          {adding ? 'Adding…' : 'Add'}
         </button>
       </fieldset>
       {dataset && <p className="mt-2 text-sm text-cdrd-muted">Include the server or VM name and the dataset path. This saves a location reference, not the dataset itself.</p>}
@@ -258,6 +274,25 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
     }
   }
 
+  async function changeVisibility(file, visibility) {
+    if (busy || saving) return;
+    setError('');
+    setAction(`visibility:${file.id}`);
+    onBusyChange(true);
+    try {
+      const { data } = await api.patch(`/publications/${publicationId}/attachments/${file.id}/visibility`, { visibility });
+      setFiles(previous => previous.map(item => item.id === data.id ? data : item));
+      showToast('Attachment visibility saved.', 'success');
+    } catch (err) {
+      const message = err.response?.data?.message || 'Unable to change visibility.';
+      setError(message);
+      showToast(message, 'error');
+    } finally {
+      setAction(null);
+      onBusyChange(false);
+    }
+  }
+
   async function addResourceLink(input) {
     if (busy || saving) return false;
     setError('');
@@ -296,7 +331,7 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
 
       <form onSubmit={addSupportingDocument} className="mt-5 border-t border-slate-200 pt-4">
         <h3 className="mb-3 text-sm font-semibold text-cdrd-navy">Supporting documents and images (optional)</h3>
-        <fieldset disabled={busy || saving || loadingFiles || !!loadError} className="flex flex-wrap items-end gap-3">
+        <fieldset disabled={busy || saving || loadingFiles || !!loadError} className={entryRowStyle}>
           <label className="grid min-w-0 flex-1 gap-2 text-sm font-medium">
             Document or image
             <input type="file" required accept=".pdf,.doc,.docx,.txt,.odt,.xlsx,.csv,.pptx,.jpg,.jpeg,.png,.webp"
@@ -308,13 +343,13 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
             <input required maxLength={191} value={supportingTitle} onChange={event => setSupportingTitle(event.target.value)}
               placeholder="e.g. Experiment results" className="min-w-0 rounded-lg border p-3" />
           </label>
-          <button type="submit" className="rounded-lg border px-4 py-3 font-semibold text-cdrd-navy disabled:opacity-50">Add file</button>
+          <button type="submit" aria-label="Add supporting file" className={addTextStyle}>Add</button>
         </fieldset>
         <p className="mt-2 text-sm text-cdrd-muted">PDF, Word, TXT, ODT, XLSX, CSV, PPTX, JPG, PNG or WebP. Up to 25 MB each. TXT and CSV must use UTF-8. The title is shown alongside the original filename.</p>
       </form>
 
       <form onSubmit={addVideo} className="mt-4">
-        <fieldset disabled={busy || saving} className="flex flex-wrap items-end gap-3">
+        <fieldset disabled={busy || saving} className={entryRowStyle}>
           <label className="grid min-w-0 flex-1 gap-2 text-sm font-medium">
             YouTube video URL (optional)
             <input type="url" required maxLength={2048} value={videoUrl}
@@ -322,14 +357,14 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
               placeholder="https://www.youtube.com/watch?v=…"
               className="rounded-lg border p-3" />
           </label>
-          <label className="grid gap-2 text-sm font-medium">
+          <label className="grid min-w-0 gap-2 text-sm font-medium">
             Video title (optional)
             <input value={videoTitle} maxLength={191}
               onChange={event => setVideoTitle(event.target.value)}
-              className="rounded-lg border p-3" />
+              className="min-w-0 rounded-lg border p-3" />
           </label>
-          <button type="submit" className="rounded-lg border px-4 py-3 font-semibold text-cdrd-navy disabled:opacity-50">
-            {action === 'video' ? 'Adding…' : 'Add YouTube link'}
+          <button type="submit" aria-label="Add YouTube link" className={addTextStyle}>
+            {action === 'video' ? 'Adding…' : 'Add'}
           </button>
         </fieldset>
       </form>
@@ -357,11 +392,17 @@ export default function DocumentUpload({ publicationId, saving, hasUnsavedChange
       {files.length > 0 && (
         <div className="mt-5">
           <h3 className="text-sm font-semibold text-cdrd-navy">Saved attachments</h3>
+          <p className="mt-1 text-sm text-cdrd-muted">Set visibility for each supporting item below. Changes save automatically.</p>
           <ul className="mt-2 space-y-2">
             {[...files].sort((a, b) => Number(b.isMainPaper) - Number(a.isMainPaper)).map(file => (
               <li key={file.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 p-3">
                 <AttachmentInfo file={file} />
-                <AttachmentActions file={file} />
+                <div className="flex flex-wrap items-end gap-4">
+                  {isSupportingAttachment(file) && <VisibilitySelect value={file.visibility || 'ALL'}
+                    label={`Visibility for ${file.title || file.fileName}`} disabled={busy || saving || loadingFiles || !!loadError}
+                    onChange={event => changeVisibility(file, event.target.value)} />}
+                  <AttachmentActions file={file} />
+                </div>
               </li>
             ))}
           </ul>
