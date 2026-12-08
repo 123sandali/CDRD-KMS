@@ -1,3 +1,5 @@
+import { attachmentVisibilityLabel, isSupportingAttachment } from './attachmentVisibility';
+
 export default function AttachmentInfo({ file }) {
   const kind = file.isMainPaper ? 'Main paper'
     : file.datasetPath ? 'Dataset location'
@@ -14,6 +16,11 @@ export default function AttachmentInfo({ file }) {
         <span className={file.isMainPaper ? 'font-semibold text-cdrd-navy' : ''}>{kind}</span>
         {!file.datasetPath && !file.externalUrl && !file.youtubeVideoId && ` · ${(file.size / 1024 / 1024).toFixed(2)} MB`}
       </p>
+      {isSupportingAttachment(file) && file.visibility && file.visibility !== 'ALL' && (
+        <p className="mt-2 inline-block rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800">
+          {attachmentVisibilityLabel(file.visibility)}
+        </p>
+      )}
     </div>
   );
 }

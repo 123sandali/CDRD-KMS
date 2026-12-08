@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import api from '../../api/axios';
 import AdminNavigation from './AdminNavigation';
 import { useToast } from '../../context/useToast';
+import { attachmentVisibilityLabel } from '../publications/attachmentVisibility';
 
 const labels = {
-  isShown: 'Appearance', visibility: 'Audience', allowDownload: 'Downloads',
+  isShown: 'Appearance', visibility: 'Audience', previousVisibility: 'Previous audience', allowDownload: 'Downloads',
   publicationId: 'Publication reference', updatedUserId: 'Account reference',
   createdUserId: 'Account reference', requireReleaseAuthorization: 'Manual release required'
 };
@@ -14,7 +15,8 @@ const activityTypes = [
   ['PUBLICATION_ACCESS_UPDATED', 'Publication settings changed'], ['PUBLICATION_PUBLISHED', 'Publications released'],
   ['ATTACHMENT_UPLOADED', 'Files uploaded'], ['YOUTUBE_LINK_ADDED', 'YouTube links added'],
   ['EXTERNAL_LINK_ADDED', 'Source code and additional links added'],
-    ['DATASET_LOCATION_ADDED', 'Dataset locations added'],
+  ['DATASET_LOCATION_ADDED', 'Dataset locations added'],
+  ['ATTACHMENT_VISIBILITY_UPDATED', 'Supporting-file visibility changed'],
   ['USER', 'Account changes'], ['ORGANIZATION_ITEM', 'Wing and category changes'],
   ['ROLE_PERMISSIONS_UPDATED', 'Role permissions changed'], ['RELEASE_SETTING_UPDATED', 'Portal settings changed']
 ];
@@ -26,7 +28,7 @@ function readable(value) {
 
 function displayValue(key, value) {
   if (key === 'isShown') return value ? 'Shown' : 'Hidden';
-  if (key === 'visibility') return value === 'WING_ONLY' ? 'Publication wing only' : readable(value);
+  if (key === 'visibility' || key === 'previousVisibility') return value === 'WING_ONLY' ? 'Publication wing only' : value === 'ALL_STAFF' ? 'All staff' : attachmentVisibilityLabel(value);
   if (key === 'allowDownload') return value ? 'Allowed' : 'Not allowed';
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
   if (value == null) return 'Not assigned';

@@ -1,6 +1,7 @@
 import { prisma } from '../../config/database.js';
 import { getLibraryAccessWhere } from './publication.policy.js';
 import { attachmentSelect, documentTypes } from '../attachments/attachment.types.js';
+import { canSeeAttachment } from '../attachments/attachment.policy.js';
 import { removeStoredFile } from '../attachments/storage.service.js';
 
 const fail = (message, status = 400) => {
@@ -429,6 +430,8 @@ export async function getLibraryDetails(id, user) {
     },
     select: {
       id: true,
+      ownerId: true,
+      status: true,
       title: true,
       abstract: true,
       year: true,
@@ -455,10 +458,11 @@ export async function getLibraryDetails(id, user) {
     fail('Publication not found', 404);
   }
 
-  const { accessRule, ...details } = publication;
+  const { accessRule, ownerId, status, ...details } = publication;
 
   return {
     ...details,
+    attachments: details.attachments.filter(file => canSeeAttachment(user, { ownerId, status }, file)),
     canDownload:
       user.permissions.includes('publication:download') &&
       accessRule?.allowDownload !== false
